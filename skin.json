@@ -58,6 +58,14 @@
             ],
             "src": "css/options/lang-fr.css"
           }
+        },
+        "Spanish": {
+          "TargetCss": {
+            "affects": [
+              ".*"
+            ],
+            "src": "css/options/lang-es.css"
+          }
         }
       }
     },
