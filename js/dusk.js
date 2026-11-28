@@ -613,6 +613,8 @@
       'Що ще спробувати', 'Закрити'],
     fr: ['Glass Dusk n’atteint pas cette fenêtre.', 'Les noms de classes lisibles de Steam ne se sont pas chargés. C’est le rôle de Millennium : quittez Steam complètement, puis relancez-le.',
       'Que tenter d’autre', 'Fermer'],
+    es: ['Glass Dusk no puede acceder a esta ventana.', 'Los nombres de clase legibles de Steam no se cargaron. Esa parte depende de Millennium: cierra Steam por completo y vuelve a iniciarlo.',
+      'Qué más probar', 'Descartar'],
   };
   const namesNote = () => {
     if (!document.body || document.getElementById('gd-names-note')) return;
@@ -1244,6 +1246,22 @@
         ago: { never: 'jamais joué', min: n => `il y a ${n} min`, h: n => `il y a ${n} h`, days: n => `il y a ${n} jours`,
           months: n => `il y a ${n} mois`, years: n => `il y a ${n} ${n === 1 ? 'an' : 'ans'}` },
         hello: h => (h < 5 ? 'Bonne nuit,' : h < 12 ? 'Bonjour,' : h < 18 ? 'Bon après-midi,' : h < 23 ? 'Bonsoir,' : 'Bonne nuit,') },
+    es: { cont: 'Continuar', recent: 'Jugados recientemente', play: 'Jugar', stop: 'Detener', cancel: 'Cancelar', install: 'Instalar', games: 'Juegos', hours: 'Horas jugadas',
+      disk: 'GB ocupadas', twoWeeks: 'Horas, 2 semanas', unplayed: 'Sin jugar', perfect: 'Juegos completados al 100%',
+      today: 'Hoy', yday: 'Ayer', inGame: 'jugadas', inTwoWeeks: 'en dos semanas', min: 'min', h: 'h',
+      slOpen: 'Mostrar lista de juegos', slClose: 'Ocultar lista de juegos',
+      bpm: { played: 'Tiempo de juego', last: 'Último jugado', ach: 'Logros' },
+      ach: (n, of) => `${n} de ${of} completados`,
+      sub: {
+        games: n => `${n} ${plural(n, { one: 'instalado', other: 'instalados' })}`,
+        inGames: n => `en ${n} ${plural(n, { one: 'juego', other: 'juegos' })}`,
+        share: n => `${n}% de la biblioteca`,
+        average: n => `${n}% de media en logros`,
+        drives: n => `en ${n} ${plural(n, { one: 'disco', other: 'discos' })}`,
+      },
+      ago: { never: 'nunca jugado', min: n => `hace ${n} min`, h: n => `hace ${n} h`, days: n => `hace ${n} ${n === 1 ? 'día' : 'días'}`,
+        months: n => `hace ${n} ${n === 1 ? 'mes' : 'meses'}`, years: n => `hace ${n} ${n === 1 ? 'año' : 'años'}` },
+      hello: h => (h < 6 ? 'Buenas noches,' : h < 12 ? 'Buenos días,' : h < 19 ? 'Buenas tardes,' : 'Buenas noches,') }
   };
   const W = () => WORDS[locale()];
   // "one" or everything else is all the header's phrases need, in any of the languages
