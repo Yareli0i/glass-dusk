@@ -326,6 +326,24 @@
           m.setAttribute('data-gd-mount', name);
           if (/^[a-z][a-z0-9-]*$/.test(name)) m.setAttribute('data-gd-' + name, '');
         }
+        // Discounts & Events on the front page: a deal (the link holding a picture and a price) is
+        // [data-gd-dae-cap]; a column of two small ones, which sits straight in the slide's grid,
+        // is [data-gd-dae-pair]. Steam has changed the nesting there before, so css/store/home.css
+        // counts no levels.
+        const dae = document.querySelector('[data-gd-discounts-and-events]');
+        if (dae) {
+          for (const a of dae.querySelectorAll('.carousel__inner-slide a:not([data-gd-dae-cap])')) {
+            if (a.querySelector(':scope > div:first-child img')) a.setAttribute('data-gd-dae-cap', '');
+          }
+          for (const a of dae.querySelectorAll('[data-gd-dae-cap]:not([data-gd-dae-col])')) {
+            a.setAttribute('data-gd-dae-col', '');
+            let col = a.parentElement;
+            while (col && col.parentElement && !col.classList.contains('carousel__inner-slide') &&
+              getComputedStyle(col.parentElement).display !== 'grid') col = col.parentElement;
+            if (col && col.parentElement && getComputedStyle(col.parentElement).display === 'grid' &&
+              col.querySelectorAll('[data-gd-dae-cap]').length > 1) col.setAttribute('data-gd-dae-pair', '');
+          }
+        }
         for (const strip of document.querySelectorAll('.Panel:has(> [role=navigation] form[role=search]):not([data-gd-strip])')) {
           strip.setAttribute('data-gd-strip', '');
           markStrip(strip);
@@ -2270,6 +2288,41 @@
     if (mode === 'rail' && o) slRail(o);
   };
 
+  /* ═════════════ the game list tucked away ═════════════ */
+
+  // Switch «Game list: hide button» (css/options/list-tuck.css → --gd-list-tuck): a button on the game
+  // list's inner edge tucks the list away to a strip of its glass, and brings it back (#37). Marks on
+  // <html>: gd-ll-on while the switch is on, gd-ll-tucked while the list is away, kept between
+  // sessions. Steam may build the list anew; the button goes back on it.
+  const llKept = () => { try { return localStorage.getItem('gd-ll-tucked') === '1'; } catch (e) { return false; } };
+  let llOn = false;
+  const listTuck = () => {
+    const on = getComputedStyle(root).getPropertyValue('--gd-list-tuck').trim() === '1';
+    if (on !== llOn) {
+      llOn = on;
+      root.classList.toggle('gd-ll-on', on);
+      root.classList.toggle('gd-ll-tucked', on && llKept());
+    }
+    if (!on) return;
+    const list = document.querySelector('.LeftListSizableContainer');
+    if (!list) return;
+    let btn = document.getElementById('gd-ll-toggle');
+    if (!btn) {
+      btn = document.createElement('button');
+      btn.id = 'gd-ll-toggle';
+      btn.innerHTML = '<svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M9.5 6l6 6-6 6"/></svg>';
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
+        const away = !root.classList.contains('gd-ll-tucked');
+        root.classList.toggle('gd-ll-tucked', away);
+        try { localStorage.setItem('gd-ll-tucked', away ? '1' : '0'); } catch (err) { /* not kept */ }
+      });
+    }
+    if (btn.parentElement !== list) list.appendChild(btn);
+    const say = root.classList.contains('gd-ll-tucked') ? W().slOpen : W().slClose;
+    if (btn.title !== say) { btn.title = say; btn.setAttribute('aria-label', say); }
+  };
+
   /* ═════════════ Friends Panel (a Millennium plugin) ═════════════ */
 
   // The plugin docks Steam's friends list at the window's right side and places the dock from the
@@ -2503,6 +2556,7 @@
     if (signIn()) return;
     try { storeList(); } catch (e) { /* the list beside the store is a bonus */ }
     try { friendsPanel(); } catch (e) { /* the plugin keeps its own place */ }
+    try { listTuck(); } catch (e) { /* the list stays where it is */ }
     try { rememberGamesForSignIn(); } catch (e) { /* the sign-in screen falls back to dusk */ }
     rememberHeroesForSignIn().catch(() => { /* the sign-in screen falls back to dusk */ });
     const want = wantedArt();

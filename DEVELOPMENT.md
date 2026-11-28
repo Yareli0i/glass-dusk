@@ -52,6 +52,7 @@ extras/screensaver/  an optional screensaver for Big Picture, copied into Steam 
 - For the same reason the store's rules keep to cheap selectors. None ends in a common shape (`.Panel`, `.Focusable`, a bare `div` or `span`, `[role]`): such a rule is tried on nearly every element of the page. No `div + div` between bare tags, no `[style]` above the element styled, no `:has()` with bare tags inside. Where only a shape tells an element apart, `js/dusk.js` marks it and the rule ends in the mark:
   - `html.gd-p-<page>` for the kind of page (wishlist, calendar, recommender, charts, account, points, cart);
   - `[data-gd-<mount>]` on each of Steam's React blocks (`[data-featuretarget=<mount>]`);
+  - `[data-gd-dae-cap]` on a deal in Discounts & Events and `[data-gd-dae-pair]` on a column of two small ones (the column is found as the child of the slide's grid, not by its depth: Steam has added a level there before);
   - `[data-gd-strip]` on the store menu and, inside its menus, `[data-gd-imgtile]`, `[data-gd-oc]`, `[data-gd-calbtn]`;
   - `[data-gd-rv-*]` on the pieces of a game's reviews (filters, cards, the graph, the score boxes, the reviewer's PC).
   The strip and the reviews are watched by their own observers, so what loads in is marked before it is painted.

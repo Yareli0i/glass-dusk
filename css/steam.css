@@ -1634,6 +1634,55 @@ html.gd-on-web.gd-sl-rail.gd-sl-open #gd-rail-close {
 }
 @keyframes gd-rail-close-in { from { opacity: 0; transform: translateX(12px); } }
 
+/* ═══════════════ the game list tucked away ═══════════════
+   Switch «Game list: hide button» (#37, css/options/list-tuck.css). js/dusk.js puts #gd-ll-toggle on
+   the list's inner edge and marks <html>: gd-ll-on while the switch is on, gd-ll-tucked while the
+   list is away (kept between sessions). Away, the list keeps a strip of its glass at the window's
+   side with the button in it, and the page takes the rest of the width in one step: a sliding width
+   would lay a game page out again on every frame. In the library only; beside the store the switch
+   «Store: game list» has ways of its own. */
+#gd-ll-toggle { display: none; }
+html.gd-ll-on:not(.gd-on-web) .LeftListSizableContainer { position: relative; }
+html.gd-ll-on:not(.gd-on-web) #gd-ll-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  top: 50%;
+  left: 1px;
+  z-index: 4;
+  width: 18px;
+  height: 52px;
+  margin-top: -26px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--gd-field);
+  color: var(--gd-ink-soft);
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  opacity: .55;
+  transition: opacity .15s ease, background-color .15s ease, color .15s ease;
+}
+html.gd-ll-on:not(.gd-on-web) .LeftListSizableContainer:hover #gd-ll-toggle,
+html.gd-ll-on:not(.gd-on-web) #gd-ll-toggle:focus-visible,
+html.gd-ll-tucked:not(.gd-on-web) #gd-ll-toggle { opacity: 1; }
+html.gd-ll-on #gd-ll-toggle:hover { background: color-mix(in srgb, var(--gd-accent, var(--gd-house)) 45%, transparent); color: var(--gd-ink); }
+html.gd-ll-on #gd-ll-toggle:focus-visible { outline: 2px solid var(--gd-ink); outline-offset: 1px; }
+#gd-ll-toggle svg { width: 14px; height: 14px; }
+html.gd-ll-tucked #gd-ll-toggle svg { transform: scaleX(-1); }
+/* away: 26 px of the list's glass, nothing in it but the button; nothing to drag for its width */
+html.gd-ll-tucked:not(.gd-on-web) .LeftListSizableContainer {
+  width: 46px !important;
+  min-width: 46px !important;
+  max-width: 46px !important;
+  flex: none !important;
+}
+html.gd-ll-tucked:not(.gd-on-web) .LeftListSizableContainer > .Container > * { visibility: hidden !important; }
+html.gd-ll-tucked:not(.gd-on-web) .LibraryWindowDivider { pointer-events: none; }
+html.gd-ll-tucked:not(.gd-on-web) #gd-ll-toggle { left: 50%; margin-left: -9px; }
+
 /* ═══════════════ Friends Panel (a Millennium plugin) ═══════════════
    The plugin docks Steam's own friends list at the window's right side (#friends-panel-host) and
    marks <body>: data-fp-fdock while the dock is out, open or as a rail of avatars, with its width

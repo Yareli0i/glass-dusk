@@ -2,7 +2,7 @@
   "name": "Glass Dusk",
   "description": "Smoked glass over the art of the game you have open: the client takes its accent colour from that art. Styles the library, store, menus, Big Picture and the in-game overlay.",
   "author": "Yareli",
-  "version": "2.0.5",
+  "version": "2.0.6",
   "tags": [
     "Dark",
     "Glass",
@@ -569,6 +569,22 @@
               "^Steam$"
             ],
             "src": "css/options/list-left.css"
+          }
+        }
+      }
+    },
+    "Game list: hide button": {
+      "description": "A button on the game list's edge tucks the list away to a thin strip, and brings it back. Remembered between sessions.",
+      "tab": "Library",
+      "default": "no",
+      "values": {
+        "no": {},
+        "yes": {
+          "TargetCss": {
+            "affects": [
+              "^Steam$"
+            ],
+            "src": "css/options/list-tuck.css"
           }
         }
       }

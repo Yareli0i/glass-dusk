@@ -2,6 +2,14 @@
 
 Versions follow [semantic versioning](https://semver.org). The repository starts at 1.2.0. The two earlier versions were built before it existed, and they are described from the development notes.
 
+## 2.0.6 — 2026-11-28
+
+**Library**
+- New switch *Game list: hide button* (Library tab, off by default). A button on the game list's edge tucks the list away to a thin strip of its glass and brings it back; the home or the game page takes the width. It is remembered between sessions, and with the list on the left it works the other way round (#37).
+
+**Store**
+- On the store's front page, the small deals in *Discounts & Events* showed only their prices: their pictures had shrunk to nothing. The row under the deals (an event, a featured developer) was squeezed and cut off as well (from Discord). Steam had added a level inside the carousel, and the theme's rules for it counted levels. The theme now marks the deals itself, so a change in that nesting no longer breaks them.
+
 ## 2.0.5 — 2026-11-27
 
 **Plugins**

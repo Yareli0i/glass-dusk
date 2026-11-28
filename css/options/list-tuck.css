@@ -1,0 +1,3 @@
+/* Game list: hide button — read by js/dusk.js in the main window, which puts the button on the list
+   and marks <html> with gd-ll-on (gd-ll-tucked while the list is away); css/steam.css draws it */
+:root { --gd-list-tuck: 1; }

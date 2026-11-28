@@ -10,40 +10,46 @@
    only. They are picked by their mount points, and inside by what the carousel library and
    the accessibility attributes name. */
 
-/* A deal is a picture with its price under it. The small ones come two to a column with
-   a gap left over by their fixed shape: here they share the column's height evenly and the
-   picture is cropped a little at the sides instead. */
-[data-gd-discounts-and-events] .carousel__inner-slide > div > div { gap: 18px !important; justify-content: flex-start !important; }
-[data-gd-discounts-and-events] .carousel__inner-slide > div > div > div { flex: 1 1 0 !important; min-height: 0; }
-[data-gd-discounts-and-events] .carousel__inner-slide a > div:first-child {
-  flex: 1 1 0 !important;
-  min-height: 0;
-  aspect-ratio: auto !important;
+/* A deal is a picture with its price under it; js/dusk.js marks it [data-gd-dae-cap]. The
+   small ones come two to a column ([data-gd-dae-pair]) with a gap left over by their fixed
+   shape: here they share the column's height evenly and the picture is cropped a little at the
+   sides instead. These rules used to count levels down from the slide. Steam added one, and the
+   small deals' pictures shrank to nothing while the row of events under the deals was squeezed
+   and cut off by the slide; the marks do not depend on the nesting. Before they are set, the
+   deals keep Steam's own shape. */
+[data-gd-dae-cap] > div:first-child {
   border-radius: var(--gd-r-md) !important;
   transition: transform .16s ease, box-shadow .16s ease;
 }
-[data-gd-discounts-and-events] .carousel__inner-slide a > div:first-child > img { width: 100% !important; height: 100% !important; }
-[data-gd-discounts-and-events] .carousel__inner-slide a:hover > div:first-child {
+[data-gd-dae-cap]:hover > div:first-child {
   transform: translateY(-3px);
   box-shadow: 0 18px 34px -18px rgba(0, 0, 0, .8);
 }
+[data-gd-dae-pair] { gap: 18px !important; justify-content: flex-start !important; }
+[data-gd-dae-pair] > * { flex: 1 1 0 !important; min-height: 0; }
+[data-gd-dae-pair] [data-gd-dae-cap] > div:first-child {
+  flex: 1 1 0 !important;
+  min-height: 0;
+  aspect-ratio: auto !important;
+}
+[data-gd-dae-pair] [data-gd-dae-cap] > div:first-child > img { width: 100% !important; height: 100% !important; object-fit: cover; }
 /* "Weekend Deal", "Today's Deal": the flag in the picture's corner keeps its colour */
-[data-gd-discounts-and-events] .carousel__inner-slide img + div { border-radius: 0 0 10px 0 !important; }
+[data-gd-dae-cap] img + div { border-radius: 0 0 10px 0 !important; }
 /* The lime percent on a green plate → the accent chip of every other price on the page.
    The plate is as tall as the strip; a transparent border around it makes the chip. */
 [data-gd-discounts-and-events] [role=link][aria-label*="%"] > div:first-child,
-[data-gd-discounts-and-events] .carousel__inner-slide a > div + div > div:not([role]) {
+[data-gd-dae-cap] > div + div > div:not([role]) {
   box-sizing: border-box !important;
   border: 5px solid transparent !important;
   background: var(--gd-accent) padding-box !important;
   border-radius: 11px !important;
 }
-[data-gd-discounts-and-events] .carousel__inner-slide a > div + div > div:not([role]) { padding: 0 7px !important; }
+[data-gd-dae-cap] > div + div > div:not([role]) { padding: 0 7px !important; }
 /* Steam now paints the percent itself, a lime square, over that plate, as on the wishlist */
 [data-gd-discounts-and-events] [role=link][aria-label*="%"] > div:first-child > div { background: none !important; }
 [data-gd-discounts-and-events] [role=link][aria-label*="%"] > div:first-child > div,
-[data-gd-discounts-and-events] .carousel__inner-slide a > div + div > div:not([role]),
-[data-gd-discounts-and-events] .carousel__inner-slide a > div + div > div:not([role]) * {
+[data-gd-dae-cap] > div + div > div:not([role]),
+[data-gd-dae-cap] > div + div > div:not([role]) * {
   color: var(--gd-accent-ink) !important;
   font-size: 19px !important;
   font-weight: 700 !important;
