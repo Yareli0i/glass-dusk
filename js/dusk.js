@@ -1231,7 +1231,7 @@
     es: { cont: 'Continuar', recent: 'Jugados recientemente', play: 'Jugar', stop: 'Detener', cancel: 'Cancelar', install: 'Instalar', games: 'Juegos', hours: 'Horas jugadas',
       disk: 'GB ocupadas', twoWeeks: 'Horas, 2 semanas', unplayed: 'Sin jugar', perfect: 'Juegos completados al 100%',
       today: 'Hoy', yday: 'Ayer', inGame: 'jugadas', inTwoWeeks: 'en dos semanas', min: 'min', h: 'h',
-      slOpen: 'Mostrar lista de juegos', slClose: 'Esconder lista de juegos',
+      slOpen: 'Mostrar lista de juegos', slClose: 'Ocultar lista de juegos',
       bpm: { played: 'Tiempo de juego', last: 'Último jugado', ach: 'Logros' },
       ach: (n, of) => `${n} de ${of} completados`,
       sub: {
