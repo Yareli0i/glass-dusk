@@ -1247,11 +1247,11 @@
           months: n => `il y a ${n} mois`, years: n => `il y a ${n} ${n === 1 ? 'an' : 'ans'}` },
         hello: h => (h < 5 ? 'Bonne nuit,' : h < 12 ? 'Bonjour,' : h < 18 ? 'Bon après-midi,' : h < 23 ? 'Bonsoir,' : 'Bonne nuit,') },
     es: { cont: 'Continuar', recent: 'Jugados recientemente', play: 'Jugar', stop: 'Detener', cancel: 'Cancelar', install: 'Instalar', games: 'Juegos', hours: 'Horas jugadas',
-      disk: 'GB ocupadas', twoWeeks: 'Horas, 2 semanas', unplayed: 'Sin jugar', perfect: 'Juegos completados al 100%',
+      disk: 'En disco, GB', twoWeeks: 'Horas, 2 semanas', unplayed: 'Sin jugar', perfect: 'Juegos completados al 100%',
       today: 'Hoy', yday: 'Ayer', inGame: 'jugadas', inTwoWeeks: 'en dos semanas', min: 'min', h: 'h',
       slOpen: 'Mostrar lista de juegos', slClose: 'Ocultar lista de juegos',
       bpm: { played: 'Tiempo de juego', last: 'Último jugado', ach: 'Logros' },
-      ach: (n, of) => `${n} de ${of} completados`,
+      ach: (n, of) => `${n} de ${of} logros`,
       sub: {
         games: n => `${n} ${plural(n, { one: 'instalado', other: 'instalados' })}`,
         inGames: n => `en ${n} ${plural(n, { one: 'juego', other: 'juegos' })}`,
