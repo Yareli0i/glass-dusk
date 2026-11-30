@@ -2,6 +2,15 @@
 
 Versions follow [semantic versioning](https://semver.org). The repository starts at 1.2.0. The two earlier versions were built before it existed, and they are described from the development notes.
 
+## 2.0.8 — 2026-11-30
+
+**Theme language**
+- Italiano, translated by @MakinDay ([#41](https://github.com/Yareli0i/glass-dusk/pull/41)) and read through by @DarkAxel09: Look → Theme language → Italiano puts the library home's header, the Big Picture chip and the dates in Italian. Hours are a word there, as the Italian Steam client writes them: "54 ore giocate".
+
+**Game page**
+- A logo at the bottom of the art no longer fades out with it. The fade into the glass is on the picture alone, as it already was with HLTB for Steam installed (from Discord).
+- New switch *Game page: art edge* (Library tab): *Sharp* ends the art in a clean line above the bar instead of fading it into the glass.
+
 ## 2.0.7 — 2026-11-28
 
 **Theme language**

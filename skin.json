@@ -2,7 +2,7 @@
   "name": "Glass Dusk",
   "description": "Smoked glass over the art of the game you have open: the client takes its accent colour from that art. Styles the library, store, menus, Big Picture and the in-game overlay.",
   "author": "Yareli",
-  "version": "2.0.7",
+  "version": "2.0.8",
   "tags": [
     "Dark",
     "Glass",
@@ -633,6 +633,22 @@
               "^Steam$"
             ],
             "src": "css/options/collection-tags-off.css"
+          }
+        }
+      }
+    },
+    "Game page: art edge": {
+      "description": "The bottom of a game's art on its page: fading into the glass, or a clean line above the bar.",
+      "tab": "Library",
+      "default": "Fade",
+      "values": {
+        "Fade": {},
+        "Sharp": {
+          "TargetCss": {
+            "affects": [
+              "^Steam$"
+            ],
+            "src": "css/options/art-edge-sharp.css"
           }
         }
       }

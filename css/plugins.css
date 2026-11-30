@@ -23,17 +23,8 @@ body.GamepadUIPopupWindowBody { --gd-plug-accent: var(--gd-bpm-accent, var(--gd-
 
 /* ═══════════════ HLTB for Steam — the strip over a game's hero art ═══════════════ */
 
-/* The strip is a child of the hero capsule, and css/steam.css fades that whole capsule out at
-   the bottom with a mask — the strip, sitting in the bottom corner, faded with it. While the
-   strip is there, the fade moves to the picture alone. */
-.Header .TopCapsule:has(> #hltb-for-millennium) {
-  -webkit-mask-image: none !important;
-  mask-image: none !important;
-}
-.Header .TopCapsule:has(> #hltb-for-millennium) > .HeaderBackgroundImage {
-  -webkit-mask-image: linear-gradient(180deg, #000 74%, transparent 100%);
-  mask-image: linear-gradient(180deg, #000 74%, transparent 100%);
-}
+/* The strip sits in the art's bottom corner. css/steam.css fades the picture alone, so the strip
+   stays whole without a rule here. */
 #hltb-for-millennium .hltb-info {
   background: var(--gd-plug-panel) !important;
   border: 1px solid rgba(255, 255, 255, .1);

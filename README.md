@@ -62,6 +62,7 @@ Millennium → Themes → Glass Dusk → ⋯ → Settings. Changes apply after S
 | Friends list side | **Right** · Left | Where the Friends Panel plugin docks your friends list, if you use it. |
 | Store: game list | **Off** · Pinned · On hover · Rail | Your game list beside the store and other web pages of the client: pinned there, coming out when you point at the window's edge, or a rail of your last games' covers with a button that opens the list. It is Steam's own list, with its collections, search and filters. |
 | Game page: collection tags | **on** · off | The collections a game is in, at the top right of its art, as Steam shows them. A click opens the collection. |
+| Game page: art edge | **Fade** · Sharp | The bottom of a game's art on its page: fading into the glass, or a clean line above the bar. |
 | Big Picture | **Cover** · Steam | Whole-screen art of the focused game, or Big Picture untouched. |
 | Big Picture home | **Big art** · Steam's | *Big art*: the art sharp across the first screen and the carousel at its foot, as in Steam's Big Art Mode, whether or not that setting of Steam's is on. *Steam's* leaves the layout to that setting. |
 | Big Picture hours chip | **on** · off | The focused game's numbers under the carousel: time played, last played, achievements. |

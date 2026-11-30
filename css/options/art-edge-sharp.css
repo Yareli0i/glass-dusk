@@ -1,0 +1,3 @@
+/* Game page: art edge → Sharp. The art ends in a clean line above the bar instead of fading into
+   the glass (css/steam.css, the game page's art). */
+html .Header .TopCapsule .HeaderBackgroundImage { -webkit-mask-image: none !important; mask-image: none !important; }

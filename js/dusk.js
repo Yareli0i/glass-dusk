@@ -1264,10 +1264,11 @@
       ago: { never: 'nunca jugado', min: n => `hace ${n} min`, h: n => `hace ${n} h`, days: n => `hace ${n} ${n === 1 ? 'día' : 'días'}`,
         months: n => `hace ${n} ${n === 1 ? 'mes' : 'meses'}`, years: n => `hace ${n} ${n === 1 ? 'año' : 'años'}` },
       hello: h => (h < 6 ? 'Buenas noches,' : h < 12 ? 'Buenos días,' : h < 19 ? 'Buenas tardes,' : 'Buenas noches,') },
-    // Italian by MakinDay. Most words are the Italian Steam client's own: Gioca, Ferma, Installa, Ultimo avvio.
+    // Italian by MakinDay, read through by DarkAxel09. Most words are the Italian Steam client's own:
+    // Gioca, Ferma, Installa, Ultimo avvio, and hours as a word, "54 ore giocate".
     it: { cont: 'Continua', recent: 'Giocati di recente', play: 'Gioca', stop: 'Ferma', cancel: 'Annulla', install: 'Installa', games: 'Giochi', hours: 'Ore giocate',
         disk: 'Su disco, GB', twoWeeks: 'Ore, 2 settimane', unplayed: 'Non giocati', perfect: 'Giochi perfetti',
-        today: 'Oggi', yday: 'Ieri', inGame: 'giocate', inTwoWeeks: 'in due settimane', min: 'min', h: 'h',
+        today: 'Oggi', yday: 'Ieri', inGame: 'giocate', inTwoWeeks: 'in due settimane', min: 'min', h: n => (n === '1' ? 'ora' : 'ore'),
         slOpen: 'Mostra la lista dei giochi', slClose: 'Nascondi la lista dei giochi',
         bpm: { played: 'Tempo giocato', last: 'Ultimo avvio', ach: 'Achievement' },
         ach: (n, of) => `${n} di ${of} achievement`,
@@ -1285,6 +1286,12 @@
   const W = () => WORDS[locale()];
   // "one" or everything else is all the header's phrases need, in any of the languages
   const plural = (n, forms) => (new Intl.PluralRules(locale()).select(n) === 'one' ? forms.one : forms.other);
+  // Hours after a number: `h` is the mark in most languages. In Italian it is a word, and one hour
+  // takes the singular ("1 ora", "1,5 ore"), so there `h` is a function of the number as written.
+  const hoursText = (hours, digits) => {
+    const n = hours.toLocaleString(locale(), { maximumFractionDigits: digits });
+    return `${n} ${typeof W().h === 'function' ? W().h(n) : W().h}`;
+  };
   // A day of this year needs no year. An older one does, or "12 Oct" could be any October; with
   // «Home games → Whole library» the home shows games last played years ago.
   const dayShort = { format: d => new Intl.DateTimeFormat(locale(), d.getFullYear() === new Date().getFullYear()
@@ -1301,7 +1308,7 @@
   };
   const hoursOf = min => (min < 60
     ? `${min} ${W().min}`
-    : `${(min / 60).toLocaleString(locale(), { maximumFractionDigits: 1 })} ${W().h}`);
+    : hoursText(min / 60, 1));
 
   /* ═════════════ Big Picture: the focused game paints the screen ═════════════ */
 
@@ -1352,7 +1359,7 @@
       return say.years(Math.floor(d / 365.25));
     };
     const hours = min => (min < 60 ? `${min} ${W().min}`
-      : `${(min / 60).toLocaleString(locale(), { maximumFractionDigits: min < 6000 ? 1 : 0 })} ${W().h}`);
+      : hoursText(min / 60, min < 6000 ? 1 : 0));
 
     /* the art layer */
     // The canvas has the shape of the screen it fills and about as many pixels as 480×270, which

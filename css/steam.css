@@ -704,6 +704,12 @@ svg#arrowBase { background: var(--gd-field) !important; border-radius: 999px !im
   border-radius: 0 !important;
   overflow: hidden;
   position: relative;
+}
+/* The art fades into the glass at the bottom. The fade is on the picture alone: on the whole
+   capsule it took the logo with it, and Steam's default place for a logo is the bottom left,
+   where the art is already half gone (from Discord). HLTB for Steam's strip in that corner stays
+   whole too. css/options/art-edge-sharp.css ends the art in a clean line instead. */
+.Header .TopCapsule .HeaderBackgroundImage {
   -webkit-mask-image: linear-gradient(180deg, #000 74%, transparent 100%);
   mask-image: linear-gradient(180deg, #000 74%, transparent 100%);
 }
