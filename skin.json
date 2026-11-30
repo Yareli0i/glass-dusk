@@ -66,6 +66,14 @@
             ],
             "src": "css/options/lang-es.css"
           }
+        },
+        "Italiano": {
+          "TargetCss": {
+            "affects": [
+              ".*"
+            ],
+            "src": "css/options/lang-it.css"
+          }
         }
       }
     },
