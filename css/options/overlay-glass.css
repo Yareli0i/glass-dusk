@@ -74,3 +74,16 @@ html.gd-overlay .Toolbar .Toggled {
   border-radius: 999px !important;
   box-shadow: 0 8px 22px -8px var(--gd-accent, var(--gd-house, #5e90e4)) !important;
 }
+/* Settings → In Game → "Show toolbar as list view": the toolbar is a column of buttons with their
+   names (.ToolbarButtonAndLabel), and Steam keeps it the bar's 50 px high. The pill was drawn that
+   high, behind the first row only, and the rows below hung out of it over the game (Discord).
+   As a list it is a panel round every row; the rows are plain until pointed at or open. */
+html.gd-overlay .Toolbar:has(> .ToolbarButtonAndLabel) {
+  height: auto !important;
+  padding: 6px !important;
+  gap: 2px;
+  border-radius: 20px !important;
+}
+html.gd-overlay .Toolbar:has(> .ToolbarButtonAndLabel) .ToolbarButton { border-radius: 14px !important; }
+html.gd-overlay .Toolbar:has(> .ToolbarButtonAndLabel) .ToolbarButton:not(.Toggled):not(:hover) { background: transparent !important; }
+html.gd-overlay .Toolbar:has(> .ToolbarButtonAndLabel) .Toggled { box-shadow: none !important; }

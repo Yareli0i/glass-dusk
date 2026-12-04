@@ -1,0 +1,2 @@
+/* Corners: Square — panels and cards without rounding; pills and round buttons stay round */
+:root { --gd-r-xl: 0px !important; --gd-r-lg: 0px !important; --gd-r-md: 0px !important; --gd-r-sm: 0px !important; }

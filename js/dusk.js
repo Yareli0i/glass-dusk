@@ -12,6 +12,9 @@
   if (window.__glassDusk) return;
   const HOUSE = '#5e90e4';
   const root = document.documentElement;
+  // On Linux Steam's popup windows (menus) are opaque: what the theme leaves transparent in them
+  // shows black. css/shared.css fills them there (#42).
+  if (/\bLinux\b/.test(navigator.userAgent)) root.classList.add('gd-linux');
   // The in-game overlay's desktop window is titled "SP Overlay: <pid>/…" and carries the
   // same body class as the main window, so it has to be told apart by title.
   const isOverlay = /^(SP|Steam) Overlay/i.test(document.title || '');
@@ -2326,7 +2329,8 @@
     if (!list) slPrime();   // at start, whatever the mode: opening the rail later then reloads nothing
     if (list) {
       const w = Math.round(list.getBoundingClientRect().width);
-      if (w > 0) root.style.setProperty('--gd-list-w', w + 'px');
+      // tucked away beside the store (pinned), the list is a strip: its width is not Steam's setting
+      if (w > 0 && !(mode === 'pinned' && root.classList.contains('gd-ll-tucked'))) root.style.setProperty('--gd-list-w', w + 'px');
     }
     const o = shared();
     if (mode === 'rail' && o) slRail(o);

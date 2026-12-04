@@ -2,6 +2,25 @@
 
 Versions follow [semantic versioning](https://semver.org). The repository starts at 1.2.0. The two earlier versions were built before it existed, and they are described from the development notes.
 
+## 2.0.9 — 2026-12-04
+
+**Library**
+- The button that comes up on a cover (Play, or Download for a game not installed) is at the bottom right. At the bottom left, where Steam has it, it covered the number of copies your family owns. That badge and the download icon of a game not installed now stay together at the left; Steam put the icon at one end of the row or the other, cover by cover (#43).
+- *Game list: hide button* works beside the store and the other web pages too, when *Store: game list* is Pinned. Tucked away in one place, the list is tucked away in the other (from Discord).
+
+**Look**
+- *Corners* has a new value: Square (from Discord).
+
+**Menus**
+- A menu in a window of its own (a friend's menu, the account menu, the menus of the top bar) is solid. Its glass had nothing behind it to blur and let the window under it read through, sharp.
+- On Linux, menus lost their black corners. Linux draws these windows opaque, so there the menu fills its window, with square corners (#42).
+
+**Friends**
+- An avatar frame round your own picture at the top of the friends list is whole. It was clipped to a square, and with chats docked to the friends list its right side was cut off (from Discord).
+
+**In-game overlay**
+- With Steam's *Show toolbar as list view* (Settings → In Game), the toolbar is one glass panel round all its rows. The panel was drawn behind the first row only, and the rest hung over the game (from Discord).
+
 ## 2.0.8 — 2026-11-30
 
 **Theme language**

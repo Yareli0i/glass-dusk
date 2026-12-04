@@ -42,7 +42,7 @@ Millennium → Themes → Glass Dusk → ⋯ → Settings. Changes apply after S
 | Accent style | **Two-tone** · Solid | *Two-tone* takes a second colour from the game art, close to the first and as bright, and runs the main buttons and the progress bars from one to the other. *Solid* is one colour. |
 | Glass | **Normal** · Denser · Sheerer | How see-through the panels are. |
 | Glass finish | **Grain and lit edge** · Grain · Lit edge · Plain | The surface of the glass panels: a fine grain, and the edges that face the light lit in the accent. *Plain* is smooth glass with an even hairline. |
-| Corners | **Normal** · Softer · Sharper | Radius of panels and cards. |
+| Corners | **Normal** · Softer · Sharper · Square | Radius of panels and cards. |
 | Transitions | **Flowing** · Instant | Opening another game: the accent flows from the old colour to the new one and the art behind the glass fades over, or both change at once. The system's "reduce motion" setting also makes them instant. |
 | Sign-in screen | **Game art** · Your games · Slideshow · Dusk · Steam's wall · Steam | The account chooser when Steam starts (*Who's playing?*) and the signing-in screen after it: the art of the game you played last, the covers of your own games drifting past, the art of your games one after another, plain dusk or Steam's wall of covers, each with the theme's glass and colour; or Steam's own look. It only shows if Steam asks which account to use. |
 | When idle | **After 5 minutes** · After 2 minutes · After 15 minutes · Never | Left alone on the library, Steam becomes the art of the game in view, with its logo, the time and the date; the first move brings everything back. Not while something is downloading or a video is playing, and not over the store. |

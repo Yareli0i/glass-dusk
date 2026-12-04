@@ -45,7 +45,7 @@ extras/screensaver/  an optional screensaver for Big Picture, copied into Steam 
 ## Web pages
 
 - Millennium loads the `Steam-WebKit` stylesheet and every `.*` patch into each web page the client shows: store, community, profiles. Those pages carry `html.MillenniumWindow_SteamBrowser`.
-- `css/shared.css` is for the client's own windows, and its class names (`.friend`, `.gameName`, `.avatarHolder`, the scrollbars) also exist in community markup. The whole file is nested in `:where(:root:not(.MillenniumWindow_SteamBrowser))`. `:where()` adds no specificity, so the cascade inside the client is unchanged.
+- `css/shared.css` is for the client's own windows, and its class names (`.friend`, `.gameName`, `.avatarHolder`, the scrollbars) also exist in community markup. The whole file is nested in `:where(:root:not(.MillenniumWindow_SteamBrowser))`. `:where()` adds no specificity, so the cascade inside the client is unchanged. Inside it the root is `&`: a class on `<html>` is `&.gd-…`, never `html.gd-…`, which would ask for an `html` inside the root and match nothing.
 - `css/webkit.css` is nested in `:where(html.gd-store, …)`. `js/dusk.js` sets that class on store.steampowered.com. Matching by URL in `skin.json` is not reliable: `/wishlist/` and `/replay/` redirect, and the patch is decided before the redirect.
 - Millennium runs a theme's script in a web page only once the page has been parsed (at `domInteractive`), well after its stylesheets have loaded. Rules that waited for `gd-store` alone let the page be painted in Steam's style first (#36). Until the script has run (it sets `html.gd-seen` on every web page, in the same go as `gd-store`), the store's own markers stand in: `body.widestore` (not `.sale_page_background` or `.promoannounce`, which the script leaves Steam's) and `body > #StoreTemplate`. `css/store/<part>.css` arrive with the script anyway and keep the plain `html.gd-store`.
 - On every web page `js/dusk.js` switches `css/shared.css` and `css/plugins.css` off. Nothing in them applies there, but they cost: while a store page scrolls, Steam rewrites custom properties on the block around the whole page and toggles a class on `body`, the browser restyles everything under it, and every rule loaded is tried on every element.
@@ -69,6 +69,8 @@ extras/screensaver/  an optional screensaver for Big Picture, copied into Steam 
 
 - Most menus are their own windows with `body.ContextMenuPopupBody`. A menu that fits inside its parent window is drawn in that window instead: the right-click menu on a game in the library. `css/shared.css` covers both, the second through `body.DesktopUI .contextMenu`.
 - Steam draws a menu separator as a top border on the row below it.
+- A menu in its own window has nothing of the window under it to blur, so its fill is whole. Its rim is an inset shadow, and nothing limits its size: Steam measures the menu to size the window, and a menu held to `100vw`/`100vh` was measured inside a window not yet sized (1 px high, out of sight on Linux).
+- On Linux these windows are opaque. `js/dusk.js` marks `html.gd-linux` from the user agent, and there the menu fills its window with square corners (#42).
 
 ## Plugins
 

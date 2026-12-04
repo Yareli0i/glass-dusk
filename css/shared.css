@@ -79,14 +79,18 @@ body.ContextMenuPopupBody .contextMenu:not(:has(> .cmdpal--hosted)) {
   border: 0 !important;
   box-shadow: none !important;
 }
+/* A menu in a window of its own: nothing of the window under it is in this document, so there is
+   nothing to blur, and a glass at 90 % let the friends list behind a friend's menu read through
+   it, sharp. The fill is whole. The rim is a shadow, not a border: a border made a friend's menu
+   wider than the window Steam had sized for it, which cut off its right edge and the end of a
+   long game's name. No limits on its size either: Steam measures the menu to size the window, and
+   a menu held to the window was measured at the size of a window not yet sized (1 px high). */
 body.ContextMenuPopupBody .contextMenuContents,
 body.ContextMenuPopupBody .MenuPopup {
-  background: var(--gd-pane) !important;
-  -webkit-backdrop-filter: blur(26px) saturate(1.3);
-  backdrop-filter: blur(26px) saturate(1.3);
-  border: 1px solid rgba(255, 255, 255, .1) !important;
+  background: rgb(16, 19, 30) !important;   /* --gd-pane, whole */
+  border: 0 !important;
   border-radius: 12px !important;
-  box-shadow: 0 30px 60px -22px rgba(0, 0, 0, .75) !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1) !important;
   color: var(--gd-ink) !important;
 }
 body.ContextMenuPopupBody .contextMenuItem,
@@ -103,6 +107,20 @@ body.ContextMenuPopupBody .MenuItem.Item.Focus {
 }
 body.ContextMenuPopupBody .MenuItem.Separator,
 body.ContextMenuPopupBody hr.MenuItem { background: var(--gd-line) !important; border: none !important; }
+/* On Linux a popup window is opaque (#42): round the menu's corners, and along the strip Steam
+   leaves between the menu and the window's edge, it showed black. There the window is the menu:
+   its fill, its hairline at the window's edge, square corners. js/dusk.js marks html.gd-linux
+   (here `&`, the root of the block this rule stands in). */
+&.gd-linux body.ContextMenuPopupBody {
+  background: rgb(16, 19, 30) !important;   /* --gd-pane, whole */
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1) !important;
+}
+&.gd-linux body.ContextMenuPopupBody .contextMenuContents,
+&.gd-linux body.ContextMenuPopupBody .MenuPopup {
+  background: transparent !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
 
 /* A menu that fits inside its parent window is drawn right there — no popup window, no
    ContextMenuPopupBody: the right-click menu on a game in the library. Same glass. */
@@ -111,7 +129,7 @@ body.DesktopUI .contextMenu:not(:has(> .cmdpal--hosted)) {
   border: 0 !important;
   box-shadow: none !important;
 }
-body.DesktopUI .contextMenuContents {
+body.DesktopUI:not(.ContextMenuPopupBody) .contextMenuContents {
   background: var(--gd-pane) !important;
   -webkit-backdrop-filter: blur(26px) saturate(1.3);
   backdrop-filter: blur(26px) saturate(1.3);
@@ -178,7 +196,7 @@ body.DesktopUI .ContextMenuSeparator + .contextMenuItem {
   border-top-right-radius: 0 !important;
 }
 /* The first and the last row follow the glass's own corner: 12 px with a 1 px rim leaves an 11 px
-   curve inside it. With the rows' 8 px, a highlighted first or last row poked past the corner and
+   curve inside it (a popup menu's rim is drawn inside, the same 1 px). With the rows' 8 px, a highlighted first or last row poked past the corner and
    the rim was drawn across it. Popup menus (the top bar's tabs, the account menu) carry .MenuItem,
    menus drawn inside a window .contextMenuItem. */
 body.ContextMenuPopupBody .contextMenuContents > .MenuItem.Item:first-child,
@@ -667,6 +685,16 @@ body .ChatTabs .ChatTab:not(.Active):hover { background: var(--gd-hover) !import
 .currentUserContainer.away .currentUserAvatar,
 .currentUserContainer.snooze .currentUserAvatar { box-shadow: 0 0 0 2px #e0b757, 0 0 20px -2px rgba(224, 183, 87, .5); }
 .currentUserContainer .avatarHolder { box-shadow: none !important; }
+/* A frame round your avatar (from the Points Shop) is drawn a fifth larger than the picture. The
+   rounded tile clipped it to a square, and in a narrow window (chats docked to the friends list)
+   the tile gave up width as well and cut the frame's right side off. With a frame, the tile
+   keeps its size and clips nothing: the picture is rounded inside the frame, and the frame
+   replaces the status ring. */
+.currentUserContainer .currentUserAvatar { flex-shrink: 0; }
+.currentUserContainer .currentUserAvatar:has(.avatarFrame) { overflow: visible; box-shadow: none !important; }
+.currentUserContainer .currentUserAvatar:has(.avatarFrame) .avatarHolder { overflow: visible !important; }
+.currentUserContainer .currentUserAvatar:has(.avatarFrame) img.avatar,
+.currentUserContainer .currentUserAvatar:has(.avatarFrame) .avatar img { border-radius: 10px; }
 
 /* a friend: the plate under the pointer stops short of the window's edges */
 .friendlistListContainer .friend { isolation: isolate; background: none !important; }

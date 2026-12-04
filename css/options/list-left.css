@@ -17,10 +17,10 @@ html:root.gd-fp-left.gd-on-web body[data-fp-fdock] .BrowserWrapper { margin-left
 html:root.gd-fp-left.gd-on-web.gd-sl-rail #gd-rail { right: auto; left: calc(10px + var(--gd-fp-dock, 0px)); }
 html:root.gd-fp-left.gd-on-web.gd-sl-rail.gd-sl-open #gd-rail-close { right: auto; left: calc(var(--gd-list-w, 320px) + 1px + var(--gd-fp-dock, 0px)); }
 /* the button that tucks the list away: on the list's right edge, pointing to the left */
-html:root.gd-ll-on:not(.gd-on-web) #gd-ll-toggle { left: auto; right: 1px; }
+html:root.gd-ll-on:is(:not(.gd-on-web), .gd-sl-pinned) #gd-ll-toggle { left: auto; right: 1px; }
 html:root.gd-ll-on #gd-ll-toggle svg { transform: scaleX(-1); }
 html:root.gd-ll-tucked #gd-ll-toggle svg { transform: none; }
-html:root.gd-ll-tucked:not(.gd-on-web) #gd-ll-toggle { right: auto; left: 50%; }
+html:root.gd-ll-tucked:is(:not(.gd-on-web), .gd-sl-pinned) #gd-ll-toggle { right: auto; left: 50%; }
 html:root.gd-on-web.gd-sl-hover:not(.gd-sl-open) .LocalContentContainer .LeftListSizableContainer { transform: translateX(calc(-100% + 26px)); }
 html:root.gd-on-web.gd-sl-hover .LocalContentContainer::after { right: auto; left: 8px; }
 html:root.gd-on-web.gd-sl-rail:not(.gd-sl-open) .LocalContentContainer .LeftListSizableContainer { transform: translateX(calc(-100% - 24px)); }
