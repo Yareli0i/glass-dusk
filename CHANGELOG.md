@@ -2,6 +2,11 @@
 
 Versions follow [semantic versioning](https://semver.org). The repository starts at 1.2.0. The two earlier versions were built before it existed, and they are described from the development notes.
 
+## 2.0.10 — 2026-12-05
+
+**Store**
+- A game's page stands on the theme's art alone again. Steam has started laying one of the game's screenshots behind the top of the page, twice (a blurred copy and a faint one) in a block of fixed height, with a dark glow under the trailer. Over the theme's art they left a ledge across the page where they end and blotches in the dark corners (from Discord).
+
 ## 2.0.9 — 2026-12-04
 
 **Library**

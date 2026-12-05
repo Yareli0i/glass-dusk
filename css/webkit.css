@@ -1524,6 +1524,13 @@ td.checkcol span,
 
 /* a game's page: Steam's blue glow behind its top, over the art */
 .game_page_background_ctn { background-image: none !important; }
+/* Steam now lays one of the game's screenshots behind the top of its page as well, twice (one copy
+   blurred for its colours, one faint for its texture) in a block 1072 px high, and darkens the foot
+   of the media with a glow. Over the theme's art they left a ledge where the block and the glow
+   end and blotches in the dark corners (from Discord). The page stands on the theme's art alone. */
+.game_page_background_ctn > img.gameTexture,
+.game_page_background_ctn > img.gameColor { display: none !important; }
+.game_background_glow { background: none !important; }
 /* "In library" on a package you own: a lime tab */
 .package_in_library_flag.in_own_library {
   background: var(--gd-accent) !important;
