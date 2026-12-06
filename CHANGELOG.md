@@ -2,6 +2,11 @@
 
 Versions follow [semantic versioning](https://semver.org). The repository starts at 1.2.0. The two earlier versions were built before it existed, and they are described from the development notes.
 
+## 2.0.11 — 2026-12-07
+
+**Store**
+- On a game's page, the bar with *Add to wishlist* and *View your queue* lost the dark corners round it. Its rounded card sits in a square dark box of Steam's that is exactly as large, and that box showed at the card's corners (from Discord).
+
 ## 2.0.10 — 2026-12-05
 
 **Store**

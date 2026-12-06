@@ -187,6 +187,9 @@ header#global_header { display: none !important; }
   background-image: none !important;
   border-radius: var(--gd-r-md) !important;
 }
+/* the queue bar's rounded card sits in a square box of Steam's, dark and exactly as large: its
+   corners showed round the card's (from Discord) */
+.queue_ctn { background: none !important; }
 .app_tag { background: var(--gd-field) !important; border-radius: 999px !important; color: var(--gd-ink-soft) !important; }
 .game_review_summary.positive { color: #8fd06a !important; }
 .game_review_summary.mixed { color: #e0b757 !important; }
