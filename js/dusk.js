@@ -777,8 +777,14 @@
     img.onerror = () => { webPicks.set(id, null); };
     img.src = `${CDN(id)}/library_hero.jpg`;
   };
+  // A pinned game (the pin on a game page's art, #44): its art and its colours for the whole
+  // client, in place of the game in view. Kept between sessions under gd-pin, as an appid.
+  const pinnedId = () => { try { return localStorage.getItem('gd-pin') || ''; } catch (e) { return ''; } };
+
   const restAccent = () => {
     if (accentLocked()) return null;
+    const pin = pinnedId();
+    if (pin && appAccents.get(pin) && appAccents.get(pin).length > 2) return appAccents.get(pin);
     const id = webApp();
     if (id) {
       // The page takes its colour from the store's art, so the window does too: the library's
@@ -981,6 +987,17 @@
     // once it has been shown, so what the page holds says nothing here.
     if (onWebPage()) return null;
     const o = shared();
+    // a pinned game wears the client wherever it is, game pages included
+    const pin = pinnedId();
+    let pinned = null;
+    if (pin && o) { try { pinned = o.appStore.GetAppOverviewByAppID(Number(pin)); } catch (e) { pinned = null; } }
+    if (pinned) {
+      artForApp = pin;
+      const ready = detailsReady(o, pinned);
+      if (ready.done) return artFor(o, pinned).hero;
+      if (!ready.woken) { ready.woken = true; ready.promise.then(() => soon()); }
+      return KEEP;
+    }
     const hero = heroElement();
     const page = o && gamePage(o);
     if (page) {
@@ -1206,6 +1223,7 @@
         disk: 'На дисках, ГБ', twoWeeks: 'За 2 тижні, год', unplayed: 'Не запущено', perfect: 'Ідеальні ігри',
         today: 'Сьогодні', yday: 'Учора', inGame: 'у грі', inTwoWeeks: 'за два тижні', min: 'хв', h: 'год',
         slOpen: 'Показати список ігор', slClose: 'Сховати список ігор',
+        pin: 'Закріпити арт і кольори цієї гри для всієї теми', unpin: 'Відкріпити: тема знову за грою на екрані',
         bpm: { played: 'Час у грі', last: 'Востаннє', ach: 'Досягнення' },
         ach: (n, of) => `${n} з ${of} досягнень`,
         sub: {
@@ -1222,6 +1240,7 @@
         disk: 'On disk, GB', twoWeeks: 'Hours, 2 weeks', unplayed: 'Unplayed', perfect: 'Perfect games',
         today: 'Today', yday: 'Yesterday', inGame: 'played', inTwoWeeks: 'in two weeks', min: 'min', h: 'h',
         slOpen: 'Show the game list', slClose: 'Hide the game list',
+        pin: "Pin this game's art and colours for the whole theme", unpin: 'Unpin: the theme follows the game in view again',
         bpm: { played: 'Time played', last: 'Last played', ach: 'Achievements' },
         ach: (n, of) => `${n} of ${of} achievements`,
         sub: {
@@ -1239,6 +1258,7 @@
         disk: 'Espace disque (Go)', twoWeeks: 'Heures (14 jours)', unplayed: 'Non lancés', perfect: 'Jeux terminés à 100%',
         today: 'Aujourd’hui', yday: 'Hier', inGame: 'jouées', inTwoWeeks: 'ces deux dernières semaines', min: 'min', h: 'h',
         slOpen: 'Afficher la liste des jeux', slClose: 'Masquer la liste des jeux',
+        pin: "Épingler l’image et les couleurs de ce jeu pour tout le thème", unpin: 'Désépingler : le thème suit de nouveau le jeu affiché',
         bpm: { played: 'Temps de jeu', last: 'Dernière session', ach: 'Succès' },
         ach: (n, of) => `${n} sur ${of} succès`,
         sub: {
@@ -1255,6 +1275,7 @@
       disk: 'En disco, GB', twoWeeks: 'Horas, 2 semanas', unplayed: 'Sin jugar', perfect: 'Juegos completados al 100%',
       today: 'Hoy', yday: 'Ayer', inGame: 'jugadas', inTwoWeeks: 'en dos semanas', min: 'min', h: 'h',
       slOpen: 'Mostrar lista de juegos', slClose: 'Ocultar lista de juegos',
+      pin: 'Fijar el arte y los colores de este juego para todo el tema', unpin: 'Desfijar: el tema vuelve a seguir el juego en pantalla',
       bpm: { played: 'Tiempo de juego', last: 'Último jugado', ach: 'Logros' },
       ach: (n, of) => `${n} de ${of} logros`,
       sub: {
@@ -1273,6 +1294,7 @@
         disk: 'Su disco, GB', twoWeeks: 'Ore, 2 settimane', unplayed: 'Non giocati', perfect: 'Giochi perfetti',
         today: 'Oggi', yday: 'Ieri', inGame: 'giocate', inTwoWeeks: 'in due settimane', min: 'min', h: n => (n === '1' ? 'ora' : 'ore'),
         slOpen: 'Mostra la lista dei giochi', slClose: 'Nascondi la lista dei giochi',
+        pin: "Fissa l'immagine e i colori di questo gioco per tutto il tema", unpin: 'Sblocca: il tema torna a seguire il gioco sullo schermo',
         bpm: { played: 'Tempo giocato', last: 'Ultimo avvio', ach: 'Achievement' },
         ach: (n, of) => `${n} di ${of} achievement`,
         sub: {
@@ -2598,6 +2620,39 @@
     root.classList.add('gd-still');
   };
 
+  // The pin sits in the top left corner of a game page's art, and comes up with the pointer on the
+  // art; while that game is the pinned one it stays up, lit in the accent. css/steam.css draws it.
+  const PIN_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M15.5 2.8a1 1 0 0 1 1.4 0l4.3 4.3a1 1 0 0 1 0 1.4l-1.3 1.3a1 1 0 0 1-1.2.2l-3.4 3.4.4 3.6a1 1 0 0 1-.3.8l-1 1a1 1 0 0 1-1.4 0l-3.3-3.3-4.9 4.9a1 1 0 0 1-1.4-1.4l4.9-4.9-3.3-3.3a1 1 0 0 1 0-1.4l1-1a1 1 0 0 1 .8-.3l3.6.4 3.4-3.4a1 1 0 0 1 .2-1.2z"/></svg>';
+  const pinButton = () => {
+    const cap = document.querySelector('.AppDetailsMain .Header .TopCapsule');
+    const o = cap && shared();
+    const page = o && gamePage(o);
+    let btn = document.getElementById('gd-pin');
+    if (!cap || !page) { if (btn) btn.remove(); return; }
+    if (!btn) {
+      btn = document.createElement('button');
+      btn.id = 'gd-pin';
+      btn.type = 'button';
+      btn.innerHTML = PIN_SVG;
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
+        const id = btn.dataset.app;
+        try {
+          if (pinnedId() === id) localStorage.removeItem('gd-pin'); else localStorage.setItem('gd-pin', id);
+        } catch (err) { /* not kept */ }
+        state.art = null;
+        soon();
+        pinButton();
+      });
+    }
+    if (btn.parentElement !== cap) cap.appendChild(btn);
+    const on = pinnedId() === page.id;
+    const say = on ? W().unpin : W().pin;
+    btn.dataset.app = page.id;
+    if (btn.getAttribute('aria-pressed') !== String(on)) btn.setAttribute('aria-pressed', String(on));
+    if (btn.title !== say) { btn.title = say; btn.setAttribute('aria-label', say); }
+  };
+
   const tick = () => {
     mountLayer();
     fixReclassAnimation();
@@ -2605,6 +2660,7 @@
     try { storeList(); } catch (e) { /* the list beside the store is a bonus */ }
     try { friendsPanel(); } catch (e) { /* the plugin keeps its own place */ }
     try { listTuck(); } catch (e) { /* the list stays where it is */ }
+    try { pinButton(); } catch (e) { /* the pin is a bonus */ }
     try { rememberGamesForSignIn(); } catch (e) { /* the sign-in screen falls back to dusk */ }
     rememberHeroesForSignIn().catch(() => { /* the sign-in screen falls back to dusk */ });
     const want = wantedArt();

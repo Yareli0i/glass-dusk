@@ -102,6 +102,7 @@ If the store looks right while the main window is stock Steam (no glass, the gam
 
 ## Good to know
 
+- **Pin a game.** Point at the art on a game's page and press the pin in its top left corner: that game's art and colours become the theme's for the whole client, whichever game you open, until you press the pin on it again. With *Accent style → Solid* its colour is one, not two.
 - The overlay cannot blur the game behind its panels. Steam composites the game outside the page, so the glass there is a denser tint instead.
 - Very large custom artwork slows Big Picture down, with or without this theme. Animated PNG covers from SteamGridDB can run to tens of megabytes. If Big Picture stutters when a cover scrolls into view, a lighter version of that cover helps.
 - The numbers under the Big Picture carousel are information only: a controller can't select them.

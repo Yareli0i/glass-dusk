@@ -2,6 +2,11 @@
 
 Versions follow [semantic versioning](https://semver.org). The repository starts at 1.2.0. The two earlier versions were built before it existed, and they are described from the development notes.
 
+## 2.0.12 — 2026-12-08
+
+**Library**
+- A game can be pinned (#44). Point at the art on its page: a pin comes up in the top left corner. Pinned, that game's art and colours are the theme's for the whole client, on every page, in place of the game in view, and stay so between sessions. The pin stays lit on that game's art; pressing it again lets the game go.
+
 ## 2.0.11 — 2026-12-07
 
 **Store**

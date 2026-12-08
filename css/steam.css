@@ -770,6 +770,42 @@ svg#arrowBase { background: var(--gd-field) !important; border-radius: 999px !im
 /* "Hidden": Steam's larger lilac tag */
 .Header .HeaderFeatures .InCollection.InHidden { color: rgba(237, 196, 253, .9) !important; }
 
+/* The pin in the top left corner of a game page's art (#44, js/dusk.js): that game's art and colours
+   for the whole client. A glass pill like the collection tags; it comes up with the pointer on the
+   art, and stays up, in the accent, while that game is the pinned one. */
+#gd-pin {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, .14);
+  border-radius: 999px;
+  background: rgba(10, 12, 20, .52);
+  -webkit-backdrop-filter: blur(12px) saturate(1.2);
+  backdrop-filter: blur(12px) saturate(1.2);
+  color: var(--gd-ink, #eef1f8);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity .15s ease, background-color .15s ease;
+}
+#gd-pin svg { width: 16px; height: 16px; }
+.Header .TopCapsule:hover #gd-pin,
+#gd-pin:focus-visible,
+#gd-pin[aria-pressed=true] { opacity: 1; }
+#gd-pin:hover { background: color-mix(in srgb, var(--gd-accent, var(--gd-house)) 55%, rgba(10, 12, 20, .52)); }
+#gd-pin[aria-pressed=true] {
+  background: var(--gd-accent, var(--gd-house));
+  border-color: rgba(255, 255, 255, .24);
+  color: var(--gd-accent-ink, #fff);
+}
+#gd-pin:focus-visible { outline: 2px solid var(--gd-ink); outline-offset: 2px; }
+
 /* Adjust Logo Position (right click on the art): Steam puts its Done button in the bottom
    right corner of the art. That corner fades out here, and HLTB for Steam sits on it above
    everything else, so Done could be neither seen nor pressed. While the logo is being placed,
