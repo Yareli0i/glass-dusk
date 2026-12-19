@@ -460,6 +460,20 @@
       return Array.isArray(list) ? list.filter(Boolean) : [];
     } catch (e) { return []; }
   };
+  const CDN = id => `https://shared.steamstatic.com/store_item_assets/steam/apps/${id}`;
+  // The hero has an address of its own since Steam's client of 16 December 2026: GetHeroImages
+  // is gone, and the details carry one URL, in the client's own server —
+  // /clientassets/libraryhero/<id>/<hash>/library_hero.jpg. The plain addresses the theme was
+  // left with hold whatever picture the game had before it moved to hashed folders, out of date
+  // for some, or nothing (#46). The same path under the store's CDN is the second candidate.
+  const heroArt = (o, app) => {
+    const list = steamArt(o, 'GetHeroImages', 'rgHeroImages', app);
+    if (list.length) return list;
+    let url = '';
+    try { url = o.appDetailsStore.GetAppDetails(app.appid).libraryAssets.strHeroURL || ''; } catch (e) { /* no details, no address */ }
+    const m = /\/libraryhero\/(\d+)\/([^?]+)/.exec(url);
+    return [url, m && `${CDN(m[1])}/${m[2]}`].filter(Boolean);
+  };
 
   // Steam loads the details on demand, so a picture that depends on them waits for the
   // answer: asked once per game, and 1.5 s without one means the plain addresses are tried.
@@ -492,14 +506,17 @@
     runningAccent.id = id;
     runningAccent.picked = null;
     let urls = [`/assets/${id}/library_hero.jpg`];
-    try {
-      const app = o.appStore.GetAppOverviewByAppID(id);
-      if (app) urls = [...steamArt(o, 'GetHeroImages', 'rgHeroImages', app), ...urls];
-      if (app && app.rt_custom_image_mtime) {
-        const custom = o.appStore.GetCustomHeroImageURLs(app);
-        urls = [...new Set([...(Array.isArray(custom) ? custom : [custom]).filter(Boolean), ...urls])];
-      }
-    } catch (e) { /* no custom art, the cached hero will do */ }
+    let app = null;
+    try { app = o.appStore.GetAppOverviewByAppID(id); } catch (e) { /* the cached hero will do */ }
+    const gather = () => {
+      try {
+        if (app) urls = [...heroArt(o, app), ...urls];
+        if (app && app.rt_custom_image_mtime) {
+          const custom = o.appStore.GetCustomHeroImageURLs(app);
+          urls = [...new Set([...(Array.isArray(custom) ? custom : [custom]).filter(Boolean), ...urls])];
+        }
+      } catch (e) { /* no custom art, the cached hero will do */ }
+    };
     const attempt = i => {
       if (i >= urls.length) return;
       const img = new Image();
@@ -512,7 +529,9 @@
       img.onerror = () => attempt(i + 1);
       img.src = new URL(urls[i], location.href).href;
     };
-    attempt(0);
+    // the hero's address is in the game's details, which are not loaded for a game started from
+    // the tray or a desktop shortcut
+    (app ? detailsReady(o, app).promise : Promise.resolve()).then(() => { if (runningAccent.id === id) { gather(); attempt(0); } });
   };
   const storedAccent = () => {
     try { return [localStorage.getItem('gd-accent'), localStorage.getItem('gd-accent-ink'), localStorage.getItem('gd-accent-2')]; }
@@ -856,8 +875,6 @@
 
   /* ═════════════ artwork, custom first ═════════════ */
 
-  const CDN = id => `https://shared.steamstatic.com/store_item_assets/steam/apps/${id}`;
-
   const listFrom = (o, fn, app) => {
     try {
       const v = o.appStore[fn](app);
@@ -874,7 +891,7 @@
     return {
       portrait: [...custom('GetCustomVerticalCapsuleURLs'), ...listFrom(o, 'GetCachedVerticalCapsuleURL', app),
         ...listFrom(o, 'GetVerticalCapsuleURLForApp', app), `${CDN(id)}/library_600x900.jpg`],
-      hero: uniq([...custom('GetCustomHeroImageURLs'), ...steamArt(o, 'GetHeroImages', 'rgHeroImages', app),
+      hero: uniq([...custom('GetCustomHeroImageURLs'), ...heroArt(o, app),
         `/assets/${id}/library_hero.jpg`, `${CDN(id)}/library_hero.jpg`]),
       logo: uniq([...custom('GetCustomLogoImageURLs'), ...steamArt(o, 'GetLogoImages', 'rgLogoImages', app),
         `/assets/${id}/logo.png`, `${CDN(id)}/logo.png`]),
@@ -1136,7 +1153,7 @@
       const list = [];
       for (const a of games) {
         await detailsReady(o, a).promise;
-        list.push([a.appid, steamArt(o, 'GetHeroImages', 'rgHeroImages', a).find(u => /^https:/.test(u)) || '']);
+        list.push([a.appid, heroArt(o, a).find(u => /^https:/.test(u) && !/steamloopback/.test(u)) || '']);
       }
       const json = JSON.stringify(list);
       if (json !== heroesKept) {
@@ -1370,7 +1387,7 @@
         const p = f.memoizedProps;
         if (p && typeof p.appid === 'number') return p.appid;
       }
-      const m = (img.src || '').match(/\/(?:customimages|assets)\/(\d+)/);
+      const m = (img.src || '').match(/\/(?:customimages|assets|libraryhero)\/(\d+)/);
       return m ? Number(m[1]) : null;
     };
 
@@ -1625,15 +1642,16 @@
       // picture on it is drawn again to fit, once nothing newer is on its way
       if (painted && !timer && !busy && shapeOf().join('x') !== painted.shape) schedule(painted.src, painted.id);
       const img = bgImage();
-      // a game's page shows its own hero
-      const hero = img ? null : [...document.querySelectorAll('.ImgContainer img.ImgSrc')].find(i => /hero/.test(i.src));
+      // a game's page shows its own hero (.ImgSrc alone: Millennium gives a class its new name in
+      // a script's selectors only where no tag stands before it, so img.ImgSrc found nothing)
+      const hero = img ? null : [...document.querySelectorAll('.ImgContainer .ImgSrc')].find(i => /hero/.test(i.src));
       const now = img ? 'home' : hero ? 'game' : 'far';
       if (now !== where) { where = now; root.setAttribute('data-gd-bpm', now); }
       if (!img) {
         marquee.remove();
         if (hero && hero.src !== want) {
           want = hero.src;
-          const m = /\/(?:customimages|assets)\/(\d+)[/_]/.exec(hero.src);
+          const m = /\/(?:customimages|assets|libraryhero)\/(\d+)[/_]/.exec(hero.src);
           schedule(hero.src, m ? Number(m[1]) : null);
         }
         return;

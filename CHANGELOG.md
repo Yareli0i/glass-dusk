@@ -2,6 +2,12 @@
 
 Versions follow [semantic versioning](https://semver.org). The repository starts at 1.2.0. The two earlier versions were built before it existed, and they are described from the development notes.
 
+## 2.0.15 — 2026-12-19
+
+**Steam's client of 16 December**
+- The home's *Continue* banner, and the art and colours behind the home, are the game's current ones again (#46). The client has a new address for that art, and the theme was left with the old one, which holds an out-of-date picture for some games and nothing for others. The overlay's colour, a pinned game and the sign-in screen's slideshow took the art the same way.
+- In Big Picture, a game's page takes that game's art and colours again, where it kept those of the game before.
+
 ## 2.0.14 — 2026-12-19
 
 **Store**
