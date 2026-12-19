@@ -64,7 +64,7 @@
    fills that window — so it showed as a lit rectangle behind their corners.
    These windows go without it; the glass alone carries them. */
 body.ContextMenuPopupBody #gd-art,
-body.DesktopToastContainer #gd-art { display: none !important; }
+body:is(.DesktopToastContainer, ._9NF0T6xj-9g-) #gd-art { display: none !important; }
 
 /* ═══════════════ menus ═══════════════ */
 
@@ -271,20 +271,20 @@ body.DesktopUI .contextMenuContents > .contextMenuItem.contextMenuItem:last-chil
    the game-recording timeline spans the whole screen with background: none — and the
    near-opaque glass below turned that into a grey sheet over the game. So the overlay
    keeps Steam's own panels; this block is for the desktop client's dialogs only. */
-body.ModalDialogBody:not(.OverlayPopupBody),
-body.ModalDialogBody:not(.OverlayPopupBody) #popup_target,
-body.ModalDialogBody:not(.OverlayPopupBody) .PopupFullWindow,
-body.ModalDialogBody:not(.OverlayPopupBody) .ModalPosition,
-body.ModalDialogBody:not(.OverlayPopupBody) .ModalPosition_Content,
-body.ModalDialogBody:not(.OverlayPopupBody) .SettingsTitleBar,
-body.ModalDialogBody:not(.OverlayPopupBody) .PagedSettingsDialog_PageListColumn,
-body.ModalDialogBody:not(.OverlayPopupBody) .PagedSettingDialog_ContentColumn,
-body.ModalDialogBody:not(.OverlayPopupBody) .PagedSettingsDialog_PageContent,
-body.ModalDialogBody:not(.OverlayPopupBody) .DialogContent {
+body.ModalDialogBody:not(.OverlayPopupBody, ._68Ebf3RFJvI-),
+body.ModalDialogBody:not(.OverlayPopupBody, ._68Ebf3RFJvI-) #popup_target,
+body.ModalDialogBody:not(.OverlayPopupBody, ._68Ebf3RFJvI-) .PopupFullWindow,
+body.ModalDialogBody:not(.OverlayPopupBody, ._68Ebf3RFJvI-) .ModalPosition,
+body.ModalDialogBody:not(.OverlayPopupBody, ._68Ebf3RFJvI-) .ModalPosition_Content,
+body.ModalDialogBody:not(.OverlayPopupBody, ._68Ebf3RFJvI-) .SettingsTitleBar,
+body.ModalDialogBody:not(.OverlayPopupBody, ._68Ebf3RFJvI-) .PagedSettingsDialog_PageListColumn,
+body.ModalDialogBody:not(.OverlayPopupBody, ._68Ebf3RFJvI-) .PagedSettingDialog_ContentColumn,
+body.ModalDialogBody:not(.OverlayPopupBody, ._68Ebf3RFJvI-) .PagedSettingsDialog_PageContent,
+body.ModalDialogBody:not(.OverlayPopupBody, ._68Ebf3RFJvI-) .DialogContent {
   background: transparent !important;
   background-image: none !important;
 }
-body.ModalDialogBody:not(.OverlayPopupBody) .PopupFullWindow {
+body.ModalDialogBody:not(.OverlayPopupBody, ._68Ebf3RFJvI-) .PopupFullWindow {
   background: linear-gradient(160deg, rgba(20, 23, 36, .97), rgba(9, 11, 20, .98)) !important;
   color: var(--gd-ink) !important;
 }
@@ -305,7 +305,7 @@ body.DesktopUI .FullModalOverlay .ModalPosition_TopBar {
   background: linear-gradient(to right, var(--gd-accent, var(--gd-house)), transparent 85%) !important;
 }
 /* a dialog that is a window of its own carries the same line of Steam's blue across its top */
-body.ModalDialogBody:not(.OverlayPopupBody) .ModalPosition_TopBar {
+body.ModalDialogBody:not(.OverlayPopupBody, ._68Ebf3RFJvI-) .ModalPosition_TopBar {
   background: linear-gradient(to right, var(--gd-accent, var(--gd-house)), transparent 85%) !important;
 }
 /* What's New settings (the gear on that shelf): grey slabs with a 3 px corner */
@@ -490,9 +490,9 @@ body.ModalDialogBody .ClipManager .DesktopBottomGlass { background-image: linear
 
 /* ═══════════════ notification toasts ═══════════════ */
 
-body.DesktopToastContainer,
-body.DesktopToastContainer #popup_target { background: transparent !important; }
-body.DesktopToastContainer [class*=Toast] {
+body:is(.DesktopToastContainer, ._9NF0T6xj-9g-),
+body:is(.DesktopToastContainer, ._9NF0T6xj-9g-) #popup_target { background: transparent !important; }
+body:is(.DesktopToastContainer, ._9NF0T6xj-9g-) :is([class*=Toast], .DesktopToastPopup, .DesktopToastTemplate) {
   border-radius: 14px !important;
   border: 1px solid rgba(255, 255, 255, .1) !important;
 }

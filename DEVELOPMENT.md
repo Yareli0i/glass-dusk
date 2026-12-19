@@ -23,8 +23,8 @@ extras/screensaver/  an optional screensaver for Big Picture, copied into Steam 
 
 ## Rules the code follows
 
-- **Readable classes, not hashes.** Steam gives elements a hashed class that changes with client updates, plus a readable one (`.TopBar`, `.PlayBar`, `BasicFooter`, `LibraryItemBox`). Only the readable ones are used.
-- **Windows by class, not title.** Titles are translated, so they depend on the client language. Big Picture matches `GamepadUIPopupWindowBody`, and menus and dialogs are told apart by their `body` class. The only title the theme matches is the overlay's `^SP Overlay`, which Steam never translates.
+- **Readable classes, not hashes.** Steam gives elements a hashed class that changes with client updates, plus a readable one (`.TopBar`, `.PlayBar`, `BasicFooter`, `LibraryItemBox`). The theme is written in the readable ones. Steam's client of 16 December 2026 has hashes alone, and Millennium puts them into the theme's selectors from a table of names. Where the table misses one, the hash stands beside the name: `:is(.Body, .xOfwJtO8ewM-)`. The table is applied to selectors only. `classList.contains()`, a pattern on `className`, `[class*=…]` and the conditions in `skin.json` see the bare hashes, so `js/dusk.js` asks with `matches()` (`bodyIs`) and `skin.json` names the hash too.
+- **Windows by class, not title.** Titles are translated, so they depend on the client language. Big Picture matches `GamepadUIPopupWindowBody`, its hash, or "Big Picture" in the title (where a translation keeps it), and menus and dialogs are told apart by their `body` class. The other title the theme matches is the overlay's `^SP Overlay`, which Steam never translates.
 - **Paint, don't resize.** Steam measures popup windows before the theme loads, so fonts and metrics stay Steam's wherever Steam owns the element.
 - **One pane of glass.** `backdrop-filter` is used on the two library panels only. Nested frosted boxes stack into a milky haze.
 - **`:has()` goes on the element styled.** Never on something above a common shape (`… div:has(…) > div`, `:has(…) > div:first-child`, `:has(…) svg`). Such a rule is paid for by every block a page adds, whether or not it ever matches: two of them took the game list from about 130 frames a second to 41 as it scrolled. When what is above has to decide, let it set a custom property and the rule below read it (the Stop pill's `--gd-play-ink`). To measure, scroll the list from a script with the theme's sheets on and off.
@@ -105,7 +105,7 @@ extras/screensaver/  an optional screensaver for Big Picture, copied into Steam 
 - The overlay window is `SP Overlay: <pid>/…`. Its panels (*Game Overview*, browser) are separate untitled windows with `body.OverlayPopupBody`.
 - The game is composited outside these pages, so `backdrop-filter` has nothing to blur there.
 - The accent comes from the hero art of `SteamUIStore.MainRunningAppID`.
-- `css/overlay.css` names the backdrop by Steam's hash, the one place a hash is used. `mapBackdrop` in `js/dusk.js` finds the current name after a client update: through Millennium's `findModule`, or in Steam's bundle by the names the module exports. The bundle gives it as "hash Readable"; the first name is the one used.
+- `css/overlay.css` names the backdrop by Steam's hash alone. `mapBackdrop` in `js/dusk.js` finds the current name after a client update: through Millennium's `findModule`, or in Steam's bundle by the names the module exports. The bundle gives it as "hash Readable"; the first name is the one used.
 
 ## Checking a change
 

@@ -82,7 +82,7 @@ body .steam-hunters-achievements-page .achievements-header .header-bottom-row .t
 body .steam-hunters-achievements-page .achievements-header select,
 body .steam-hunters-achievements-page .achievements-header .DialogDropDown,
 body .steam-hunters-achievements-page .achievements-header .__DropDownControlButton__,
-body .steam-hunters-achievements-page .achievements-header [class*=DropDownControlButton] {
+body .steam-hunters-achievements-page .achievements-header :is([class*=DropDownControlButton], .DropDownControlButton) {
   background-color: var(--gd-field, rgba(255, 255, 255, .08)) !important;
   border: 1px solid transparent !important;
   border-radius: 10px !important;

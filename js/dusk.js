@@ -22,8 +22,12 @@
   // carry SteamUIPopupWindowBody as well. Taken for the main window, they cleared the
   // accent every other window follows, so they get their own branch.
   const bodyClass = document.body ? document.body.className : '';
-  const isGamepad = !isOverlay && (/GamepadUIPopupWindowBody/.test(bodyClass) || /Big Picture/.test(document.title || ''));
-  const isMain = !isOverlay && !isGamepad && (/SteamUIPopupWindowBody/.test(bodyClass) ||
+  // Since Steam's client of 16 December 2026 its classes are hashes, and Millennium's class remapper
+  // gives the theme's names their new classes in selectors only: a name tested in the class
+  // string itself is never found there. Asked as a selector, it is.
+  const bodyIs = sel => { try { return !!document.body && document.body.matches(sel); } catch (e) { return false; } };
+  const isGamepad = !isOverlay && (/GamepadUIPopupWindowBody/.test(bodyClass) || bodyIs('.GamepadUIPopupWindowBody') || /Big Picture/.test(document.title || ''));
+  const isMain = !isOverlay && !isGamepad && (/SteamUIPopupWindowBody/.test(bodyClass) || bodyIs('.SteamUIPopupWindowBody') ||
     /^Steam$/.test(document.title));
   const state = window.__glassDusk = { art: null, accent: HOUSE, home: 0, main: isMain };
 
@@ -676,7 +680,7 @@
     const follow = () => {
       // overlay panels (OverlayPopupBody): the recording timeline is see-through and spans
       // the screen, so an art layer there would grey out the game — accent only
-      const overlayPanel = document.body && document.body.classList.contains('OverlayPopupBody');
+      const overlayPanel = bodyIs('.OverlayPopupBody, ._68Ebf3RFJvI-');
       if (overlayPanel) {
         // a panel over the game wears the game's colour, like the overlay itself
         layer.remove();
@@ -1356,7 +1360,7 @@
     const enabled = () => getComputedStyle(root).getPropertyValue('--gd-bpm').trim() === 'cover';
 
     const bgImage = () => [...document.querySelectorAll('.BasicHome .RecentGamesBackgroundImage')]
-      .find(i => !i.classList.contains('OffScreen')) || null;
+      .find(i => !i.matches('.OffScreen')) || null;
 
     // the background component knows its game (props.appid a few fibers up); custom and
     // cached URLs carry it too
@@ -1989,7 +1993,7 @@
       homeSig = '';
       return;
     }
-    const anchor = host.closest('.Body.InnerContainer') || host.parentElement || host;
+    const anchor = host.closest(':is(.Body, .xOfwJtO8ewM-).InnerContainer') || host.parentElement || host;
     const existing = anchor.querySelector(':scope > .gd-home');
     if (existing && anchor.firstElementChild !== existing) anchor.insertBefore(existing, anchor.firstElementChild);
 

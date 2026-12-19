@@ -2,6 +2,20 @@
 
 Versions follow [semantic versioning](https://semver.org). The repository starts at 1.2.0. The two earlier versions were built before it existed, and they are described from the development notes.
 
+## 2.0.13 — 2026-12-19
+
+**Steam's client of 16 December**
+- The game's art is back behind a game's page and the library home (#45). Steam's update renamed its classes; Millennium gives the theme's class names their new ones, but its table misses a few, and Steam's grey ground covered the art.
+- *What's New shelf* switched off hides the shelf again (from Discord).
+- Big Picture takes the theme again. Its options (*Big Picture*, *Big Picture home*, *Big Picture hours chip*) were picked by the class on Big Picture's window, which the new client names by hash, and Millennium does not rename classes in a theme's options: they name both now, and the window's title as well. Its settings and a game's page had Steam's ground over the art as well.
+- In a game, the overlay's panels take *Overlay panels → Glass* again, and the desktop dialogs' near-opaque ground, which the new client let through to them, is kept off them again.
+- Notification toasts are rounded glass again, and the URL bar's buttons and the workshop and trading-card rows on a game's page keep their look: the theme found them by parts of Steam's old class names, which the new client no longer has.
+
+**Library**
+- Under a piece of news, rating, discussing and sharing are one row of buttons. Each group stood on a plate of its own; in longer languages the second dropped under the first, plate against plate, and the third stretched beside them.
+- A game's card inside a piece of news has the look it has in the store: rounded, with the discount in the accent and no blue label.
+- On a game's page, the bar in the achievement summary is in the accent, where it was Steam's blue on black, and the square corners behind the summary are gone. They were a frame Steam draws round every section of that column.
+
 ## 2.0.12 — 2026-12-08
 
 **Library**

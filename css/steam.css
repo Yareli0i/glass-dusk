@@ -110,6 +110,12 @@ body.DesktopUI::after {
     linear-gradient(180deg, rgba(0, 0, 0, .3), rgba(0, 0, 0, .06) 40%, rgba(0, 0, 0, .46));
 }
 
+/* Steam's client of 16 December 2026 names its classes by hash alone. Millennium's class
+   remapper hands each name the theme uses its new classes, from a table that misses a few:
+   where the theme needs one of those, the new class stands beside the name, as in
+   `:is(.Body, .xOfwJtO8ewM-)` (the body of a library page). An older client has the name and
+   none of the hashes, so both kinds of client are served by the one selector. */
+
 /* everything Steam paints opaque steps aside — including the panels it nests
    inside the library, so the glass stays a single surface */
 body.DesktopUI,
@@ -130,8 +136,8 @@ body.DesktopUI,
 .MainPanel,
 .AppDetailsTransitionGroup,
 .AppDetailsMain,
-.AppDetailsMain > .Container,
-.AppDetailsMain .Body.InnerContainer,
+.AppDetailsMain > :is(.Container, .CejrUD0B-k8-),
+.AppDetailsMain :is(.Body, .xOfwJtO8ewM-).InnerContainer,
 .AppDetailsOverviewPanel,
 .AppDetailsOverviewPanel > .Container,
 .AppDetailsSection,
@@ -147,8 +153,8 @@ body.DesktopUI,
 .PlayBar,
 .PlayBar.Glassy,
 .PlayBar .InnerContainer.Panel,
-.Body.ScrollContainer.Glassy,
-.Body.ScrollContainer .InnerContainer.Panel,
+:is(.Body, .xOfwJtO8ewM-).ScrollContainer.Glassy,
+:is(.Body, .xOfwJtO8ewM-).ScrollContainer .InnerContainer.Panel,
 .BottomBarContainer,
 .BottomBar,
 .URLBarReplacement {
@@ -221,9 +227,9 @@ body.DesktopUI,
 .URLBar .URL { color: var(--gd-ink-soft) !important; }
 .URLBar svg { opacity: .62; }
 .URLBar .Button,
-.URLBar [class*=Button] { border-radius: 999px !important; }
+.URLBar :is([class*=Button], .ReloadButton) { border-radius: 999px !important; }
 .URLBar .Button:hover,
-.URLBar [class*=Button]:hover { background: var(--gd-hover) !important; }
+.URLBar :is([class*=Button], .ReloadButton):hover { background: var(--gd-hover) !important; }
 .URLBarReplacement .DialogInput {
   background: var(--gd-field) !important;
   border: none !important;
@@ -236,7 +242,7 @@ body.DesktopUI,
    inside the frame, so that is what tells it from the full window. */
 .ContentFrame > .Container:has(> .Bar) { background: rgba(14, 17, 27, .84) !important; background-image: none !important; }
 .ContentFrame > .Container:has(> .Bar) > .Container:has(> .SearchInput) { background: none !important; }
-.ContentFrame > .Container:has(> .Bar) .ReactVirtualized__Grid__innerScrollContainer .Panel > .Container[class*="CollapseIcon"] {
+.ContentFrame > .Container:has(> .Bar) .ReactVirtualized__Grid__innerScrollContainer .Panel > .Container:is([class*="CollapseIcon"], .CollapseIconParent) {
   background: none !important;
   background-image: none !important;
 }
@@ -956,7 +962,7 @@ svg#arrowBase { background: var(--gd-field) !important; border-radius: 999px !im
    scrolls or not. On a page too short to scroll (a game added from outside Steam) that left a
    strip of nothing between the art and the edge of the pane (from Discord). With `auto` the room
    is taken only when there is something to scroll, and the art runs to the edge. */
-.AppDetailsMain .Body.ScrollContainer { overflow-y: auto !important; }
+.AppDetailsMain :is(.Body, .xOfwJtO8ewM-).ScrollContainer { overflow-y: auto !important; }
 
 /* page links become chips — Steam draws them as bare text in a block row */
 .LinksSection.Panel { padding: 4px 10px !important; }
@@ -1047,11 +1053,24 @@ svg#arrowBase { background: var(--gd-field) !important; border-radius: 999px !im
 .ControlSection + div > .PartnerEvent > div > div:has(> .EventDetailTitle) { background: none !important; }
 .ControlSection + div > .PartnerEvent .EventType { color: var(--gd-accent, var(--gd-house)) !important; }
 .ControlSection + div > .PartnerEvent .EventDetailTitle { color: var(--gd-ink) !important; font-weight: 600 !important; }
-/* rate, discuss, share */
-.ControlSection + div > .PartnerEvent > .Container.Panel { background: none !important; border-top: 1px solid var(--gd-line); }
+/* Rate, discuss, share. Each group stood on a plate of its own, and in Ukrainian the first two came
+   out 4 px wider than their row: the second dropped under the first, plate against plate, and
+   Share's stretched beside them to the height of both. The pills stand on the card itself now,
+   in a row that may break. The foot is hZ-dKtI-DOE- in Steam's client of 16 December 2026. */
+.ControlSection + div > .PartnerEvent > :is(.Container, .hZ-dKtI-DOE-).Panel {
+  align-items: center;
+  padding: 14px 24px !important;
+  background: none !important;
+  border-top: 1px solid var(--gd-line);
+}
+.ControlSection + div > .PartnerEvent > :is(.Container, .hZ-dKtI-DOE-).Panel > .InnerContainer { gap: 4px 18px; }
 .ControlSection + div > .PartnerEvent .VoteContainer,
 .ControlSection + div > .PartnerEvent .DiscussContainer,
-.ControlSection + div > .PartnerEvent .ShareContainer { background: var(--gd-soft) !important; border-radius: var(--gd-r-md) !important; }
+.ControlSection + div > .PartnerEvent .ShareContainer {
+  margin: 0 !important;
+  padding: 0 !important;
+  background: none !important;
+}
 .ControlSection + div > .PartnerEvent .DiscussionButton {
   background: rgba(255, 255, 255, .09) !important;
   border-radius: 999px !important;
@@ -1065,6 +1084,35 @@ svg#arrowBase { background: var(--gd-field) !important; border-radius: 999px !im
 .ControlSection + div > .PartnerEvent .VoteCount svg *,
 .ControlSection + div > .PartnerEvent .DiscussionCount svg,
 .ControlSection + div > .PartnerEvent .DiscussionCount svg * { fill: var(--gd-accent, var(--gd-house)) !important; }
+/* a game's card in the text: the store's widget, with the store's own look (css/webkit.css) */
+.PartnerEvent .StoreSaleWidgetContainer {
+  background: var(--gd-soft) !important;
+  border-radius: var(--gd-r-md) !important;
+  box-shadow: none !important;
+  overflow: hidden;
+}
+.PartnerEvent .CapsuleDecorators span {
+  background: rgba(12, 15, 24, .84) !important;
+  border-radius: 0 8px 8px 0 !important;
+  box-shadow: none !important;
+  color: var(--gd-ink) !important;
+}
+.PartnerEvent .CapsuleDecorators span img { filter: brightness(0) invert(1); }
+.PartnerEvent .WidgetTag {
+  padding: 0 8px !important;
+  background: var(--gd-field) !important;
+  border-radius: 999px !important;
+  color: var(--gd-ink-soft) !important;
+}
+.PartnerEvent .WidgetTag:hover { background: rgba(255, 255, 255, .16) !important; color: var(--gd-ink) !important; }
+.PartnerEvent .StoreSalePriceWidgetContainer { background: none !important; }
+.PartnerEvent .StoreSalePriceWidgetContainer > div:not(:last-child):not(:empty):not(:has(*)) {
+  margin-right: 4px;
+  background: var(--gd-accent, var(--gd-house)) !important;
+  border-radius: 6px !important;
+  color: var(--gd-accent-ink) !important;
+}
+.PartnerEvent .StoreSalePriceWidgetContainer.Discounted > div:last-child > div:last-child { color: var(--gd-ink) !important; }
 /* close, previous, next and the game beside the card; the achievements page has the same round
    button for closing, in Steam's slate */
 .ControlSection .CloseButton,
@@ -1188,7 +1236,7 @@ body.DesktopUI,
 
 /* "Your Collections" lays Steam's slate radial gradient over the glass (#21). A game's page has
    the same frame with nothing in it, so this touches no other page. */
-.AppDetailsMain > .Container > .Body.ScrollContainer { background: none !important; }
+.AppDetailsMain > :is(.Container, .CejrUD0B-k8-) > :is(.Body, .xOfwJtO8ewM-).ScrollContainer { background: none !important; }
 .MainPanel .Collection.Focusable,
 .MainPanel .Collection.NewCollection {
   border-radius: var(--gd-r-lg) !important;
@@ -1225,8 +1273,8 @@ body.DesktopUI,
 
 /* the workshop / trading-card rows kept Steam's light slab */
 .AppDetailsMain .Body.WorkshopContainer,
-.AppDetailsMain [class*=WorkshopContainer],
-.AppDetailsMain [class*=TradingCard] .Panel {
+.AppDetailsMain :is([class*=WorkshopContainer], ._16XMX-NFf5I-),
+.AppDetailsMain :is([class*=TradingCard], .TradingCardSection, .TradingCard) .Panel {
   background: var(--gd-soft) !important;
   border-radius: var(--gd-r-md) !important;
 }
@@ -1235,7 +1283,7 @@ body.DesktopUI,
 /* (`[class*=AchievementProgress] > div` lived here — it caught the track, not the fill) */
 
 /* "What's New" shelf is off by default — the home already has your own shelf */
-.AppDetailsMain .Body.InnerContainer > div:has(.UpdatesContainer) { display: none !important; }
+.AppDetailsMain :is(.Body, .xOfwJtO8ewM-).InnerContainer > div:has(.UpdatesContainer) { display: none !important; }
 
 /* Switched on (switch «What's New shelf»), the shelf belongs to the home like the rest
    of it. Steam draws it as a grey-blue slab from edge to edge, with square tiles (#9). */
@@ -1262,8 +1310,8 @@ body.DesktopUI,
 /* The tile's menu button is a light grey square with a dark arrow, the arrow a picture.
    Inverted it is a dark dot with a light arrow; under the pointer Steam swaps in a white
    arrow, which goes on the accent. */
-.UpdatesContainer .EventOptions > div { filter: invert(1) hue-rotate(180deg); border-radius: 50%; }
-.UpdatesContainer .EventOptions:hover > div { filter: none; background-color: var(--gd-accent, var(--gd-house)) !important; }
+.UpdatesContainer :is(.EventOptions, .elUsDdX4Q6k-) > div { filter: invert(1) hue-rotate(180deg); border-radius: 50%; }
+.UpdatesContainer :is(.EventOptions, .elUsDdX4Q6k-):hover > div { filter: none; background-color: var(--gd-accent, var(--gd-house)) !important; }
 /* Under the theme's own header the shelf lines up with it and takes its small heading.
    With «Library home → Steam» it keeps Steam's spacing and heading, like the shelves below. */
 .gd-home ~ div > .UpdatesContainer { padding: 2px 16px 0 28px !important; }
@@ -1306,6 +1354,15 @@ body.DesktopUI,
   background-color: transparent !important;
   border-radius: var(--gd-r-md) !important;
 }
+/* The bar in it is built of boxes with grounds of their own, not of the progress bar's variables:
+   Steam's blue on near-black. A part from a DLC keeps a colour apart, as Steam has it. */
+.AppDetailsMain .ProgressRow .ProgressBar > div { background: rgba(255, 255, 255, .14) !important; }
+.AppDetailsMain .ProgressRow .ProgressBar .Unlocked:not(.NoneUnlocked) { background: var(--gd-accent-run) !important; }
+.AppDetailsMain .ProgressRow .ProgressBar .Unlocked.DLC:not(.NoneUnlocked) { background: var(--gd-accent-2, var(--gd-accent, var(--gd-house))) !important; }
+/* Steam frames every section of the right column with a picture (border-image), which draws one
+   pixel wide though the border itself is 0. It is square: its corners stood out behind the
+   rounded summary. */
+.AppDetailsMain .AppDetailsSectionContainer { border-image: none !important; }
 /* A game with every achievement: Steam leaves 46 px on the left of the summary for its
    72 px ribbon, but its own `.Highlight { padding: 10px }` comes later in the same sheet
    and wins, so the ribbon covered "You've unlocked all achievements" and the bar (#25).

@@ -2,9 +2,12 @@
    ║  Glass Dusk — Big Picture, "Cover"                                        ║
    ║                                                                           ║
    ║  The window title is translated, so the patch matches the body class      ║
-   ║  GamepadUIPopupWindowBody instead of "^Steam Big Picture Mode$". Every    ║
-   ║  element carries a readable class next to its hash (BasicFooter, Clock…),  ║
-   ║  and those are what these rules use.                                      ║
+   ║  GamepadUIPopupWindowBody instead of "^Steam Big Picture Mode$". In       ║
+   ║  Steam's client of 16 December 2026 that class is a hash (kBIL-0iNhLM-):  ║
+   ║  skin.json names both, and "Big Picture" in the title as well. These      ║
+   ║  rules use readable class names (BasicFooter, Clock…). Millennium hands   ║
+   ║  them their new hashes; where its table misses one, the hash stands       ║
+   ║  beside the name, as in :is(.Body, .xOfwJtO8ewM-).                        ║
    ║                                                                           ║
    ║  The whole-screen art is js/dusk.js's #gd-bpm-bg: the focused game's hero  ║
    ║  softened ONCE into a small canvas and stretched. It lies under every      ║
@@ -81,7 +84,7 @@
    on those screens the glass was laid on flat paint. With the layer up those grounds go. The
    library keeps a veil, deepest at the top where its tabs are; the settings have their two panes. */
 .gd-bpm-bg .GamepadMode .GamepadLibrary { background: linear-gradient(180deg, rgba(8, 10, 16, .62), rgba(8, 10, 16, .4) 240px) !important; }
-.gd-bpm-bg .GamepadMode .GamepadPage.DialogBackground,
+.gd-bpm-bg .GamepadMode .GamepadPage:is(.DialogBackground, ._17-NpD8qRAE-),
 .gd-bpm-bg .GamepadMode .PagedSettingsDialog { background: none !important; }
 #gd-bpm-bg {
   position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
@@ -184,7 +187,7 @@ html[data-gd-bpm=far] #gd-bpm-bg.show { opacity: .42; }
 /* ══════════════ beyond the home ══════════════ */
 
 /* ── a game's page: its art under the page, the action in the game's two colours ── */
-.GamepadMode .AppDetailsMain .Body.ScrollContainer.Glassy { background: none !important; background-image: none !important; }
+.GamepadMode .AppDetailsMain :is(.Body, .xOfwJtO8ewM-).ScrollContainer.Glassy { background: none !important; background-image: none !important; }
 .GamepadMode .AppDetailsOverviewPanel .Backdrop { display: none !important; }
 .GamepadMode .AppDetailsOverviewPanel .AppDetailsRoot {
   background: linear-gradient(180deg, rgba(9, 11, 18, .72), rgba(9, 11, 18, .86) 320px) !important;
@@ -227,7 +230,7 @@ html[data-gd-bpm=far] #gd-bpm-bg.show { opacity: .42; }
   background: rgba(9, 11, 18, .62) !important;
   border-right: 1px solid var(--gd-bpm-edge);
 }
-.GamepadMode .PagedSettingsDialog .PagedSettingDialog_ContentColumn { background: rgba(9, 11, 18, .44) !important; }
+.GamepadMode .PagedSettingsDialog :is(.PagedSettingDialog_ContentColumn, .wX5zd8908TY-) { background: rgba(9, 11, 18, .44) !important; }
 .GamepadMode .DialogControlsSection .Background.Panel,
 .GamepadMode .DialogBody > .Background.Panel {
   background: var(--gd-bpm-soft) !important;
