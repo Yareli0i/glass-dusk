@@ -1,4 +1,5 @@
-/* Glass Dusk — the store's front page: its React blocks (pages with Steam's discounts-and-events, personal-calendar-home or discovery-queue-home blocks).
+/* Glass Dusk — the store's front page: its React blocks (pages with Steam's discounts-and-events, personal-calendar-home or discovery-queue-home blocks)
+   and what a seasonal sale puts there (.hero_capsule, .home_seasonal_banner).
    Part of css/webkit.css that only this kind of page needs. js/dusk.js loads it there and
    nowhere else: its rules cost time on every page they are loaded in, and on the long
    wishlist they made scrolling stutter. Like webkit.css, its rules wait for html.gd-store. */
@@ -80,6 +81,72 @@
 :is([data-gd-discovery-queue-home], .DiscoveryQueueCSS) .WidgetHeaderCtn {
   background-image: linear-gradient(77deg, color-mix(in srgb, var(--gd-accent) 46%, #0b0f18) 0%, rgba(14, 17, 27, .94) 50%, rgba(14, 17, 27, 0) 70%) !important;
 }
+
+/* ═══════════════ store home: a seasonal sale ═══════════════
+   For the big sales Steam puts its own blocks on the home: a row of tall covers under the
+   sale's art, "90% off or more", two banners (the Steam Awards and the Year in Review in
+   winter) and last month's top releases over their tinted covers. body has .seasonal_sale. */
+
+/* the tall covers; under the pointer a card with the name, the tags and the cart slides up */
+.hero_capsule { border-radius: var(--gd-r-md) !important; }
+.hero_capsule .hero_data { background: linear-gradient(150deg, #161a28, #0b0e17) !important; }
+.hero_capsule .hero_tag {
+  background: rgba(255, 255, 255, .1) !important;
+  border-radius: 999px !important;
+  color: var(--gd-ink-soft) !important;
+  padding: 3px 9px !important;
+}
+.hero_capsule .discount_prices { border-radius: 6px 0 0 0; }
+.hero_capsule:hover .hero_discount { background: none !important; }
+
+/* "90% off or more": a slab of Steam's blue */
+:is(.featured_special_deals, .hero_parent_ctn) .ctn_background {
+  background: rgba(255, 255, 255, .05) !important;
+  border-radius: 16px !important;
+}
+
+/* the banners: a square block with a thick edge drawn by ten shadows and a button in the
+   banner's own colour → the shape of the Discovery Queue's, the art kept */
+.home_seasonal_banner {
+  background: linear-gradient(77deg, color-mix(in srgb, var(--gd-accent) 34%, #0b0f18) 0%, #0e111b 62%) !important;
+  border: 1px solid rgba(255, 255, 255, .08) !important;
+  border-radius: var(--gd-r-md) !important;
+  box-shadow: none !important;
+  overflow: hidden;
+  animation: none !important;
+  transition: translate .16s ease, box-shadow .16s ease;
+}
+.home_seasonal_banner:is(:hover, .gpfocus) {
+  translate: 0 -3px !important;
+  box-shadow: 0 18px 34px -18px rgba(0, 0, 0, .8) !important;
+}
+.home_seasonal_banner .home_seasonal_banner_eyebrow { color: var(--gd-ink-soft) !important; }
+.home_seasonal_banner .home_seasonal_banner_title {
+  color: var(--gd-ink) !important;
+  -webkit-text-stroke: 0 !important;
+  text-shadow: none !important;
+}
+.home_seasonal_banner .home_seasonal_banner_button {
+  background: var(--gd-accent) !important;
+  border: none !important;
+  border-radius: 999px !important;
+  color: var(--gd-accent-ink) !important;
+  font-weight: 700;
+}
+.home_seasonal_banner:is(:hover, .gpfocus) .home_seasonal_banner_button { filter: brightness(1.12); }
+.home_seasonal_banner_trophy { filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .5)) !important; }
+
+/* last month's top releases: the covers behind are tinted Steam's blue at full strength */
+.seasonal_sale .top_new_releases_background { opacity: .4 !important; }
+.seasonal_sale .top_new_releases_background::before { background: var(--gd-accent) !important; }
+
+/* "LIVE" on a cover: a black square → the shape of "On wishlist" */
+.broadcast_live_stream_icon {
+  background-color: rgba(12, 15, 24, .84) !important;
+  border-radius: 6px !important;
+}
+/* a bundle's own discount, struck out before the sale's: grey on a black square */
+.discount_block:not(.no_discount) .bundle_base_discount { background: none !important; }
 
 /* ═══════════════ store home: the preview beside the tabs ═══════════════
    At 910 px and less the store drops the preview beside New Releases, Top Sellers and the

@@ -803,6 +803,8 @@ body:has(> #StoreTemplate) { background: transparent !important; }
 
 /* sliders, check boxes and radio buttons of these pages */
 #StoreTemplate input:is([type=range], [type=checkbox], [type=radio]) { accent-color: var(--gd-accent); }
+/* the two over the home's Top Sellers: Steam's light blue, and white when off */
+:is(#top_sellers_f2p_check, #top_sellers_library_check) { accent-color: var(--gd-accent) !important; color-scheme: dark; }
 
 /* ═══════════════ pages with a sheet of their own ═══════════════
    The front page's React blocks, the personal calendar, the charts, the recommender, your

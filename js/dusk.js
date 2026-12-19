@@ -241,7 +241,7 @@
         ['account', () => page === 'account'],
         ['points', () => page === 'points'],
         ['cart', () => page === 'cart'],
-        ['home', () => !!document.querySelector('[data-featuretarget=discounts-and-events], [data-featuretarget=personal-calendar-home], [data-featuretarget=discovery-queue-home]')],
+        ['home', () => !!document.querySelector('[data-featuretarget=discounts-and-events], [data-featuretarget=personal-calendar-home], [data-featuretarget=discovery-queue-home], .hero_capsule, .home_seasonal_banner')],
         ['reviews', () => !!document.querySelector('[data-featuretarget=appreviews]')],
         ['hubs', () => !!document.querySelector('[data-featuretarget=sale-display]')],
         ['newshub', () => !!document.querySelector('[data-featuretarget=event-calendar]')],

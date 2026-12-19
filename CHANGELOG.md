@@ -2,6 +2,14 @@
 
 Versions follow [semantic versioning](https://semver.org). The repository starts at 1.2.0. The two earlier versions were built before it existed, and they are described from the development notes.
 
+## 2.0.14 — 2026-12-19
+
+**Store**
+- The home takes the theme during a seasonal sale. The tall covers under the sale's art are rounded, and the card that slides up over them is dusk with round tags, where it was Steam's blue; "90% off or more" stands on a pane of the theme's, not on a blue slab.
+- The banners of the Steam Awards and the Year in Review have the shape of the Discovery Queue's: rounded, without the thick edge, the button in the accent. Their art stays.
+- Last month's top releases: the covers behind them are tinted with the accent and dimmed, where they were bright blue.
+- "LIVE" on a cover, a bundle's own discount struck out beside the sale's, and the two check boxes over *Top Sellers* have the theme's look.
+
 ## 2.0.13 — 2026-12-19
 
 **Steam's client of 16 December**
