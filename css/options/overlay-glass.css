@@ -28,7 +28,7 @@ body:is(.OverlayPopupBody, ._68Ebf3RFJvI-) .OverlayPopup.PopupFullWindow:not(.Ov
 /* Pinned and left over the game once the overlay closes (the clock and timer, notes,
    achievements, the timeline, a browser), Steam drops the panel's ground and title bar so the
    game shows round it. The glass did not, and the clock sat in a dark box (#20). */
-body:is(.OverlayPopupBody, ._68Ebf3RFJvI-) .OverlayPopup.PinnedView:is(.OverlayTimer, .GameNotes, .Achievements, .OverlayTimeline,
+body:is(.OverlayPopupBody, ._68Ebf3RFJvI-) .OverlayPopup:is(.PinnedView, .rfZwTCnSRyg-):is(.OverlayTimer, .GameNotes, .Achievements, .OverlayTimeline,
   .OverlayBrowser_Browser, .OverlayBrowser_Discussions, .OverlayBrowser_Guides) {
   background: none !important;
   border-color: transparent !important;

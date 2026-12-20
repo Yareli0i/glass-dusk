@@ -169,7 +169,7 @@ body.DesktopUI .contextMenu.DropDown:not(:has(> .contextMenuContents)) {
   color: var(--gd-ink) !important;
 }
 body.DesktopUI .contextMenu.DropDown:not(:has(> .contextMenuContents)) .DialogCheckbox_Container.Row { border-radius: 8px; }
-body.DesktopUI .contextMenu.DropDown:not(:has(> .contextMenuContents)) .DialogCheckbox_Container.Row:not(.Disabled):hover {
+body.DesktopUI .contextMenu.DropDown:not(:has(> .contextMenuContents)) .DialogCheckbox_Container.Row:not(.Disabled, .b2N-TSWiyr4-):hover {
   background: color-mix(in srgb, var(--gd-accent, var(--gd-house)) 28%, transparent);
 }
 body.DesktopUI .contextMenu.DropDown:not(:has(> .contextMenuContents)) .Rule { background: var(--gd-line) !important; }

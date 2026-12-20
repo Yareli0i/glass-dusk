@@ -2,6 +2,14 @@
 
 Versions follow [semantic versioning](https://semver.org). The repository starts at 1.2.0. The two earlier versions were built before it existed, and they are described from the development notes.
 
+## 2.0.16 — 2026-12-20
+
+**Steam's client of 16 December**
+- The library filters can be seen again (from Discord). The button beside the game list's search lit up, but its panel was cut off at the edge of the list, out of sight.
+- *Home* and *Collections* over the game list are lit in the accent while you are on them, and so are the list's two filters (recently played, ready to play) when they are on, where they were Steam's blue.
+- In a game, with *Overlay panels → Glass*, a panel pinned over the game drops its ground and shows the game round it again (#20).
+- In the list's drop-down, a row that is switched off no longer lights up under the pointer.
+
 ## 2.0.15 — 2026-12-19
 
 **Steam's client of 16 December**

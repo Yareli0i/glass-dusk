@@ -311,14 +311,14 @@ body.DesktopUI,
 .SearchInput { flex: 1 1 auto !important; min-width: 0; }
 .SearchInput + div { margin-left: 8px; }
 .AdvancedSearchButton:hover { background: rgba(255, 255, 255, .14) !important; }
-.HomeBox .Bar.Selected {
+.HomeBox .Bar:is(.Selected, .BEV02P-kgMM-) {
   background: color-mix(in srgb, var(--gd-accent, var(--gd-house)) 30%, transparent) !important;
 }
 .ViewName { color: var(--gd-ink) !important; }
 /* the two filters beside the list's drop-down (recently played, ready to play), switched on:
    Steam's cyan, as a fill on the icon and a stroke on its lines */
-.Filters .CheckboxWithImage.Active .SVGIcon_Button { fill: var(--gd-accent, var(--gd-house)) !important; }
-.Filters .CheckboxWithImage.Active .SVGIcon_Button [stroke-width] { stroke: var(--gd-accent, var(--gd-house)) !important; }
+.Filters .CheckboxWithImage:is(.Active, .RQcpt2-HN6o-) .SVGIcon_Button { fill: var(--gd-accent, var(--gd-house)) !important; }
+.Filters .CheckboxWithImage:is(.Active, .RQcpt2-HN6o-) .SVGIcon_Button [stroke-width] { stroke: var(--gd-accent, var(--gd-house)) !important; }
 /* A row of the game list. The row's .Panel used to sit inside the grid cell; since Steam's update
    of 11 November 2026 the cell itself is the .Panel. Both are written out, for either client. */
 .ReactVirtualized__Grid__innerScrollContainer > .Panel,
@@ -1440,7 +1440,7 @@ body.DesktopUI,
   transition: background .15s ease;
 }
 .CollectionsButton .Bar.CollectionButton:hover { background: rgba(255, 255, 255, .16) !important; }
-.CollectionsButton .Bar.CollectionButton.Selected {   /* the Collections page is open */
+.CollectionsButton .Bar.CollectionButton:is(.Selected, .BEV02P-kgMM-) {   /* the Collections page is open */
   background: color-mix(in srgb, var(--gd-accent, var(--gd-house)) 30%, transparent) !important;
 }
 .CollectionsButton .CollectionIcon {
@@ -1469,9 +1469,11 @@ body.DesktopUI,
    the list's own glass cut off whatever stuck out of it on either side. The panel now opens
    towards the middle of the window and sits above the main pane while it is open. Its ground
    is solid: inside the list's glass a blur has nothing behind it to blur, so the game names
-   read straight through. css/options/list-left.css turns the direction back. */
-.LeftListSizableContainer:has(.AdvancedSearchPaneContainer.Visible) { z-index: 30 !important; }
-.LeftListSizableContainer > .Container:has(.AdvancedSearchPaneContainer.Visible) { overflow: visible !important; }
+   read straight through. css/options/list-left.css turns the direction back.
+   Open is asked of the button's side (.Extended), not of the panel's own .Visible: Millennium's
+   table has no new class for that one, and the panel opened out of sight, cut off by the list. */
+.LeftListSizableContainer:has(.AdvancedSearchContainer.Extended) { z-index: 30 !important; }
+.LeftListSizableContainer > .Container:has(.AdvancedSearchContainer.Extended) { overflow: visible !important; }
 .AdvancedSearchPane {
   left: auto !important;
   right: 42px !important;
