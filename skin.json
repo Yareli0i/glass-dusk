@@ -2,7 +2,7 @@
   "name": "Glass Dusk",
   "description": "Smoked glass over the art of the game you have open: the client takes its accent colour from that art. Styles the library, store, menus, Big Picture and the in-game overlay.",
   "author": "Yareli",
-  "version": "2.0.16",
+  "version": "2.0.17",
   "tags": [
     "Dark",
     "Glass",
@@ -353,6 +353,22 @@
               "^Steam$"
             ],
             "src": "css/options/home-steam.css"
+          }
+        }
+      }
+    },
+    "Library home: background": {
+      "description": "With Background on Game art: behind the library home, the art of the game you played last, or plain dusk. Game pages keep their own art either way.",
+      "tab": "Library",
+      "default": "Last game's art",
+      "values": {
+        "Last game's art": {},
+        "Plain dusk": {
+          "TargetCss": {
+            "affects": [
+              "^Steam$"
+            ],
+            "src": "css/options/home-bg-plain.css"
           }
         }
       }

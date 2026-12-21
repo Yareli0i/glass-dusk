@@ -1117,7 +1117,7 @@ svg#arrowBase { background: var(--gd-field) !important; border-radius: 999px !im
    button for closing, in Steam's slate */
 .ControlSection .CloseButton,
 .ControlSection .ScrollButton,
-.AchievementsPageContainer > .CloseButton {
+:is(.AchievementsPageContainer, .VYkhSm5FPfE-) > .CloseButton {
   background: var(--gd-glass, #0c0d13) !important;
   border: 1px solid var(--gd-line) !important;
   box-shadow: 0 12px 30px -12px rgba(0, 0, 0, .8) !important;
@@ -1126,7 +1126,7 @@ svg#arrowBase { background: var(--gd-field) !important; border-radius: 999px !im
 .ControlSection .ScrollButton.GameArt { border-radius: var(--gd-r-sm) !important; overflow: hidden; }
 .ControlSection .CloseButton:hover,
 .ControlSection .ScrollButton:hover,
-.AchievementsPageContainer > .CloseButton:hover { background: linear-gradient(var(--gd-hover), var(--gd-hover)), var(--gd-glass, #0c0d13) !important; }
+:is(.AchievementsPageContainer, .VYkhSm5FPfE-) > .CloseButton:hover { background: linear-gradient(var(--gd-hover), var(--gd-hover)), var(--gd-glass, #0c0d13) !important; }
 
 /* ─── community content on a game's page: guides, artwork, screenshots, videos ───
    Steam's grey cards with a darker strip for the author and, under the pointer, white chips
@@ -1346,10 +1346,12 @@ body.DesktopUI,
 
 /* ─── surfaces Steam paints in its own grey, over our glass ─── */
 
-/* the achievement summary and the badge row are gradient slabs */
+/* the achievement summary and the badge row are gradient slabs, and the controller block beside
+   them takes the same one, where it stood bare on the glass (#49) */
 .AppDetailsMain .Highlight,
 .AppDetailsMain .Highlight.HighlightDiv,
-.AppDetailsMain .Highlight.BadgeSection {
+.AppDetailsMain .Highlight.BadgeSection,
+.AppDetailsMain .ControllerSectionBody {
   background-image: linear-gradient(100deg, rgba(255, 255, 255, .07), rgba(255, 255, 255, .025)) !important;
   background-color: transparent !important;
   border-radius: var(--gd-r-md) !important;
@@ -1368,6 +1370,7 @@ body.DesktopUI,
    and wins, so the ribbon covered "You've unlocked all achievements" and the bar (#25).
    The room comes back, and the ribbon fits inside the slab. */
 .AppDetailsMain .Highlight.AllAchieved { padding-left: 64px !important; }
+.AppDetailsMain .ControllerSectionBody { padding: 10px; }
 .AppDetailsMain .Highlight.AllAchieved .Ribbon {
   left: 4px !important;
   top: 50% !important;
@@ -1411,8 +1414,9 @@ body.DesktopUI,
   color: var(--gd-ink) !important;
 }
 
-/* the activity feed: each entry is a grey gradient card with a blue glow behind it */
-.ActivityFeedContainer .EventBody {
+/* the activity feed: each entry is a grey gradient card with a blue glow behind it. The table
+   gives `.EventBody` another module's class only; the feed's own is `.jxUdB556VLE-` (#49). */
+.ActivityFeedContainer :is(.EventBody, .jxUdB556VLE-) {
   background-image: linear-gradient(100deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, .02)) !important;
   border-radius: var(--gd-r-md) !important;
 }
@@ -1564,17 +1568,56 @@ body.DesktopUI,
 }
 .AppPortraitHover .AppTitleContainer { background: transparent !important; }
 
-/* the "N of M earned" bar at the top of a game's achievements page */
-.AchievementsPageContainer .ProgressBar { background: var(--gd-field) !important; }
-.AchievementsPageContainer .ProgressBar .Percent { background: var(--gd-accent-run) !important; }
+/* A game's achievements page. Millennium's table has no class at all for its container
+   (`.VYkhSm5FPfE-` in Steam's client of 16 December), and that client builds the page anew: the
+   sheet is `.AchievementsPage`, no longer `.Page`, and the "N of M earned" bar is a box in
+   `.SummaryHeading` with its `.Unlocked` part in it, no longer `.ProgressBar` and `.Percent`.
+   Both kinds are named, so an older client keeps its page as well. */
+:is(.AchievementsPageContainer, .VYkhSm5FPfE-) .ProgressBar,
+:is(.AchievementsPageContainer, .VYkhSm5FPfE-) .SummaryHeading div:has(> .Unlocked) { background: var(--gd-field) !important; }
+:is(.AchievementsPageContainer, .VYkhSm5FPfE-) .ProgressBar .Percent,
+:is(.AchievementsPageContainer, .VYkhSm5FPfE-) .SummaryHeading .Unlocked:not(.NoneUnlocked) { background: var(--gd-accent-run) !important; }
 /* the page itself: Steam's slate-blue sheet, the grey sheen behind it and the blue "scroll to top" tab */
-.AchievementsPageContainer .GamepadPage { background-image: none !important; }
-.AchievementsPageContainer .Page { background: #0d1018 !important; }
-.AchievementsPageContainer .Page .Background .Blur { background-image: linear-gradient(transparent, #0d1018) !important; }
+:is(.AchievementsPageContainer, .VYkhSm5FPfE-) .GamepadPage { background-image: none !important; }
+:is(.AchievementsPageContainer, .VYkhSm5FPfE-) :is(.Page, .AchievementsPage) { background: #0d1018 !important; }
+:is(.AchievementsPageContainer, .VYkhSm5FPfE-) :is(.Page, .AchievementsPage) .Background .Blur { background-image: linear-gradient(transparent, #0d1018) !important; }
 /* Its head lies over the game's hero, blurred. Under bright art (Cyberpunk's yellow, a white sky)
    the white words on it could hardly be read. At half its brightness the picture keeps its colour
    and the head reads over any art. */
-.AchievementsPageContainer .Page .Background .HeaderImage img { filter: brightness(.5) saturate(1.15); }
+:is(.AchievementsPageContainer, .VYkhSm5FPfE-) :is(.Page, .AchievementsPage) .Background .HeaderImage img { filter: brightness(.5) saturate(1.15); }
+/* The rest of the page as the client of 16 December draws it: slate blocks with square corners,
+   grey controls with 2 px ones, blue-grey lines between the rows. The lines come from one of its
+   design variables, so they follow the theme by that. */
+:is(.AchievementsPageContainer, .VYkhSm5FPfE-) .AchievementsPage {
+  border-radius: var(--gd-r-md) !important;
+  box-shadow: 0 0 0 1px var(--gd-line), 0 40px 90px -30px rgba(0, 0, 0, .75) !important;
+  --color-greyneutral-7: rgba(255, 255, 255, .07);
+}
+/* compared with a friend: the ring round the avatar of whoever has it was Steam's blue */
+:is(.AchievementsPageContainer, .VYkhSm5FPfE-) .AvatarAchievement { border-color: var(--gd-accent, var(--gd-house)) !important; }
+/* "8/46 earned" is a gradient slab, as the summary on the game page; friends who play it and
+   the hidden ones are soft ones */
+:is(.AchievementsPageContainer, .VYkhSm5FPfE-) .SummaryHeading {
+  background: linear-gradient(100deg, rgba(255, 255, 255, .07), rgba(255, 255, 255, .025)) !important;
+  border-radius: var(--gd-r-md) !important;
+}
+:is(.AchievementsPageContainer, .VYkhSm5FPfE-) :is(.FriendCompareBox, .HiddenContent) {
+  background: var(--gd-soft) !important;
+  border-radius: var(--gd-r-md) !important;
+}
+:is(.AchievementsPageContainer, .VYkhSm5FPfE-) .HiddenContent .RevealInstructions { background: transparent !important; }
+:is(.AchievementsPageContainer, .VYkhSm5FPfE-) .HiddenLabel {
+  background: rgba(255, 255, 255, .06) !important;
+  color: var(--gd-ink-faint) !important;
+  border-radius: 6px;
+}
+/* the friend picker and the search field */
+:is(.AchievementsPageContainer, .VYkhSm5FPfE-) .ControlBox {
+  background-color: var(--gd-field) !important;
+  border-radius: 10px !important;
+}
+:is(.AchievementsPageContainer, .VYkhSm5FPfE-) .ControlBox:hover { background-color: rgba(255, 255, 255, .13) !important; }
+:is(.AchievementsPageContainer, .VYkhSm5FPfE-) .ControlBox:focus-within { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gd-accent, var(--gd-house)) 75%, transparent) !important; }
 .ScrollToTopButton > div {
   background: var(--gd-accent, var(--gd-house)) !important;
   background-image: none !important;

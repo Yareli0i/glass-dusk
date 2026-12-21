@@ -1,0 +1,3 @@
+/* Library home: background — plain dusk behind the home; game pages keep their art (#47).
+   js/dusk.js reads the variable where the home would borrow the last game's art. */
+:root { --gd-home-bg: plain; }

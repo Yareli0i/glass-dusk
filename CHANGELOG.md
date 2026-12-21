@@ -2,6 +2,16 @@
 
 Versions follow [semantic versioning](https://semver.org). The repository starts at 1.2.0. The two earlier versions were built before it existed, and they are described from the development notes.
 
+## 2.0.17 — 2026-12-21
+
+**Steam's client of 16 December**
+- A game's *Activity* feed: each entry is the theme's rounded card again, where it was Steam's grey box (#49). Millennium's table gives the entry another module's class, and the theme names the client's own now.
+- A game's achievements page takes the theme again. The client builds it anew, and Millennium's table has no name for it at all. The sheet is dusk, the "N of M unlocked" bar is in the accent, and the close button is the theme's. The friends bar, the filters, the search field and the hidden-achievements card are rounded and dusk, where they were Steam's slate. The switches light up in the accent.
+
+**Library**
+- On a game's page, the *Controller* block stands on the same rounded slab as the achievement summary beside it (#49).
+- New setting *Library home: background* (Library tab). With *Background → Game art*, the library home can be plain dusk while game pages keep their art (#47).
+
 ## 2.0.16 — 2026-12-20
 
 **Steam's client of 16 December**

@@ -1040,6 +1040,9 @@
 
     const mode = getComputedStyle(root).getPropertyValue('--gd-bg-mode').trim();
     if (mode === 'meadow' || mode === 'plain') return null;   // the options take over
+    // «Library home: background → Plain dusk» (css/options/home-bg-plain.css): the home goes
+    // without art and game pages keep theirs (#47)
+    if (getComputedStyle(root).getPropertyValue('--gd-home-bg').trim() === 'plain') return null;
 
     // Only the library home borrows the last game's art.
     if (!document.querySelector('.LeftListSizableContainer')) return null;
