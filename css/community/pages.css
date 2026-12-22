@@ -1,0 +1,17 @@
+/* Glass Dusk — the community's and the profile's pages (switch «Community: pages»).
+   skin.json attaches this sheet by address, and only to the pages listed there: a page that is not
+   in that list stays Steam's own, whole. Each part below keeps to its page by Steam's markers.
+   js/dusk.js (`community`) puts the bar on the pages where it finds --gd-community. */
+@import url("base.css");
+@import url("newer.css");
+@import url("home.css");
+@import url("friends.css");
+@import url("badges.css");
+@import url("inventory.css");
+@import url("content.css");
+@import url("discussions.css");
+@import url("workshop.css");
+@import url("comments.css");
+@import url("profile.css");
+@import url("reviews.css");
+@import url("trade.css");

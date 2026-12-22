@@ -178,7 +178,7 @@
     tint(accent, ink, second);
   };
 
-  /* ── web pages: the store gets its app's art; community and profiles are left alone ── */
+  /* ── web pages: the store gets its app's art; the community, its pages by the two switches ── */
 
   // css/shared.css and css/plugins.css reach web pages too (shared.css by its patch for every
   // window, plugins.css by its switch), and there, by design, none of their rules apply. They
@@ -190,6 +190,17 @@
     // css/webkit.css stands in for this script until it has run (#36); from here on, the store's
     // look is decided below, in the same go, so no frame falls between.
     root.classList.add('gd-seen');
+    // The newer store pages (the wishlist, the cart, the charts) are React's from <html> down. When
+    // React draws such a page anew in the browser it gives <html> back the attributes the server
+    // sent, and the theme's classes go with them: the page fell back to Steam's look, or to the
+    // little css/webkit.css does before this script. Such a reset takes every class of ours at
+    // once, which the theme itself never does; they are put back before the next frame.
+    new MutationObserver(list => {
+      for (const m of list) {
+        if (!/(^|\s)gd-seen(\s|$)/.test(m.oldValue || '') || root.classList.contains('gd-seen')) continue;
+        root.classList.add(...m.oldValue.split(/\s+/).filter(c => c.startsWith('gd-')));
+      }
+    }).observe(root, { attributes: true, attributeFilter: ['class'], attributeOldValue: true });
     const CLIENT_ONLY = /\/css\/(shared|plugins)\.css(\?|$)/;
     const dropClientSheets = () => {
       for (const s of document.styleSheets) if (!s.disabled && CLIENT_ONLY.test(s.href || '')) s.disabled = true;
@@ -204,11 +215,1199 @@
     }).observe(document.head || root, { childList: true });
   }
 
-  // Profiles carry their owners' own backgrounds and themes, and the community's old
-  // markup read worse half-restyled than untouched — so nothing here runs on them.
-  if (/(^|\.)steamcommunity\.com$/.test(location.hostname)) return;
+  // the folder webkit.css came from (its name follows the install: GlassDusk, glass-dusk…)
+  const findBase = () => {
+    for (const sheet of document.styleSheets) {
+      const m = /^(.*\/)webkit\.css(\?.*)?$/.exec(sheet.href || '');
+      if (m) return m[1];
+    }
+    return '';
+  };
+  // «Theme language» (css/options/lang-*.css), for what the script itself writes on a page
+  const LOCALE = { en: 'en-US', uk: 'uk-UA', fr: 'fr-FR', es: 'es-ES', it: 'it-IT' };
+  const lang = () => { const l = getComputedStyle(root).getPropertyValue('--gd-lang').trim(); return LOCALE[l] ? l : 'en'; };
+  /* What the store's pages that the theme draws itself (the front page, the search) share: a game
+     as the store's API (GetItems) gives it, with its pictures, reviews and price, asked for by
+     the forty and kept while the page stands, and the small pieces both draw. */
+  const shop = (() => {
+    const HOST = 'https://store.steampowered.com/', FILES = 'https://shared.steamstatic.com/store_item_assets/';
+    const UA = navigator.userAgent || '';
+    const here = /Valve Steam Client/.test(UA) && !/Valve Steam (Tenfoot|GameOverlay)/.test(UA);
+    const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+    const pause = ms => new Promise(r => setTimeout(r, ms));
+    const uniq = list => [...new Set(list)];
+    // an answer that is this late is as good as none
+    const inTime = ms => ({ signal: AbortSignal.timeout(ms) });
+    const fill = (s, v) => s.replace(/\{(\w)\}/g, (m, k) => v[k]);
+
+    const D = () => window.GDynamicStore || {};
+    const has = (map, id) => !!(map && map[id]);
+    const owned = id => { try { return !!D().BIsAppOwned(+id); } catch (e) { return has(D().s_rgOwnedApps, id); } };
+    const config = () => {
+      try { return JSON.parse(document.getElementById('application_config').dataset.config); } catch (e) { return {}; }
+    };
+    const steamLang = () => config().LANGUAGE || window.g_strLanguage || 'english';
+    // ── the games ──
+    const games = new Map();
+    let tagNames = {};
+    const learnTags = async () => {
+      const key = 'gd-tags-' + steamLang();
+      try { const kept = JSON.parse(sessionStorage.getItem(key) || 'null'); if (kept) { tagNames = kept; return; } } catch (e) { /* asked anew */ }
+      const list = await (await fetch('/tagdata/populartags/' + steamLang(), { credentials: 'same-origin', ...inTime(2500) })).json();
+      tagNames = Object.fromEntries(list.map(t => [t.tagid, t.name]));
+      try { sessionStorage.setItem(key, JSON.stringify(tagNames)); } catch (e) { /* not kept */ }
+    };
+    // a price as the store writes it: with its own formatter where the page has one
+    const money = (cents, text) => {
+      const f = (window.GStoreItemData || {}).fnFormatCurrency;
+      if (cents != null && typeof f === 'function') { try { const s = f(Number(cents)); if (s) return s; } catch (e) { /* the API's text */ } }
+      return text || '';
+    };
+    // the score Steam itself shows: by the reviews in the reader's language, or by all when those are few
+    const verdict = rv => [].concat((rv || {}).summary_language_specific || []).find(x => x && x.review_score) || (rv || {}).summary_filtered || {};
+    const gameOf = s => {
+      const a = s.assets || {}, r = verdict(s.reviews), info = s.basic_info || {}, rel = s.release || {}, bp = s.best_purchase_option;
+      const at = n => (n && a.asset_url_format ? FILES + a.asset_url_format.replace('${FILENAME}', n) : '');
+      const day = rel.steam_release_date ? new Date(rel.steam_release_date * 1000) : null;
+      const pct = !bp || bp.hide_discount_pct_for_compliance || bp.price_cannot_be_displayed_as_discount ? 0 : bp.discount_pct || 0;
+      return {
+        id: String(s.appid), name: s.name || '', path: s.store_url_path || 'app/' + s.appid, type: s.type || 0,
+        tagids: (s.tagids || []).slice(0, 8), descs: s.content_descriptorids || [],
+        label: r.review_score_label || '', score: r.review_score || 0, pct: r.percent_positive || 0, n: r.review_count || 0,
+        year: day ? day.getFullYear() : 0, out: rel.steam_release_date || 0, soon: rel.is_coming_soon ? 1 : 0, dev: ((info.developers || [])[0] || {}).name || '', desc: info.short_description || '',
+        hero: at(a.library_hero_2x || a.library_hero) || at(a.raw_page_background) || at(a.main_capsule_2x || a.main_capsule),
+        wide: at(a.main_capsule_2x || a.main_capsule), poster: at(a.library_capsule_2x || a.library_capsule), small: at(a.small_capsule_2x || a.small_capsule || a.header),
+        shots: (((s.screenshots || {}).all_ages_screenshots) || []).slice(0, 4).map(x => FILES + x.filename),
+        off: pct, was: pct ? money(bp.original_price_in_cents, bp.formatted_original_price) : '',
+        now: bp ? money(bp.final_price_in_cents, bp.formatted_final_price) : '', free: s.is_free ? 1 : 0,
+        mine: owned(s.appid) ? 1 : 0, wished: has(D().s_rgWishlist, s.appid) ? 1 : 0,
+      };
+    };
+    // the store's API, forty games to a question; one that fails is asked once more
+    const learn = async (ids, shots) => {
+      const want = uniq(ids).filter(id => !games.has(id) || (shots && !games.get(id).shots.length));
+      const c = config(), parts = [];
+      for (let i = 0; i < want.length; i += 40) parts.push(want.slice(i, i + 40));
+      await Promise.all(parts.map(async part => {
+        const input = {
+          ids: part.map(appid => ({ appid: +appid })), context: { language: steamLang(), country_code: c.COUNTRY || 'US' },
+          data_request: { include_assets: true, include_release: true, include_reviews: true, include_basic_info: true, include_tag_count: 8, include_screenshots: !!shots },
+        };
+        const url = 'https://api.steampowered.com/IStoreBrowseService/GetItems/v1?input_json=' + encodeURIComponent(JSON.stringify(input));
+        const get = () => fetch(url, inTime(3000)).then(r => { if (!r.ok) throw new Error('GetItems ' + r.status); return r.json(); });
+        const j = await get().catch(e => { if (e.name === 'TimeoutError') throw e; return pause(400).then(get); });
+        for (const s of j.response.store_items || []) if (s.appid && s.name) games.set(String(s.appid), gameOf(s));
+      }));
+    };
+    // ── the small pieces ──
+    const img = (src, eager) => `<img src="${esc(src)}" alt=""${eager ? '' : ' loading="lazy"'} decoding="async">`;
+    const link = g => HOST + esc(g.path) + '/';
+    const price = (g, T, big) => {
+      const c = `gd-fr-price${big ? ' gd-big' : ''}`;
+      if (g.mine) return `<span class="${c}"><i class="gd-quiet">${esc(T.have)}</i></span>`;
+      if (!g.now) return `<span class="${c}"><i class="gd-quiet">${esc(g.free ? T.free : g.soon ? T.tba : '')}</i></span>`;
+      return `<span class="${c}">${g.off ? `<b>-${g.off}%</b><s>${esc(g.was)}</s>` : ''}<i>${esc(g.now)}</i></span>`;
+    };
+    const tagsOf = (g, n) => g.tagids.map(t => tagNames[t]).filter(Boolean).slice(0, n);
+    const chips = (g, n) => tagsOf(g, n).map(t => `<span class="gd-fr-tag">${esc(t)}</span>`).join('');
+    // the reviews, the year and the maker, in a line
+    const facts = (g, T, locale) => {
+      const tone = g.score >= 7 ? 'gd-good' : g.score >= 5 ? 'gd-mid' : 'gd-bad';
+      const said = g.score ? `<b class="${tone}">${esc(g.label)}</b><span>${esc(fill(T.of, { p: g.pct, n: g.n.toLocaleString(locale) }))}</span>` : g.label ? `<span>${esc(g.label)}</span>` : '';
+      const rest = [g.soon ? T.tba : g.year || '', g.dev].filter(Boolean).map(x => `<span>${esc(x)}</span>`);
+      return [said, ...rest].filter(Boolean).join('<span>·</span>');
+    };
+    return { HOST, here, esc, pause, uniq, fill, inTime, D, has, owned, config, steamLang, games, learnTags, learn, img, link, price, tagsOf, chips, facts };
+  })();
+  /* The Activity page of the community (/id/<name>/home, and «My Activity» beside it; switch
+     «Community: activity», css/options/activity-steam.css → --gd-activity). The one community page
+     the theme draws; profiles and everything else there stay as Steam has them.
+     Steam's feed is a list of days, a day to a request, each a list of blocks. The theme reads the
+     blocks into events (who, what, which games) and draws those: a scene with the game most active
+     in the last seven days, then the days as mosaics, or the same events by game or by friend.
+     Steam's page stays in the document, folded away, with every block and its script alive in it:
+     a rating presses Steam's own button, and comments, screenshots and reviews open Steam's own
+     block in a sheet over the page and put it back after. The status form is Steam's too, moved
+     whole. A block the theme cannot read is told in Steam's own words, so nothing goes missing.
+     Steam loads older days by the height of its list, which is nothing while it is folded: the
+     theme holds the address of the next day and asks for it itself.
+     If the page cannot be drawn in six seconds, Steam's is back, and it stays. */
+  const activity = () => {
+    const at = /^\/(?:id|profiles)\/[^/]+\/(home|myactivity)\/?$/.exec(location.pathname);
+    const off = () => getComputedStyle(root).getPropertyValue('--gd-activity').trim() === 'steam';
+    const { here, esc, pause, uniq, fill, inTime, games, learn, img } = shop;
+    if (!at || !here) return;
+    // the switch was turned while the page stood: it is drawn anew by whoever it belongs to now
+    const born = off();
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && off() !== born) location.reload(); });
+    if (born) return;
+    const mine = at[1] === 'myactivity', ME = location.origin + location.pathname.replace(/\/[^/]+\/?$/, '');
+    const WEEK = 7 * 86400, RARE = 10;
+
+    // Theme language. Names, statuses, achievements and Steam's own sentences come in Steam's.
+    // A friend's sentence is in the present tense where the past would need to know their gender.
+    // Forms after a number stand as Intl.PluralRules counts them: one | other, or one | few | many.
+    const TEXT = {
+      en: { title: 'Activity', mine: 'My activity', set: 'Feed settings', more: 'More', find: 'Find friends or players', bar: 'Your pages',
+        top: 'Most active among your friends this week', topMine: 'Your most active game this week', store: 'In the store', hub: 'Community hub',
+        now: 'Playing now', online: 'Online', events: 'Upcoming events', all: 'All', own: 'New games', ach: 'Achievements', play: 'First launch',
+        wish: 'Wishlists', pal: 'New friends', shop: 'Workshop', shot: 'Screenshots', review: 'Reviews', status: 'Statuses',
+        day: 'By day', game: 'By game', man: 'By friend', lOwn: 'New game', lPlay: 'First launch', lWish: 'On a wishlist', lFav: 'In favorites',
+        dOwn: 'got it', dPlay: 'started it', dWish: 'wants it', dAch: 'earned {n} achievement|earned {n} achievements', dOne: 'earned it', dAll: 'earned them',
+        dShop: 'made a workshop item|made {n} workshop items', dShot: 'took a screenshot|took {n} screenshots', dFav: 'liked it', dYes: 'recommends it', dNo: 'does not recommend it', dSay: 'posted a status',
+        ownMany: 'got {n} game|got {n} games', wishMany: 'wants {n} game|wants {n} games', nFriend: '{n} friend|{n} friends', nOwn: '{n} new game|{n} new games',
+        nAch: '{n} achievement|{n} achievements', nWish: '{n} wished|{n} wished', rest: 'and {n} more', of: '{p} of players', rarest: 'Rarest', some: 'Achievements',
+        rate: 'Rate up', say: 'Comment', open: 'Open', close: 'Close', spoiler: 'Possible spoilers', adult: 'Adult content', older: 'Show an earlier week', since: 'Since {d}',
+        none: 'Nothing here yet.', wait: 'Loading earlier days…', fail: 'Could not load earlier days. Try again' },
+      uk: { title: 'Активність', mine: 'Моя активність', set: 'Налаштування стрічки', more: 'Ще', find: 'Знайти друзів чи гравців', bar: 'Твої сторінки',
+        top: 'Найактивніша гра серед друзів за тиждень', topMine: 'Твоя найактивніша гра за тиждень', store: 'У крамниці', hub: 'Центр спільноти',
+        now: 'Грають зараз', online: 'У мережі', events: 'Найближчі події', all: 'Усе', own: 'Нові ігри', ach: 'Досягнення', play: 'Перший запуск',
+        wish: 'Списки бажань', pal: 'Нові друзі', shop: 'Майстерня', shot: 'Скриншоти', review: 'Огляди', status: 'Статуси',
+        day: 'За днями', game: 'За іграми', man: 'За друзями', lOwn: 'Нова гра', lPlay: 'Перший запуск', lWish: 'У списку бажань', lFav: 'В улюбленому',
+        dOwn: 'тепер має її', dPlay: 'грає вперше', dWish: 'хоче її', dAch: 'здобуває {n} досягнення|здобуває {n} досягнення|здобуває {n} досягнень', dOne: 'здобуває його', dAll: 'здобуває їх',
+        dShop: 'публікує роботу в Майстерні|публікує {n} роботи в Майстерні|публікує {n} робіт у Майстерні', dShot: 'ділиться {n} скриншотом|ділиться {n} скриншотами|ділиться {n} скриншотами', dFav: 'додає в улюблене', dYes: 'радить її', dNo: 'не радить її', dSay: 'ділиться статусом',
+        ownMany: 'має {n} нову гру|має {n} нові гри|має {n} нових ігор', wishMany: 'хоче {n} гру|хоче {n} гри|хоче {n} ігор', nFriend: '{n} друг|{n} друзі|{n} друзів', nOwn: '{n} нова гра|{n} нові гри|{n} нових ігор',
+        nAch: '{n} досягнення|{n} досягнення|{n} досягнень', nWish: '{n} у бажаннях|{n} у бажаннях|{n} у бажаннях', rest: 'і ще {n}', of: '{p} гравців', rarest: 'Найрідкісніше', some: 'Досягнення',
+        rate: 'Подобається', say: 'Коментар', open: 'Відкрити', close: 'Закрити', spoiler: 'Можливі спойлери', adult: 'Вміст для дорослих', older: 'Показати попередній тиждень', since: 'З {d}',
+        none: 'Поки що тут порожньо.', wait: 'Завантажую попередні дні…', fail: 'Не вдалося завантажити попередні дні. Спробувати ще раз' },
+      fr: { title: 'Activité', mine: 'Mon activité', set: 'Réglages du flux', more: 'Plus', find: 'Trouver des amis ou des joueurs', bar: 'Vos pages',
+        top: 'Le jeu le plus actif chez vos amis cette semaine', topMine: 'Votre jeu le plus actif cette semaine', store: 'Dans le magasin', hub: 'Hub de la communauté',
+        now: 'En jeu', online: 'En ligne', events: 'Événements à venir', all: 'Tout', own: 'Nouveaux jeux', ach: 'Succès', play: 'Premier lancement',
+        wish: 'Listes de souhaits', pal: 'Nouveaux amis', shop: 'Workshop', shot: 'Captures d’écran', review: 'Évaluations', status: 'Statuts',
+        day: 'Par jour', game: 'Par jeu', man: 'Par ami', lOwn: 'Nouveau jeu', lPlay: 'Premier lancement', lWish: 'Sur une liste de souhaits', lFav: 'En favori',
+        dOwn: 'l’a maintenant', dPlay: 'y joue pour la première fois', dWish: 'le veut', dAch: 'obtient {n} succès|obtient {n} succès', dOne: 'l’obtient', dAll: 'les obtient',
+        dShop: 'publie un objet du Workshop|publie {n} objets du Workshop', dShot: 'publie une capture d’écran|publie {n} captures d’écran', dFav: 'l’ajoute à ses favoris', dYes: 'le recommande', dNo: 'ne le recommande pas', dSay: 'publie un statut',
+        ownMany: 'a {n} nouveau jeu|a {n} nouveaux jeux', wishMany: 'veut {n} jeu|veut {n} jeux', nFriend: '{n} ami|{n} amis', nOwn: '{n} nouveau jeu|{n} nouveaux jeux',
+        nAch: '{n} succès|{n} succès', nWish: '{n} souhaité|{n} souhaités', rest: 'et {n} de plus', of: '{p} des joueurs', rarest: 'Le plus rare', some: 'Succès',
+        rate: 'J’aime', say: 'Commenter', open: 'Ouvrir', close: 'Fermer', spoiler: 'Spoilers possibles', adult: 'Contenu pour adultes', older: 'Afficher la semaine précédente', since: 'Depuis le {d}',
+        none: 'Rien ici pour le moment.', wait: 'Chargement des jours précédents…', fail: 'Impossible de charger les jours précédents. Réessayer' },
+      es: { title: 'Actividad', mine: 'Mi actividad', set: 'Ajustes del canal', more: 'Más', find: 'Buscar amigos o jugadores', bar: 'Tus páginas',
+        top: 'El juego más activo entre tus amigos esta semana', topMine: 'Tu juego más activo esta semana', store: 'En la tienda', hub: 'Punto de encuentro',
+        now: 'Jugando ahora', online: 'En línea', events: 'Próximos eventos', all: 'Todo', own: 'Juegos nuevos', ach: 'Logros', play: 'Primera partida',
+        wish: 'Listas de deseados', pal: 'Nuevos amigos', shop: 'Workshop', shot: 'Capturas', review: 'Reseñas', status: 'Estados',
+        day: 'Por día', game: 'Por juego', man: 'Por amigo', lOwn: 'Juego nuevo', lPlay: 'Primera partida', lWish: 'En una lista de deseados', lFav: 'En favoritos',
+        dOwn: 'ya lo tiene', dPlay: 'lo juega por primera vez', dWish: 'lo quiere', dAch: 'consigue {n} logro|consigue {n} logros', dOne: 'lo consigue', dAll: 'los consigue',
+        dShop: 'publica un artículo de Workshop|publica {n} artículos de Workshop', dShot: 'publica una captura|publica {n} capturas', dFav: 'lo añade a favoritos', dYes: 'lo recomienda', dNo: 'no lo recomienda', dSay: 'publica un estado',
+        ownMany: 'tiene {n} juego nuevo|tiene {n} juegos nuevos', wishMany: 'quiere {n} juego|quiere {n} juegos', nFriend: '{n} amigo|{n} amigos', nOwn: '{n} juego nuevo|{n} juegos nuevos',
+        nAch: '{n} logro|{n} logros', nWish: '{n} deseado|{n} deseados', rest: 'y {n} más', of: '{p} de los jugadores', rarest: 'El más raro', some: 'Logros',
+        rate: 'Me gusta', say: 'Comentar', open: 'Abrir', close: 'Cerrar', spoiler: 'Posibles spoilers', adult: 'Contenido para adultos', older: 'Mostrar la semana anterior', since: 'Desde el {d}',
+        none: 'Todavía no hay nada aquí.', wait: 'Cargando días anteriores…', fail: 'No se pudieron cargar los días anteriores. Reintentar' },
+      it: { title: 'Attività', mine: 'La mia attività', set: 'Impostazioni del feed', more: 'Altro', find: 'Trova amici o giocatori', bar: 'Le tue pagine',
+        top: 'Il gioco più attivo tra i tuoi amici questa settimana', topMine: 'Il tuo gioco più attivo questa settimana', store: 'Nel Negozio', hub: 'Hub della Comunità',
+        now: 'In gioco ora', online: 'Online', events: 'Prossimi eventi', all: 'Tutto', own: 'Nuovi giochi', ach: 'Achievement', play: 'Primo avvio',
+        wish: 'Liste dei desideri', pal: 'Nuovi amici', shop: 'Workshop', shot: 'Screenshot', review: 'Recensioni', status: 'Stati',
+        day: 'Per giorno', game: 'Per gioco', man: 'Per amico', lOwn: 'Nuovo gioco', lPlay: 'Primo avvio', lWish: 'In una lista dei desideri', lFav: 'Tra i preferiti',
+        dOwn: 'ora ce l’ha', dPlay: 'ci gioca per la prima volta', dWish: 'lo vuole', dAch: 'ottiene {n} achievement|ottiene {n} achievement', dOne: 'lo ottiene', dAll: 'li ottiene',
+        dShop: 'pubblica un oggetto del Workshop|pubblica {n} oggetti del Workshop', dShot: 'pubblica uno screenshot|pubblica {n} screenshot', dFav: 'lo aggiunge ai preferiti', dYes: 'lo consiglia', dNo: 'non lo consiglia', dSay: 'pubblica uno stato',
+        ownMany: 'ha {n} nuovo gioco|ha {n} nuovi giochi', wishMany: 'vuole {n} gioco|vuole {n} giochi', nFriend: '{n} amico|{n} amici', nOwn: '{n} nuovo gioco|{n} nuovi giochi',
+        nAch: '{n} achievement|{n} achievement', nWish: '{n} desiderato|{n} desiderati', rest: 'e altri {n}', of: '{p} dei giocatori', rarest: 'Il più raro', some: 'Achievement',
+        rate: 'Mi piace', say: 'Commenta', open: 'Apri', close: 'Chiudi', spoiler: 'Possibili spoiler', adult: 'Contenuti per adulti', older: 'Mostra la settimana precedente', since: 'Dal {d}',
+        none: 'Qui per ora non c’è nulla.', wait: 'Carico i giorni precedenti…', fail: 'Impossibile caricare i giorni precedenti. Riprova' },
+    };
+    let T = TEXT.en, locale = LOCALE.en, plural = null, listOf = null;
+    const count = (key, n) => {
+      const forms = T[key].split('|'), rule = plural.select(n);
+      const i = rule === 'one' ? 0 : forms.length > 2 && rule !== 'few' ? 2 : 1;
+      return fill(forms[Math.min(i, forms.length - 1)], { n: n.toLocaleString(locale) });
+    };
+    const and = list => (list.length < 2 ? list.join('') : listOf.format(list));
+    const pct = p => `${p < 10 ? (Math.round(p * 10) / 10).toLocaleString(locale) : Math.round(p)}%`;
+
+    // ── reading Steam's feed ──
+    // What a line tells is known by its shape: the pictures of achievements, the links to games,
+    // to people. Three kinds look the same (a wish and a first launch, a new friend and someone
+    // followed), and these are told apart by a word, in the languages Steam speaks. A line with
+    // none of the words is shown as Steam wrote it.
+    const WISH = /wish|бажа|жела|желан|souhait|dese[oa]|desider|desej|wunsch|życze|přán|kívánság|dorin|επιθυμ|istek|ønske|önske|toive|verlang|keinginan|ウィッシュ|ほしい|찜|愿望|願望|อยาก|ước/i;
+    const FIRST = /first|вперше|перший|впервые|первый|първи|première|primera|primeira|prima|ersten|pierwszy|poprvé|először|πρώτη|ilk |første|första|ensimmäi|eerst|pertama|初めて|처음|首次|第一次|ครั้งแรก|lần đầu/i;
+    const PALS = /friend|друз|друж|прия|ami|amig|amic|freund|znajom|přátel|barát|prieten|φίλ|arkadaş|venn|vän|ystäv|kaver|vriend|teman|フレンド|친구|好友|เพื่อน|bạn/i;
+    const people = new Map(), names = new Map(), days = new Map(), evs = [];
+    const appOf = a => (/\/app\/(\d+)/.exec((a && a.getAttribute('href')) || '') || [])[1] || '';
+    const picOf = i => /https:\/\/avatars[^\s"]+?\.(?:jpg|png)/.exec(`${i.getAttribute('srcset') || ''} ${i.getAttribute('src') || ''}`);
+    const clean = s => String(s || '').replace(/\s+/g, ' ').trim();
+    const person = a => {
+      const key = (/\/(?:id|profiles)\/([^/?#]+)\/?(?:[?#].*)?$/.exec(a.getAttribute('href') || '') || [])[1];
+      if (!key) return null;
+      if (!people.has(key)) people.set(key, { key, name: '', href: a.href, pic: '', id: '' });
+      const p = people.get(key), text = clean(a.textContent), tag = a.matches('[data-miniprofile]') ? a : a.querySelector('[data-miniprofile]');
+      if (text) p.name = text;
+      if (tag) p.id = tag.getAttribute('data-miniprofile');
+      for (const i of a.querySelectorAll('img')) { const m = picOf(i); if (m) p.pic = m[0].replace(/(_medium|_full)?\.jpg$/, '_medium.jpg'); }
+      return p;
+    };
+    const folk = box => uniq([...box.querySelectorAll('a')].filter(a => !appOf(a)).map(person).filter(Boolean));
+    const appsIn = box => uniq([...box.querySelectorAll('a')].map(a => { const id = appOf(a), n = clean(a.textContent); if (id && n) names.set(id, n); return id; }).filter(Boolean));
+    // a sentence without what its links say
+    const wordsOf = box => { const c = box.cloneNode(true); for (const a of c.querySelectorAll('a')) a.remove(); return clean(c.textContent); };
+    const readLine = line => {
+      const s = line.querySelector(':scope > span');
+      if (!s) return null;
+      const face = line.querySelector('.blotter_rollup_avatar a');
+      if (face) person(face);
+      const apps = appsIn(s), who = folk(s), words = wordsOf(s);
+      const ach = [...line.querySelectorAll(':scope > img[title]')].map(i => { const [n, ...d] = i.title.split('\n'); return { pic: i.src, name: clean(n), desc: clean(d.join(' ')), p: null }; });
+      if (!who.length) return null;
+      if (ach.length && apps.length) return { k: 'ach', who, apps, ach };
+      if (apps.length && WISH.test(words)) return { k: 'wish', who, apps };
+      if (apps.length && FIRST.test(words)) return { k: 'play', who, apps };
+      if (!apps.length && who.length > 1 && PALS.test(words)) return { k: 'pal', who, apps };
+      return { k: 'other', who, apps, said: s };
+    };
+    const adult = e => !!(e && (e.closest('.has_adult_content') || e.querySelector('.has_adult_content')));
+    // a status taken back is only hidden
+    const gone = b => { const s = b.querySelector('.blotter_userstatus'); return !!s && s.style.display === 'none'; };
+    const readBlock = block => {
+      if (gone(block)) return [];
+      const head = block.querySelector('.blotter_author_block'), roll = block.querySelector('.blotter_daily_rollup');
+      if (roll) return [...roll.querySelectorAll('.blotter_daily_rollup_line')].map(readLine).filter(Boolean);
+      if (!head) return clean(block.textContent) ? [{ k: 'other', who: [], apps: [], said: block, block }] : [];
+      const who = folk(head).slice(0, 1), apps = appsIn(head), q = sel => block.querySelector(sel);
+      const own = q('.blotter_gamepurchase'), file = q('.blotter_workshopitempublished'), shot = q('.blotter_screenshot'), review = q('.blotter_recommendation'), status = q('.blotter_userstatus');
+      if (own) {
+        const inside = q('.blotter_gamepurchase_content'), all = uniq([...apps, ...(inside ? appsIn(inside) : [])]);
+        // a pack of games has a name and a page, and no game of its own
+        const pack = !all.length && [...head.querySelectorAll('a')].find(a => /steampowered\.com/.test(a.href));
+        if (pack) { const id = 'pack:' + pack.href, pic = inside && inside.querySelector('img'); games.set(id, bare(id, clean(pack.textContent), pack.href, pic ? pic.src : '')); all.push(id); }
+        return all.length ? [{ k: 'own', who, apps: all, n: Math.max(all.length, +(/\d+/.exec(wordsOf(head)) || [0])[0]), block }] : [{ k: 'other', who, apps, said: head, block }];
+      }
+      if (file) {
+        const fav = !apps.length, name = q('.blotter_workshopitem_title') || q('.dynamiclink_name'), pic = q('.blotter_workshopitem_preview img') || q('.dynamiclink_preview');
+        const id = file.getAttribute('data-appid') || '', kind = q('.dynamiclink_type');
+        const src = pic ? pic.src.replace(/imw=\d+/, 'imw=512').replace(/imh=\d+/, 'imh=288') : '';
+        return [{ k: fav ? 'fav' : 'shop', who, apps: id && id !== '0' ? [id] : apps, name: clean(name && name.textContent), kind: clean(kind && kind.textContent), pic: adult(pic) ? '' : src, veil: adult(pic) ? 'adult' : '', block }];
+      }
+      if (shot) {
+        const pic = q('[id^="ss_gallery"]'), cover = q('.ss_spoiler_cover'), more = [...block.querySelectorAll('.highlight_strip_scroll img')];
+        const veil = adult(pic) ? 'adult' : cover && cover.style.display !== 'none' ? 'spoiler' : '';
+        return [{ k: 'shot', who, apps, n: Math.max(1, more.length), pic: pic ? pic.src : '', veil, name: clean((q('.blotter_screenshot_title') || {}).textContent), block }];
+      }
+      if (review) {
+        const thumb = q('.vote_header .thumb img, .thumb img'), text = q('.apphub_CardTextContent');
+        const said = text && text.cloneNode(true);
+        if (said) for (const e of said.querySelectorAll('.date_posted, .early_access_review')) e.remove();
+        return [{ k: 'review', who, apps, good: !(thumb && /thumbsDown/i.test(thumb.src)), hours: clean((q('.hours') || {}).textContent), text: clean(said && said.textContent), block }];
+      }
+      if (status) return [{ k: 'status', who, apps, text: clean((q('.blotter_userstatus_content') || {}).textContent), block }];
+      const pic = [...block.querySelectorAll('img')].find(i => !picOf(i) && !i.closest('.blotter_author_block, .commentthread_area') && i.getAttribute('src'));
+      return [{ k: 'other', who, apps, said: head, pic: pic && !adult(pic) ? pic.src : '', block }];
+    };
+    // a game the store's API does not know: taken off the store, or a pack
+    const bare = (id, name, href, pic) => ({ id, name, href, poster: '', wide: pic || '', hero: '', small: pic || '', descs: [] });
+    const G = id => games.get(id) || bare(id, names.get(id) || '…', '', '');
+    // nobody's feed puts pictures for adults only on this page (3 and 4 among Steam's content
+    // descriptors): such a game keeps its name, without its art
+    const fine = g => !(g.descs || []).some(d => d === 3 || d === 4);
+    // reads the days of Steam's list that are new or have changed; true when there were any
+    const read = () => {
+      let news = false;
+      for (const d of document.querySelectorAll('#blotter_content .blotter_day')) {
+        const ts = +(/\d+$/.exec(d.id) || [0])[0], blocks = [...d.querySelectorAll('.blotter_block')];
+        if (!ts) continue;
+        const was = days.get(ts), sign = blocks.map(b => ['.blotter_author_block', '.blotter_daily_rollup', '.blotter_userstatus_content'].map(k => { const x = b.querySelector(k); return x ? clean(x.textContent).length : 0; }).join('.') + (gone(b) ? '-' : '')).join();
+        if (was && was.el === d && was.sign === sign) continue;
+        const list = blocks.flatMap(b => { try { return readBlock(b); } catch (e) { return []; } });
+        for (const e of list) { e.ts = ts; e.i = evs.push(e) - 1; }
+        days.set(ts, { ts, el: d, sign, evs: list, fresh: true });
+        news = true;
+      }
+      return news;
+    };
+    const inOrder = () => [...days.values()].sort((a, b) => b.ts - a.ts);
+
+    // ── older days ──
+    let next = '', busy = false, broken = false, more = null;
+    const startOf = u => +(/[?&]start=(\d+)/.exec(u || '') || [])[1] || 0;
+    const hold = () => { if (window.g_BlotterNextLoadURL) { next = window.g_BlotterNextLoadURL; window.g_BlotterNextLoadURL = null; } };
+    const ask = url => fetch(url, { credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest' }, ...inTime(8000) })
+      .then(r => { if (!r.ok) throw new Error('feed ' + r.status); return r.json(); });
+    // a day goes into Steam's list the way Steam's script puts it there, scripts of its blocks and all
+    const put = html => {
+      const box = document.createElement('div');
+      document.getElementById('blotter_content').append(box);
+      if (typeof box.update === 'function') box.update(html); else window.$J(box).html(html);
+      for (const f of ['ApplyAdultContentPreferences', 'Blotter_AddHighlightSliders']) { try { window[f](); } catch (e) { /* the block stays as it came */ } }
+    };
+    // The days stand a day apart, so several are asked for at once; the answers name the day that
+    // follows each, and only that chain is followed.
+    const older = async n => {
+      const from = startOf(next), asked = new Map();
+      for (let i = 0; from && i < n; i++) {
+        const s = from - i * 86400;
+        asked.set(s, ask(next.replace(/([?&]start=)\d+/, '$1' + s)).catch(() => null));
+      }
+      for (let i = 0; next && i < n; i++) {
+        const s = startOf(next), j = await (asked.get(s) || ask(next).catch(() => null));
+        if (!j) { broken = true; return; }
+        broken = false;
+        // the end of the feed is a day that says no
+        if (!j.success) { next = ''; return; }
+        if (j.blotter_html && !document.getElementById('blotter_day_' + s)) put(j.blotter_html);
+        next = j.next_request || '';
+      }
+    };
+    // How rare each achievement is, from Steam's open statistics; the picture's file is its key.
+    // A game is asked about once, and kept for the session.
+    const shares = new Map();
+    const share = id => {
+      if (!shares.has(id)) {
+        shares.set(id, (async () => {
+          const key = 'gd-rare-' + id;
+          try { const kept = JSON.parse(sessionStorage.getItem(key) || 'null'); if (kept) return kept; } catch (e) { /* asked anew */ }
+          const j = await (await fetch(`https://api.steampowered.com/IPlayerService/GetGameAchievements/v1/?appid=${id}&language=english`, inTime(4000))).json();
+          const by = {};
+          for (const a of (j.response || {}).achievements || []) by[(a.icon || '').replace(/^.*\/|\..*$/g, '')] = +a.player_percent_unlocked;
+          try { sessionStorage.setItem(key, JSON.stringify(by)); } catch (e) { /* not kept */ }
+          return by;
+        })().catch(() => { shares.delete(id); return {}; }));
+      }
+      return shares.get(id);
+    };
+    const rate = list => Promise.all(uniq(list.filter(e => e.k === 'ach').map(e => e.apps[0])).map(async id => {
+      const by = await share(id);
+      for (const e of list) if (e.k === 'ach' && e.apps[0] === id) for (const a of e.ach) { const p = by[a.pic.replace(/^.*\/|\.[^.]*$/g, '')]; if (p != null) a.p = p; }
+    }));
+    // what the new days need before they can be drawn: the games, and the shares if they are quick
+    const equip = async () => {
+      const list = [...days.values()].filter(d => d.fresh).flatMap(d => d.evs);
+      const want = uniq(list.flatMap(e => e.apps)).filter(id => /^\d+$/.test(id) && !games.has(id));
+      await Promise.all([learn(want).catch(() => {}), Promise.race([rate(list), pause(1500)])]);
+      const lost = uniq(list.flatMap(e => e.who)).filter(p => !p.pic && p.id && !p.asked).slice(0, 16);
+      await Promise.race([pause(900), Promise.all(lost.map(async p => {
+        p.asked = true;
+        try { const j = await (await fetch(`/miniprofile/${p.id}/json`, inTime(2000))).json(); p.pic = (j.avatar_url || '').replace(/(_medium|_full)?\.jpg$/, '_medium.jpg'); } catch (e) { /* its letter */ }
+      }))]);
+      for (const d of days.values()) d.fresh = false;
+    };
+
+    // ── the small pieces ──
+    let box = null, view = 'day', only = '';
+    const q = sel => box.querySelector(sel);
+    const ICONS = {
+      own: 'M5 8h14l-1 12H6L5 8zm4 0V6.500a3 3 0 0 1 6 0V8', play: 'M8 5.500v13l10.500-6.500z', ach: 'M8 4h8v5a4 4 0 0 1-8 0V4zm0 1.500H4.500V7A3.500 3.500 0 0 0 8 10.500M16 5.500h3.500V7a3.500 3.500 0 0 1-3.500 3.500M12 13v4m-3.500 3h7',
+      wish: 'M12 4.500l2.300 4.800 5.200.7-3.800 3.600.9 5.200-4.600-2.500-4.600 2.500.9-5.200-3.800-3.600 5.200-.7z', shop: 'M14.500 6.500a4 4 0 0 0-5.200 5.200L4 17l3 3 5.300-5.300a4 4 0 0 0 5.200-5.200L15 12l-3-3z',
+      shot: 'M4 8h4l1.500-2.500h5L16 8h4v11H4zm8 8.500a3.300 3.300 0 1 0 0-6.600 3.300 3.300 0 0 0 0 6.600z', review: 'M5 4h14v16l-7-3.500L5 20z', up: 'M7 11v8H4v-8zm0 0l4-7c1.500 0 2.300 1 2 2.500L12.500 10H18c1.200 0 2 1 1.700 2.200l-1.300 5.300c-.2.900-1 1.500-1.900 1.500H7',
+      down: 'M7 13V5H4v8zm0 0l4 7c1.500 0 2.300-1 2-2.500L12.500 14H18c1.200 0 2-1 1.700-2.200l-1.300-5.300C18.200 5.600 17.400 5 16.500 5H7', say: 'M4 5h16v11h-9l-4 4v-4H4z', status: 'M4 5h16v11h-9l-4 4v-4H4z', fav: 'M12 19.500l-7-7a4.300 4.300 0 0 1 7-5 4.300 4.300 0 0 1 7 5z', find: 'M10.500 17a6.500 6.500 0 1 0 0-13 6.500 6.500 0 0 0 0 13zm5-1.500L20 20', drop: 'M6 9l6 6 6-6', shut: 'M6 6l12 12M18 6L6 18',
+    };
+    const icon = k => `<svg class="gd-ac-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[k]}"/></svg>`;
+    const mini = p => (/^\d+$/.test(p.id) ? ` data-miniprofile="${p.id}"` : '');
+    const face = (p, s) => `<a class="gd-ac-face" style="--s:${s}px" href="${esc(p.href)}"${mini(p)} data-l="${esc([...(p.name || p.key)][0].toUpperCase())}" tabindex="-1" aria-hidden="true">${p.pic ? img(p.pic) : `<i>${esc([...(p.name || p.key)][0].toUpperCase())}</i>`}</a>`;
+    const nameOf = p => `<a class="gd-ac-name" href="${esc(p.href)}"${mini(p)}>${esc(p.name || p.key)}</a>`;
+    const faces = (list, s, n) => `<span class="gd-ac-faces" title="${esc(list.map(p => p.name).join(', '))}">${list.slice(0, n).map(p => face(p, s)).join('')}${list.length > n ? `<u>+${list.length - n}</u>` : ''}</span>`;
+    const link = g => esc(g.href || (/^\d+$/.test(g.id) ? `https://store.steampowered.com/app/${g.id}/` : '#'));
+    const pictureOf = g => (fine(g) ? g.poster || g.wide : '');
+    const cover = (g, eager) => `<a class="gd-ac-cover" href="${link(g)}" title="${esc(g.name)}" aria-label="${esc(g.name)}">${pictureOf(g) ? img(pictureOf(g), eager) : `<i>${esc([...g.name][0])}</i>`}</a>`;
+    const wideOf = g => (fine(g) ? g.hero || g.wide : '');
+    const band = g => (wideOf(g) ? `<div class="gd-ac-band">${img(wideOf(g))}</div>` : '<div class="gd-ac-band gd-none"></div>');
+    const spare = g => (wideOf(g) ? band(g) : '');
+    const heading = g => `<h4><a href="${link(g)}">${esc(g.name)}</a></h4>`;
+    const rarest = list => [...list].sort((a, b) => (a.p == null ? 101 : a.p) - (b.p == null ? 101 : b.p));
+    const rare = a => a.p != null && a.p < RARE;
+    const share1 = a => (a.p != null ? `<q>${esc(fill(T.of, { p: pct(a.p) }))}</q>` : '');
+    const awards = (list, n, s, p, g) => {
+      const o = rarest(list), href = p && g ? `${p.href}/stats/${g.id}/achievements/` : '';
+      const one = a => `<img class="${rare(a) ? 'gd-rare' : ''}" src="${esc(a.pic)}" alt="${esc(a.name)}" title="${esc([a.name, a.desc, a.p != null ? fill(T.of, { p: pct(a.p) }) : ''].filter(Boolean).join('\n'))}" loading="lazy">`;
+      return `<a class="gd-ac-awards" style="--s:${s}px"${href ? ` href="${esc(href)}"` : ''}>${o.slice(0, n).map(one).join('')}${o.length > n ? `<u>+${o.length - n}</u>` : ''}</a>`;
+    };
+    // what Steam's block says of its ratings and comments now
+    const tally = e => {
+      const v = e.block.querySelector('.blotter_voters_names'), c = e.block.querySelector('[id$="_totalcount"]'), b = e.block.querySelector('[id^="vote_up_"], [id^="RecommendationVoteUpBtn"]');
+      const voters = v ? v.querySelectorAll('a').length : 0;
+      return { up: v ? Math.max(voters, +(/\d+/.exec(wordsOf(v).replace(/(\d)[\s.,\u00a0](?=\d{3})/g, '$1')) || [0])[0]) : 0, say: c ? +c.textContent.replace(/\D+/g, '') || 0 : 0, on: !!b && /(^|\s)(active|btn_active)(\s|$)/.test(b.className), can: !!b, talk: !!c };
+    };
+    const acts = (e, small) => {
+      const t = tally(e);
+      return `<span class="gd-ac-acts${small ? ' gd-small' : ''}" data-ev="${e.i}">` +
+        (t.can ? `<button data-do="rate" aria-pressed="${t.on}" title="${esc(T.rate)}" aria-label="${esc(T.rate)}">${icon('up')}<span>${t.up || (small ? '' : esc(T.rate))}</span></button>` : '') +
+        (t.talk ? `<button data-do="talk" title="${esc(T.say)}" aria-label="${esc(T.say)}">${icon('say')}<span>${t.say || (small ? '' : esc(T.say))}</span></button>` : '') + '</span>';
+    };
+    const recount = list => {
+      for (const a of list) {
+        const e = evs[+a.dataset.ev], t = document.createElement('template');
+        t.innerHTML = acts(e, a.classList.contains('gd-small'));
+        if (a.isEqualNode(t.content.firstChild)) continue;
+        const had = a.contains(document.activeElement) && document.activeElement.dataset.do;
+        a.replaceWith(t.content);
+        if (had) { const b = box.querySelector(`.gd-ac-acts[data-ev="${e.i}"] [data-do="${had}"]`); if (b) b.focus({ preventScroll: true }); }
+      }
+    };
+    const day = (ts, o) => new Date((ts + 43200) * 1000).toLocaleDateString(locale, o);
+    const ago = ts => Math.round((new Date().setHours(12, 0, 0, 0) / 1000 - ts - 43200) / 86400);
+    const big = s => s.charAt(0).toLocaleUpperCase(locale) + s.slice(1);
+    const relative = n => big(new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(-n, 'day'));
+    const when = ts => (ago(ts) < 2 && ago(ts) >= 0 ? relative(ago(ts)) : day(ts, { day: 'numeric', month: 'short' }));
+    const by = (p, text, tail) => `<div class="gd-ac-by">${face(p, 30)}<span>${nameOf(p)} ${text}</span>${tail || ''}</div>`;
+
+    // ── the tiles ──
+    const ORDER = ['wish', 'own', 'play', 'ach'];
+    const SAYS = { own: 'dOwn', play: 'dPlay', wish: 'dWish' };
+    // one person's lines about one game, in one sentence
+    const did = x => and(ORDER.filter(k => x.k.has(k)).map(k => (k === 'ach' ? count('dAch', x.ach.length) : T[SAYS[k]])));
+    const passes = e => !only || e.k === only || (only === 'shop' && e.k === 'fav');
+    // A day's events as tiles: what several lines tell of one game comes together, and one
+    // person's many games at once, new friends and works for one game are a tile each.
+    const tilesOf = d => {
+      const out = [], at = new Map(), one = (key, make) => { if (!at.has(key)) { const t = make(); at.set(key, t); out.push(t); } return at.get(key); };
+      for (const e of d.evs) {
+        if (!passes(e)) continue;
+        const p = e.who[0];
+        if (e.k === 'pal') one('pal', () => ({ k: 'pal', rows: [] })).rows.push(e.who);
+        else if (e.k === 'shop') one(`shop ${p && p.key} ${e.apps[0]}`, () => ({ k: 'shop', p, evs: [] })).evs.push(e);
+        else if (!p || !SAYS[e.k] && e.k !== 'ach') out.push({ k: e.k, p, e });
+        else if (e.apps.length > 2) out.push({ k: 'many', p, e });
+        else {
+          for (const id of e.apps) {
+            const t = one('game ' + id, () => ({ k: 'game', g: G(id), men: new Map() }));
+            if (!t.men.has(p)) t.men.set(p, { p, k: new Set(), ach: [], own: null });
+            const x = t.men.get(p);
+            x.k.add(e.k);
+            if (e.ach) { const have = new Set(x.ach.map(a => a.pic)); x.ach.push(...e.ach.filter(a => !have.has(a.pic))); }
+            if (e.k === 'own') x.own = e;
+          }
+        }
+      }
+      return out;
+    };
+    const opens = e => `data-ev="${e.i}" data-do="open"`;
+    const veil = e => (e.veil ? `<span class="gd-ac-veil">${esc(T[e.veil])}</span>` : '');
+    const DRAW = {
+      many: t => {
+        const own = t.e.k === 'own', n = Math.max(t.e.n || 0, t.e.apps.length), shown = t.e.apps.slice(0, own ? 5 : 6), left = n - shown.length;
+        return `<article class="gd-ac-tile gd-many"><div class="gd-ac-covers">${shown.map(id => cover(G(id))).join('')}${left > 0 ? `<u>+${left}</u>` : ''}</div>${by(t.p, esc(count(own ? 'ownMany' : 'wishMany', n)), own ? acts(t.e) : '')}</article>`;
+      },
+      pal: t => `<article class="gd-ac-tile gd-pal"><h5>${esc(T.pal)}</h5>${t.rows.map(r => `<div>${faces(r, 30, 4)}<span>${and(r.map(nameOf))}</span></div>`).join('')}</article>`,
+      game: t => {
+        const men = [...t.men.values()], ach = men.flatMap(x => x.ach), owners = men.filter(x => x.own), g = t.g;
+        if (owners.length || men.length > 1 || ach.length > 2) {
+          return `<article class="gd-ac-tile gd-game">${band(g)}<div class="gd-ac-in"><div class="gd-ac-title">${heading(g)}${owners.length === 1 ? acts(owners[0].own) : ''}</div>` + men.map(x => {
+            const best = x.ach.length ? rarest(x.ach)[0] : null;
+            return by(x.p, esc(did(x)), x.own && owners.length > 1 ? acts(x.own, true) : '') + (x.ach.length ? awards(x.ach, 6, 42, x.p, g) : '') + (best && rare(best) ? `<p><b>${esc(best.name)}</b>${share1(best)}</p>` : '');
+          }).join('') + '</div></article>';
+        }
+        const x = men[0];
+        if (ach.length) {
+          const best = rarest(ach)[0];
+          return `<article class="gd-ac-tile gd-line">${spare(g)}${awards([best], 1, 60, x.p, g)}<div><h5>${esc(best.name)}${ach.length > 1 ? ` <small>${esc(fill(T.rest, { n: ach.length - 1 }))}</small>` : ''}</h5><p><a href="${link(g)}">${esc(g.name)}</a>${rare(best) ? share1(best) : ''}</p>${by(x.p, esc(x.k.size > 1 ? did(x) : ach.length > 1 ? T.dAll : T.dOne))}</div></article>`;
+        }
+        return `<article class="gd-ac-tile gd-line">${spare(g)}${cover(g)}<div><h5><a href="${link(g)}">${esc(g.name)}</a></h5><p>${esc(x.k.has('play') ? T.lPlay : T.lWish)}</p>${by(x.p, esc(did(x)))}</div></article>`;
+      },
+      shop: t => {
+        const g = t.evs[0].apps[0] && G(t.evs[0].apps[0]);
+        return `<article class="gd-ac-tile gd-work"><div class="gd-ac-shots">${t.evs.slice(0, 3).map(e => `<button class="gd-ac-shot" ${opens(e)} title="${esc(e.name)}" aria-label="${esc(e.name || T.open)}">${e.pic ? img(e.pic) : ''}${veil(e)}</button>`).join('')}</div><div class="gd-ac-in"><h5>${esc(t.evs[0].name || T.shop)}${t.evs.length > 1 ? ` <small>${esc(fill(T.rest, { n: t.evs.length - 1 }))}</small>` : ''}</h5>${g ? `<p><a href="${link(g)}">${esc(g.name)}</a></p>` : ''}${by(t.p, esc(count('dShop', t.evs.length)), t.evs.length === 1 ? acts(t.evs[0], true) : '')}</div></article>`;
+      },
+      fav: ({ p, e }) => `<article class="gd-ac-tile gd-line"><button class="gd-ac-shot gd-square" ${opens(e)} aria-label="${esc(e.name || T.open)}">${e.pic ? img(e.pic) : ''}${veil(e)}</button><div><h5>${esc(e.name)}</h5><p>${esc(e.kind || T.lFav)}</p>${by(p, esc(T.dFav))}</div></article>`,
+      shot: ({ p, e }) => {
+        const g = e.apps[0] && G(e.apps[0]);
+        return `<article class="gd-ac-tile gd-work"><div class="gd-ac-shots"><button class="gd-ac-shot" ${opens(e)} aria-label="${esc(e.name || T.open)}">${e.pic && !e.veil ? img(e.pic) : ''}${veil(e)}${e.n > 1 ? `<span class="gd-ac-n">${e.n}</span>` : ''}</button></div><div class="gd-ac-in"><h5>${g ? `<a href="${link(g)}">${esc(g.name)}</a>` : esc(T.shot)}</h5>${e.name ? `<p>${esc(e.name)}</p>` : ''}${by(p, esc(count('dShot', e.n)), acts(e, true))}</div></article>`;
+      },
+      review: ({ p, e }) => {
+        const g = e.apps[0] && G(e.apps[0]);
+        return `<article class="gd-ac-tile gd-game gd-review">${g ? band(g) : ''}<div class="gd-ac-in">${g ? `<div class="gd-ac-title">${heading(g)}</div>` : ''}<div class="gd-ac-verdict ${e.good ? 'gd-good' : 'gd-bad'}">${icon(e.good ? 'up' : 'down')}<span>${esc(e.hours)}</span></div>${e.text ? `<button class="gd-ac-text" ${opens(e)}>${esc(e.text)}</button>` : ''}${by(p, esc(e.good ? T.dYes : T.dNo), acts(e, true))}</div></article>`;
+      },
+      status: ({ p, e }) => `<article class="gd-ac-tile gd-status"><button class="gd-ac-text" ${opens(e)}>${esc(e.text)}</button>${by(p, esc(T.dSay), acts(e, true))}</article>`,
+      // in Steam's words: its sentence, with its links
+      other: ({ p, e }) => {
+        const g = e.apps[0] && G(e.apps[0]), say = [];
+        const walk = n => { for (const c of n.childNodes) { if (c.nodeType === 3) say.push(esc(c.nodeValue)); else if (c.nodeType === 1 && !/^(IMG|PICTURE|SCRIPT|STYLE)$/.test(c.tagName)) { if (c.tagName === 'A' && /^https?:/.test(c.href) && clean(c.textContent)) say.push(`<a href="${esc(c.href)}">${esc(clean(c.textContent))}</a>`); else walk(c); } } };
+        walk(e.said);
+        const text = say.join(' ').replace(/\s+/g, ' ').replace(/ (?=[.,;:!?])/g, '').trim();
+        return `<article class="gd-ac-tile gd-line">${g ? cover(g) : p ? face(p, 48) : ''}<div><p class="gd-ac-said">${text}</p>${e.block ? `<button class="gd-ac-quiet" ${opens(e)}>${esc(T.open)}</button>` : ''}</div></article>`;
+      },
+    };
+    const tile = t => { try { return DRAW[t.k](t); } catch (e) { return ''; } };
+
+    // ── the three views ──
+    const columns = () => { const w = q('.gd-ac-feed').clientWidth; return w >= 1180 ? 3 : w >= 740 ? 2 : 1; };
+    // Tiles of different heights in columns that end level: each goes to the shortest column, and
+    // what is left over is taken up by the art; a column of small tiles alone gets its art for that
+    // (gd-tall). A day of small tiles alone stands in even rows.
+    // All the days are measured in one go: a layout for each of them took a second.
+    const group = (cls, k) => { const e = document.createElement('div'); e.className = cls; if (k) e.style.setProperty('--n', k); return e; };
+    const fit = mosaics => {
+      const wide = columns(), rest = [];
+      for (const m of mosaics) {
+        const list = m.gdTiles || (m.gdTiles = [...m.querySelectorAll('.gd-ac-tile')]), n = Math.min(wide, list.length), keep = m.hasAttribute('data-keep');
+        if (!n) continue;
+        m.className = 'gd-ac-mosaic' + (n === 1 && wide > 1 ? ' gd-one' : '');
+        m.style.setProperty('--n', n);
+        if (!keep && list.every(t => t.matches('.gd-line, .gd-pal'))) {
+          const rows = Math.ceil(list.length / n), least = Math.floor(list.length / rows), over = list.length % rows, out = [];
+          for (let k = 0, from = 0; k < rows; k++) { const c = least + (k < over ? 1 : 0), row = group('gd-ac-row', c); row.append(...list.slice(from, from += c)); out.push(row); }
+          m.classList.add('gd-rows');
+          m.replaceChildren(...out);
+          continue;
+        }
+        for (const t of list) t.classList.remove('gd-tall');
+        const first = group('gd-ac-col');
+        first.append(...list);
+        m.replaceChildren(first);
+        rest.push({ m, list, n, keep });
+      }
+      for (const r of rest) r.tall = new Map(r.list.map(t => [t, t.offsetHeight]));
+      for (const { m, list, n, keep, tall } of rest) {
+        const cols = [];
+        for (let k = 0; k < n; k++) cols.push({ h: 0, e: group('gd-ac-col') });
+        for (const t of keep ? list : [...list].sort((a, b) => tall.get(b) - tall.get(a))) { const c = cols.reduce((a, b) => (b.h < a.h - 1 ? b : a)); c.e.append(t); c.h += tall.get(t) + 14; }
+        const most = Math.max(...cols.map(c => c.h));
+        for (const c of cols) {
+          const own = [...c.e.children], line = most - c.h > 70 && !own.some(t => t.matches('.gd-game, .gd-work')) && own.find(t => t.matches('.gd-line') && t.querySelector(':scope > .gd-ac-band'));
+          if (line) line.classList.add('gd-tall');
+        }
+        m.replaceChildren(...cols.map(c => c.e));
+      }
+    };
+    const section = d => {
+      const tiles = tilesOf(d);
+      if (!tiles.length) return '';
+      const who = uniq(tiles.flatMap(t => (t.k === 'pal' ? t.rows.flat() : t.men ? [...t.men.keys()] : [t.p]))).filter(Boolean), n = ago(d.ts);
+      return `<section class="gd-ac-day" data-ts="${d.ts}"><header><b>${day(d.ts, { day: 'numeric' }).replace(/\D+/g, '')}</b><h2>${esc(n >= 0 && n < 2 ? relative(n) : big(day(d.ts, { weekday: 'long' })))}<small>${esc(big(new Intl.DateTimeFormat(locale, { month: 'long' }).format(new Date((d.ts + 43200) * 1000))))}</small></h2>${mine ? '' : faces(who, 28, 7)}</header><div class="gd-ac-mosaic">${tiles.map(tile).join('')}</div></section>`;
+    };
+    // the events of games, flat: one game, one person, one day to each
+    const flat = list => list.filter(e => e.who[0] && e.k !== 'other' && passes(e)).flatMap(e => e.apps.map(id => ({ e, k: e.k, p: e.who[0], g: G(id), ts: e.ts, ach: e.ach || [] })));
+    const gather = (list, key) => { const m = new Map(); for (const x of list) { const k = key(x); if (!m.has(k)) m.set(k, []); m.get(k).push(x); } return m; };
+    const byGame = list => [...gather(list, x => x.g.id).values()].map(l => ({ g: l[0].g, list: l, men: uniq(l.map(x => x.p)), last: Math.max(...l.map(x => x.ts)) }))
+      .sort((a, b) => b.men.length - a.men.length || b.list.length - a.list.length || b.last - a.last);
+    const EXTRA = { shop: n => count('dShop', n), shot: n => count('dShot', n), review: (n, l) => (l[0].e.good ? T.dYes : T.dNo), fav: () => T.dFav, status: () => T.dSay };
+    // one person and one game, over all the days
+    const story = (list, s, n) => {
+      const p = list[0].p, x = { p, k: new Set(list.map(e => e.k)), ach: [] }, have = new Set();
+      for (const a of list.flatMap(e => e.ach)) if (!have.has(a.pic)) { have.add(a.pic); x.ach.push(a); }
+      const parts = [did(x), ...Object.keys(EXTRA).filter(k => x.k.has(k)).map(k => { const l = list.filter(e => e.k === k); return EXTRA[k](l.reduce((a, e) => a + (e.e.n || 1), 0), l); })].filter(Boolean);
+      if (!parts.length) return '';
+      return `<div class="gd-ac-ev">${face(p, s)}<span>${nameOf(p)} ${esc(and(parts))}<small>${esc(when(Math.max(...list.map(e => e.ts))))}</small></span>${x.ach.length ? awards(x.ach, n, s, p, list[0].g) : ''}</div>`;
+    };
+    const stories = (r, s, n, most) => { const all = [...gather(r.list, x => x.p.key).values()]; return all.slice(0, most).map(l => story(l, s, n)).join('') + (all.length > most ? `<div class="gd-ac-rest">${faces(uniq(all.slice(most).map(l => l[0].p)), 26, 8)}</div>` : ''); };
+    const gamesView = list => `<div class="gd-ac-mosaic" data-keep>${byGame(list).slice(0, 60).map(r => `<article class="gd-ac-tile gd-card">${band(r.g)}<div class="gd-ac-in"><div class="gd-ac-head">${cover(r.g)}<div>${heading(r.g)}${r.men.length > 1 ? `<small>${esc(count('nFriend', r.men.length))}</small>` : ''}</div></div>${stories(r, 34, 3, 4)}</div></article>`).join('')}</div>`;
+    const friendsView = list => {
+      const rank = { ach: 0, play: 1, own: 2, review: 3, shot: 4, shop: 5, fav: 6, wish: 7, status: 8 }, sign = { play: 'lPlay', own: 'lOwn', wish: 'lWish', shop: 'shop', fav: 'lFav', shot: 'shot', review: 'review', status: 'status' };
+      const men = [...gather(list, x => x.p.key).values()].map(l => ({ p: l[0].p, l, games: [...gather(l, x => x.g.id).values()] })).sort((a, b) => b.games.length - a.games.length || b.l.length - a.l.length);
+      return men.map(m => {
+        const have = new Set(), ach = m.l.flatMap(x => x.ach).filter(a => !have.has(a.pic) && have.add(a.pic)), best = ach.length ? rarest(ach)[0] : null, n = k => uniq(m.l.filter(x => x.k === k).map(x => x.g.id)).length;
+        const sum = [n('own') && count('nOwn', n('own')), ach.length && count('nAch', ach.length), n('wish') && count('nWish', n('wish'))].filter(Boolean);
+        const order = m.games.map(l => ({ g: l[0].g, ks: uniq(l.map(x => x.k)).sort((a, b) => rank[a] - rank[b]), ach: new Set(l.flatMap(x => x.ach).map(a => a.pic)).size })).sort((a, b) => rank[a.ks[0]] - rank[b.ks[0]]);
+        const most = order.length > 17 ? 16 : 17;
+        return `<section class="gd-ac-man"><div class="gd-ac-who">${face(m.p, 72)}<h3>${nameOf(m.p)}</h3><p>${sum.map(esc).join('<br>')}</p></div><div class="gd-ac-games">${order.slice(0, most).map(r => `<div>${cover(r.g)}<small>${r.ks.filter(k => ICONS[k]).map(k => icon(k) + (k === 'ach' ? `<span>${r.ach}</span>` : '')).join('')}${r.ks.length < 2 && !r.ach ? esc(T[sign[r.ks[0]]] || '') : ''}</small></div>`).join('')}${order.length > most ? `<div class="gd-ac-over">+${order.length - most}</div>` : ''}</div>` +
+          (best ? `<div class="gd-ac-best"><small>${esc(best.p != null && best.p < 20 ? T.rarest : T.some)}</small>${best.p != null && best.p < 20 ? `<div>${awards([best], 1, 56)}<span><b>${esc(best.name)}</b><small>${esc(fill(T.of, { p: pct(best.p) }))}</small></span></div>` : awards(ach, 4, 48)}</div>` : '') + '</section>';
+      }).join('');
+    };
+    const KINDS = ['own', 'ach', 'play', 'wish', 'pal', 'shop', 'shot', 'review', 'status'];
+    const pills = () => {
+      const have = new Set([...days.values()].flatMap(d => d.evs.map(e => (e.k === 'fav' ? 'shop' : e.k))));
+      const one = (k, t) => `<button data-kind="${k}" aria-pressed="${only === k}">${esc(t)}</button>`;
+      q('.gd-ac-kinds').innerHTML = one('', T.all) + KINDS.filter(k => have.has(k)).map(k => one(k, T[k])).join('');
+      for (const b of q('.gd-ac-views').children) b.setAttribute('aria-pressed', String(b.dataset.view === view));
+    };
+    const draw = () => {
+      const feed = q('.gd-ac-feed'), all = inOrder();
+      pills();
+      feed.className = 'gd-ac-feed gd-by-' + view;
+      if (view === 'day') feed.innerHTML = all.map(section).join('');
+      else {
+        const list = flat(all.flatMap(d => d.evs));
+        feed.innerHTML = list.length ? `<p class="gd-ac-since">${esc(fill(T.since, { d: day(all[all.length - 1].ts, { day: 'numeric', month: 'long' }) }))}</p>` + (view === 'game' ? gamesView(list) : friendsView(list)) : '';
+      }
+      if (!feed.children.length && !next) feed.innerHTML = `<p class="gd-ac-none">${esc(T.none)}</p>`;
+      fit(feed.querySelectorAll('.gd-ac-mosaic'));
+      foot();
+    };
+    // new days under the ones that stand
+    const grow = () => {
+      const feed = q('.gd-ac-feed'), have = new Set([...feed.children].map(s => +s.dataset.ts)), fresh = [];
+      for (const d of inOrder()) {
+        if (have.has(d.ts)) continue;
+        const html = section(d);
+        if (!html) continue;
+        feed.insertAdjacentHTML('beforeend', html);
+        fresh.push(feed.lastElementChild.querySelector('.gd-ac-mosaic'));
+      }
+      fit(fresh);
+      pills();
+      foot();
+    };
+    const foot = () => {
+      const b = q('.gd-ac-older');
+      b.hidden = !next;
+      b.disabled = busy;
+      b.textContent = busy ? T.wait : broken ? T.fail : T.older;
+      b.classList.toggle('gd-silent', view === 'day' && !broken && !busy && dry < 3);
+    };
+    // By day the page goes on as it is scrolled, two days at a time; if a filter finds nothing for
+    // a while, or the other views stand, a week more is a button away.
+    let dry = 0;
+    const load = async n => {
+      if (busy || !next) return;
+      busy = true;
+      foot();
+      const was = q('.gd-ac-feed').children.length;
+      try { await older(n); read(); await equip(); } catch (e) { broken = true; }
+      busy = false;
+      if (!box) return;
+      if (view === 'day') { grow(); dry = q('.gd-ac-feed').children.length > was ? 0 : dry + 1; foot(); } else draw();
+      near();
+    };
+    const near = () => {
+      if (view !== 'day' || busy || broken || !next || dry > 2 || !box) return;
+      if (q('.gd-ac-older').getBoundingClientRect().top < innerHeight + 900) load(2);
+    };
+
+    // ── the scene ──
+    let scenes = [], shown = '', turn = 0;
+    const pictures = new Map();
+    // loaded once, with CORS, so that the accent is read off the very image that is shown
+    const picture = g => {
+      if (!pictures.has(g.id)) {
+        pictures.set(g.id, new Promise(done => {
+          const p = new Image();
+          p.crossOrigin = 'anonymous';
+          p.alt = '';
+          p.onload = () => done(p);
+          p.onerror = () => { pictures.delete(g.id); done(null); };
+          p.src = g.hero;
+        }));
+      }
+      return pictures.get(g.id);
+    };
+    const show = async r => {
+      const my = ++turn, g = r.g;
+      shown = g.id;
+      for (const b of box.querySelectorAll('.gd-ac-next button')) b.setAttribute('aria-pressed', String(b.dataset.app === shown));
+      const p = await Promise.race([picture(g), pause(1500)]);
+      if (my !== turn || !box) return;
+      const s = q('.gd-ac-scene');
+      s.innerHTML = `${cover(g, true)}<div><p>${esc(mine ? T.topMine : T.top)}</p><h1>${esc(g.name)}</h1>${stories(r, 34, 5, 3)}<div class="gd-ac-go"><a href="${link(g)}">${esc(T.store)}</a><a href="${location.origin}/app/${g.id}">${esc(T.hub)}</a></div></div>`;
+      s.classList.remove('gd-in');
+      void s.offsetWidth;
+      s.classList.add('gd-in');
+      const wear = pic => {
+        if (!pic || my !== turn || !box) return;
+        const art = q('.gd-ac-art');
+        pic.className = 'gd-in';
+        art.append(pic);
+        const c = accentLocked() ? null : accentFrom(pic);
+        if (c) { root.style.setProperty('--gd-accent', c.accent); root.style.setProperty('--gd-accent-ink', c.ink); }
+        setTimeout(() => { if (my === turn) for (const old of [...art.children]) if (old !== pic) old.remove(); }, 600);
+      };
+      if (p) wear(p); else picture(g).then(wear);
+    };
+    const stage = () => {
+      const from = Date.now() / 1000 - WEEK - 43200;
+      scenes = byGame(flat([...days.values()].filter(d => d.ts >= from).flatMap(d => d.evs)).filter(x => SAYS[x.k] || EXTRA[x.k] || x.k === 'ach')).filter(r => r.g.hero && r.g.poster && fine(r.g)).slice(0, 5);
+      box.classList.toggle('gd-bare', !scenes.length);
+      if (!scenes.length) return null;
+      q('.gd-ac-next').innerHTML = scenes.length > 1 ? scenes.map(r => `<div><button data-app="${r.g.id}" aria-pressed="false" title="${esc(r.g.name)}" aria-label="${esc(r.g.name)}">${img(r.g.poster, true)}</button>${mine ? '' : faces(r.men, 22, 3)}</div>`).join('') : '';
+      return show(scenes[0]);
+    };
+
+    // ── who is in a game, who is online ──
+    // Steam's feed does not say it; the friends page does, and is asked when the page is drawn and
+    // when it is looked at again after a while.
+    let asked = 0;
+    const live = async () => {
+      if (mine || Date.now() - asked < 180000) return;
+      asked = Date.now();
+      const doc = new DOMParser().parseFromString(await (await fetch(ME + '/friends/', { credentials: 'same-origin', ...inTime(8000) })).text(), 'text/html');
+      const some = sel => [...doc.querySelectorAll('.friend_block_v2' + sel)].map(b => {
+        const a = b.querySelector('a[href]'), pic = b.querySelector('.player_avatar img'), body = b.querySelector('.friend_block_content'), small = b.querySelector('.friend_small_text'), m = pic && picOf(pic);
+        const name = body && [...body.childNodes].find(n => n.nodeType === 3 && n.nodeValue.trim());
+        const lines = small ? [...small.childNodes].map(n => clean(n.textContent)).filter(Boolean) : [];
+        return { key: b.id, name: clean(name && name.nodeValue), href: a ? a.href : '#', id: b.getAttribute('data-miniprofile') || '', pic: m ? m[0].replace(/(_medium|_full)?\.jpg$/, '_medium.jpg') : '', game: lines[lines.length - 1] || '' };
+      }).filter(p => p.name);
+      if (!box) return;
+      const playing = some('.in-game'), online = some('.online'), text = clean((document.querySelector('.profile_link_block_text_friends') || {}).textContent);
+      const all = text ? `<a class="gd-ac-quiet" href="steam://open/friends/">${esc(text)}</a>` : '';
+      const row = q('.gd-ac-now');
+      row.innerHTML = (playing.length ? `<h2>${esc(T.now)}</h2>${playing.slice(0, 6).map(p => `<div class="gd-ac-player">${face(p, 34)}<span>${nameOf(p)}<small>${esc(p.game)}</small></span></div>`).join('')}${playing.length > 6 ? faces(playing.slice(6), 34, 6) : ''}` : '') +
+        (online.length ? `<h2>${esc(T.online)}</h2>${faces(online, 34, 12)}` : '') + (playing.length || online.length ? all : '');
+      row.hidden = !row.children.length;
+    };
+
+    // ── a block of Steam's, over the page ──
+    let sheet = null;
+    const shut = () => {
+      if (!sheet) return;
+      const { over, seat, e, from } = sheet;
+      sheet = null;
+      seat.replaceWith(e.block);
+      over.remove();
+      recount(box.querySelectorAll(`.gd-ac-acts[data-ev="${e.i}"]`));
+      const back = from && from.isConnected ? from : box.querySelector(`.gd-ac-acts[data-ev="${e.i}"] [data-do="${from ? from.dataset.do : ''}"]`);
+      if (back) back.focus({ preventScroll: true });
+      again();
+    };
+    const open = (e, from, talk) => {
+      if (!e || !e.block || sheet) return;
+      const over = document.createElement('div'), seat = document.createComment('gd');
+      over.className = 'gd-ac-sheet';
+      over.innerHTML = `<div role="dialog" aria-modal="true" aria-label="${esc((e.who[0] || {}).name || T.open)}" tabindex="-1"><button class="gd-ac-shut" aria-label="${esc(T.close)}" title="${esc(T.close)}">${icon('shut')}</button></div>`;
+      e.block.replaceWith(seat);
+      over.firstElementChild.append(e.block);
+      box.append(over);
+      sheet = { over, seat, e, from };
+      over.addEventListener('click', ev => { if (ev.target === over || ev.target.closest('.gd-ac-shut')) shut(); });
+      over.addEventListener('keydown', ev => {
+        if (ev.key !== 'Tab') return;
+        const all = [...over.querySelectorAll('a[href], button, textarea, input, [tabindex="0"]')].filter(x => x.offsetParent), a = document.activeElement;
+        const last = all[all.length - 1];
+        if (ev.shiftKey && (a === all[0] || a === over.firstElementChild)) { ev.preventDefault(); last.focus(); } else if (!ev.shiftKey && a === last) { ev.preventDefault(); all[0].focus(); }
+      });
+      // a strip of screenshots measures itself; it was folded away until now
+      try { window.$J(e.block).find('.highlight_strip_scroll').each(function () { const s = window.$J(this).data('slider'); if (s) s.UpdateRanges(); }); } catch (x) { /* it stays as it was */ }
+      const field = talk && e.block.querySelector('textarea.commentthread_textarea');
+      (field || over.firstElementChild).focus({ preventScroll: true });
+    };
+
+    // Steam's list changes by itself: a status was posted or taken back, a rating or a comment has
+    // arrived. A moment later the days that say something else are read again.
+    let due = 0;
+    const again = () => {
+      clearTimeout(due);
+      due = setTimeout(async () => {
+        if (!box || busy || sheet) return;
+        if (read()) { await equip(); const y = scrollY; draw(); scrollTo(0, y); } else recount(box.querySelectorAll('.gd-ac-acts'));
+      }, 150);
+    };
+
+    // ── the frame ──
+    const frame = () => {
+      const menu = [...document.querySelectorAll('#friendactivity_right_column .profile_menu_item a')].map(a => [a.href, clean(a.textContent)]).filter(x => x[1]);
+      const part = re => menu.filter(m => re.test(m[0]));
+      const FRONT = /\/(games|friends|groups|inventory|tradeoffers|screenshots)\/?$/, events = document.querySelector('.blotter_eventsblock_sublinks a');
+      const main = part(FRONT), rest = [...menu.filter(m => !FRONT.test(m[0])), ...(events ? [[events.href, clean(events.textContent)]] : [])];
+      const item = ([href, text]) => `<a href="${esc(href)}">${esc(text)}</a>`;
+      const soon = uniq([...document.querySelectorAll('.blotter_eventsblock_content a[href]')].filter(a => clean(a.textContent)).map(a => item([a.href, clean(a.textContent)]))).slice(0, 4);
+      return `<div class="gd-ac-all"><div class="gd-ac-art" aria-hidden="true"></div><div class="gd-ac-page">` +
+        `<nav class="gd-ac-bar" aria-label="${esc(T.bar)}"><a href="${esc(ME)}/home/"${mine ? '' : ' aria-current="page"'}>${esc(T.title)}</a><a href="${esc(ME)}/myactivity"${mine ? ' aria-current="page"' : ''}>${esc(T.mine)}</a><a href="${esc(ME)}/blotteredit">${esc(T.set)}</a><i></i>` +
+        `<span class="gd-ac-links">${main.map(item).join('')}</span><span class="gd-ac-more"><button aria-expanded="false" aria-haspopup="true">${esc(T.more)}${icon('drop')}</button><span class="gd-ac-menu" hidden>${rest.map(item).join('')}</span></span>` +
+        `<form action="${location.origin}/search/users/" method="get" role="search">${icon('find')}<input name="text" type="search" autocomplete="off" placeholder="${esc(T.find)}" aria-label="${esc(T.find)}"></form></nav>` +
+        `<div class="gd-ac-top"><section class="gd-ac-scene"></section><div class="gd-ac-next"></div></div>` +
+        (soon.length ? `<div class="gd-ac-soon"><h2>${esc(T.events)}</h2>${soon.join('')}</div>` : '') +
+        `<div class="gd-ac-now" hidden></div>` +
+        `<div class="gd-ac-pills"><div class="gd-ac-kinds" role="group"></div><div class="gd-ac-views" role="group">${['day', 'game', ...(mine ? [] : ['man'])].map(v => `<button data-view="${v}" aria-pressed="false">${esc(T[v])}</button>`).join('')}</div></div>` +
+        `<div class="gd-ac-post"></div><div class="gd-ac-feed"></div><button class="gd-ac-older" hidden></button></div></div>`;
+    };
+    // the links that do not fit the bar go into its menu
+    const pack = () => {
+      const bar = q('.gd-ac-bar'), links = q('.gd-ac-links'), menu = q('.gd-ac-menu');
+      for (const a of [...menu.querySelectorAll('[data-in]')]) { a.removeAttribute('data-in'); links.append(a); }
+      const moved = [];
+      while (links.lastElementChild && bar.scrollWidth > bar.clientWidth + 1) { const a = links.lastElementChild; a.setAttribute('data-in', ''); moved.unshift(a); a.remove(); }
+      menu.prepend(...moved);
+    };
+    const drop = on => { const b = q('.gd-ac-more button'); b.setAttribute('aria-expanded', String(on)); q('.gd-ac-menu').hidden = !on; };
+    const listen = () => {
+      box.addEventListener('click', ev => {
+        const b = ev.target.closest('button');
+        if (!ev.target.closest('.gd-ac-more')) drop(false);
+        if (!b || ev.target.closest('.gd-ac-sheet, .gd-ac-post')) return;
+        const e = evs[+(b.dataset.ev || (b.closest('[data-ev]') || { dataset: {} }).dataset.ev)];
+        if (b.dataset.do === 'rate') {
+          const steams = e.block.querySelector('[id^="vote_up_"], [id^="RecommendationVoteUpBtn"]');
+          if (steams && b.getAttribute('aria-pressed') !== 'true') steams.click();
+        } else if (b.dataset.do) open(e, b, b.dataset.do === 'talk');
+        else if (b.dataset.app) { const r = scenes.find(x => x.g.id === b.dataset.app); if (r && r.g.id !== shown) show(r); }
+        else if (b.dataset.kind != null) { only = b.dataset.kind; dry = 0; draw(); near(); const k = q(`.gd-ac-kinds [data-kind="${only}"]`); if (k) k.focus({ preventScroll: true }); }
+        else if (b.dataset.view) { view = b.dataset.view; dry = 0; try { localStorage.setItem('gd-activity-view', view); } catch (x) { /* not kept */ } draw(); near(); }
+        else if (b.matches('.gd-ac-older')) { broken = false; dry = 0; load(7); }
+        else if (b.closest('.gd-ac-more')) drop(b.getAttribute('aria-expanded') !== 'true');
+      });
+      box.addEventListener('pointerover', ev => { const b = ev.target.closest('.gd-ac-next button'), r = b && scenes.find(x => x.g.id === b.dataset.app); if (r) picture(r.g); });
+      document.addEventListener('keydown', ev => { if (ev.key !== 'Escape' || !box) return; if (sheet) shut(); else drop(false); });
+      // a picture that is not there leaves the letter, or nothing
+      box.addEventListener('error', ev => {
+        const i = ev.target, a = i.tagName === 'IMG' && i.closest('.gd-ac-cover, .gd-ac-face');
+        if (a) { const e = document.createElement('i'); e.textContent = a.dataset.l || [...(a.title || '·')][0]; i.replaceWith(e); } else if (i.tagName === 'IMG' && i.closest('.gd-ac-band, .gd-ac-shot')) i.remove();
+      }, true);
+      addEventListener('scroll', near, { passive: true });
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) live().catch(() => {}); });
+      let wide = columns(), width = 0;
+      new ResizeObserver(() => {
+        if (!box || box.clientWidth === width) return;
+        width = box.clientWidth;
+        pack();
+        if (columns() !== wide) { wide = columns(); fit(box.querySelectorAll('.gd-ac-mosaic')); }
+      }).observe(box);
+      new MutationObserver(again).observe(document.getElementById('blotter_content'), { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+    };
+
+    // ── from nothing to the page ──
+    const steams = window.Blotter_InfiniteScrollingCheckForMoreContent;
+    let late = false;
+    root.classList.add('gd-feed-wait');
+    // Steam's loader would run to the end of the feed while its list has no height
+    window.Blotter_InfiniteScrollingCheckForMoreContent = () => { if (late && steams) steams(); };
+    const giveUp = () => {
+      late = true;
+      if (box) { box.remove(); box = null; }
+      const form = document.getElementById('blotter_statuspost_form'), list = document.getElementById('blotter_content');
+      if (form && list && !list.contains(form)) list.prepend(form);
+      root.classList.remove('gd-feed-wait', 'gd-feed');
+      root.style.removeProperty('--gd-accent');
+      root.style.removeProperty('--gd-accent-ink');
+      if (next) { window.g_BlotterNextLoadURL = next; addEventListener('scroll', window.Blotter_InfiniteScrollingCheckForMoreContent); }
+    };
+    const waiting = setTimeout(giveUp, 6000);
+    const sheetReady = new Promise((done, fail) => {
+      let n = 0;
+      const add = () => {
+        const base = findBase();
+        if (!base) { if (++n > 40) fail(new Error('no sheet')); else setTimeout(add, 100); return; }
+        const l = document.createElement('link');
+        l.rel = 'stylesheet';
+        l.href = base + 'community/activity.css';
+        l.addEventListener('load', done, { once: true });
+        // refused in a page's first moments (see the store's parts below): asked for again
+        l.addEventListener('error', () => { l.remove(); if (++n > 8) fail(new Error('no sheet')); else setTimeout(add, 400); }, { once: true });
+        (document.head || root).append(l);
+      };
+      add();
+    });
+    (async () => {
+      const steamsPage = document.getElementById('ModalContentContainer'), list = document.getElementById('blotter_content');
+      if (!steamsPage || !list) throw new Error('another page');
+      T = TEXT[lang()]; locale = LOCALE[lang()]; plural = new Intl.PluralRules(locale); listOf = new Intl.ListFormat(locale, { type: 'conjunction' });
+      try { const v = localStorage.getItem('gd-activity-view'); if (['day', 'game', 'man'].includes(v) && !(mine && v === 'man')) view = v; } catch (e) { /* by day */ }
+      // Steam may have asked for a day already; its answer brings the next address
+      for (let i = 0; i < 30 && !window.g_BlotterNextLoadURL; i++) await pause(50);
+      hold();
+      read();
+      const oldest = Math.min(...days.keys(), Date.now() / 1000), left = Math.min(7, Math.round((oldest - (Date.now() / 1000 - WEEK)) / 86400));
+      if (left > 0 && next) {
+        busy = true;
+        const week = older(left).catch(() => {}).then(() => { busy = false; });
+        await Promise.race([week, pause(3000)]);
+        // the days that are late join the page when they come
+        if (busy) week.then(async () => { for (let i = 0; i < 40 && !box && !late; i++) await pause(100); if (box && read()) { await equip(); draw(); } });
+      }
+      read();
+      await Promise.all([equip(), sheetReady]);
+      if (late) return;
+      box = document.createElement('main');
+      box.className = 'gd-ac' + (calm() ? ' gd-calm' : '');
+      box.innerHTML = frame();
+      steamsPage.before(box);
+      const form = document.getElementById('blotter_statuspost_form');
+      if (form) q('.gd-ac-post').append(form); else q('.gd-ac-post').remove();
+      root.classList.add('gd-feed');
+      root.classList.remove('gd-feed-wait');
+      clearTimeout(waiting);
+      listen();
+      pack();
+      const first = stage();
+      draw();
+      live().catch(() => {});
+      await first;
+      near();
+    })().catch(() => { clearTimeout(waiting); giveUp(); });
+  };
+  // ── end of the Activity page ──
+
+  // ── the rest of the community, and the profile ──
+  /* Their looks are all in css/community/pages.css, which skin.json attaches by address to the pages
+     that are dressed (switch «Community: pages»), so this runs where that sheet is and nowhere else.
+     Here is what a sheet cannot do: the bar with the pages of the same menu of Steam's, in Steam's
+     own words, and the library's covers for the games of the community's home.
+     Your own profile's pages get your menu, all the others (another person's too) the community's.
+     The newer pages (the market, the games) have no menu of Steam's to read, so the
+     words are kept from the last page that had one. */
+  const community = () => {
+    const { here, esc, uniq, games, learn } = shop;
+    const sheet = document.querySelector('link[href*="/css/community/pages.css"]');
+    if (!here || !sheet) return;
+    const dressed = () => getComputedStyle(root).getPropertyValue('--gd-community').trim() === 'theme';
+    const clean = s => String(s || '').replace(/\s+/g, ' ').trim(), KEY = 'gd-community-menus';
+    const FIND = { en: 'Find friends or players', uk: 'Знайти друзів чи гравців', fr: 'Trouver des amis ou des joueurs', es: 'Buscar amigos o jugadores', it: 'Trova amici o giocatori' };
+
+    const menus = () => {
+      const read = name => [...document.querySelectorAll(`#global_header .submenu_${name} a[href]`)].map(a => [a.href, clean(a.textContent)]).filter(x => x[1] && new URL(x[0]).host === location.host);
+      const now = { all: read('Community'), own: read('Profile') };
+      if (now.all.length) { try { localStorage.setItem(KEY, JSON.stringify(now)); } catch (e) { /* not kept */ } return now; }
+      try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; }
+    };
+    // Your own profile's address. Steam writes it nowhere on most pages, but /my/ leads to it.
+    // Asked once and kept; asked again (once a session) if a profile's address is not the one kept.
+    const mine = async path => {
+      const K = 'gd-community-me', who = String(window.g_steamID || ''), low = s => String(s || '').toLowerCase();
+      if (who && !/^[1-9]\d+$/.test(who)) return false;
+      if (who && low(path) === '/profiles/' + who) return true;
+      let kept = {};
+      try { kept = JSON.parse(localStorage.getItem(K) || '{}') || {}; } catch (e) { /* nothing kept */ }
+      // the newer pages do not say who is looking: what is kept is taken at its word there
+      const same = kept.path && (!who || kept.who === who);
+      if (same && low(kept.path) === low(path)) return true;
+      if (same && sessionStorage.getItem(K)) return false;
+      const to = (/^\/(?:id|profiles)\/[^/]+/.exec(new URL((await fetch('/my/', { method: 'HEAD' })).url).pathname) || [])[0];
+      if (!to) return false;
+      try { localStorage.setItem(K, JSON.stringify({ who: who || kept.who, path: to })); sessionStorage.setItem(K, '1'); } catch (e) { /* not kept */ }
+      return low(to) === low(path);
+    };
+    // which of the menu's pages this one belongs to
+    const PART = [[/^(home|myactivity|blotteredit)$/, 'home'], [/^(friends|following|followingallfriends|followinggroups)$/, 'friends'], [/^(games|recommended|reviews|followedgames|achievements|stats)$/, 'games'], [/^groups$/, 'groups'],
+      [/^(screenshots|images|videos|myworkshopfiles|guides)$/, 'screenshots'], [/^(badges|gamecards)$/, 'badges'], [/^(inventory|tradeoffers|inventoryhistory|tradehistory)$/, 'inventory'], [/^(edit|allcomments)?$/, '']];
+    const bar = async () => {
+      const m = menus(), at = /^(\/(?:id|profiles)\/[^/]+)(?:\/([^/]*))?/.exec(location.pathname);
+      if (!m) return;
+      const own = !!at && await mine(at[1]).catch(() => false);
+      const list = own ? m.own : m.all, sub = at && (PART.find(p => p[0].test(at[2] || '')) || [])[1];
+      const live = /[?&]subsection=broadcasts\b/.test(location.search);
+      const current = href => {
+        const u = new URL(href), p = u.pathname.replace(/\/$/, '');
+        if (at) return own && p === (sub ? '/my/' + sub : '/my') && sub != null;
+        if (!p) return location.pathname === '/' && /broadcasts/.test(u.search) === live;
+        return location.pathname === p || location.pathname.startsWith(p + '/');
+      };
+      const find = esc(FIND[lang()]), nav = document.createElement('nav');
+      nav.className = 'gd-cb';
+      nav.innerHTML = list.map(([href, text]) => `<a href="${esc(href)}"${current(href) ? ' aria-current="page"' : ''}>${esc(text)}</a>`).join('') +
+        `<form action="${location.origin}/search/users/" method="get" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13zM15.4 15.4 20 20"/></svg><input name="text" type="search" autocomplete="off" placeholder="${find}" aria-label="${find}"></form>`;
+      const was = document.querySelector('.gd-cb');
+      if (was) { if (was.innerHTML !== nav.innerHTML) was.replaceWith(nav); return; }
+      const page = document.getElementById('responsive_page_template_content') || document.getElementById('ig_bottom') || document.body;
+      page.prepend(nav);
+    };
+
+    // the community's home: the games you played and the hubs you opened, as covers
+    const covers = async () => {
+      const cards = [...document.querySelectorAll('.community_home_app_shortcuts .appHubShortcut')].map(e => [e, (/\/app\/(\d+)/.exec((e.querySelector('a[href*="/app/"]') || {}).href) || [])[1]]).filter(c => c[1]);
+      if (!cards.length) return;
+      await learn(uniq(cards.map(c => c[1])));
+      for (const [e, id] of cards) {
+        const g = games.get(id);
+        if (!g || !g.poster) continue;
+        e.style.setProperty('--gd-cover', `url("${encodeURI(g.poster)}")`);
+        e.setAttribute('data-gd-cover', '');
+      }
+    };
+    // the badges and the forums: the game stands behind its row
+    const art = async () => {
+      const rows = [...document.querySelectorAll('.badge_row, a.recent_game_discussion')].map(e => [e, (/\/(?:gamecards|app)\/(\d+)/.exec(e.href || (e.querySelector('a[href*="/gamecards/"]') || {}).href || location.pathname) || [])[1]]).filter(r => r[1]);
+      if (!rows.length) return;
+      await learn(uniq(rows.map(r => r[1])));
+      for (const [e, id] of rows) {
+        const g = games.get(id), src = g && (g.hero || g.wide);
+        if (src) e.style.setProperty('--gd-art', `url("${encodeURI(src)}")`);
+      }
+    };
+    // a card without a title carries a blank one, and a sheet cannot tell
+    const bare = () => {
+      const all = document.getElementById('AppHubCards');
+      if (!all) return;
+      const mark = () => { for (const t of all.querySelectorAll('.apphub_CardContentTitle:not([data-gd-bare])')) if (!clean(t.textContent)) t.setAttribute('data-gd-bare', ''); };
+      mark();
+      new MutationObserver(mark).observe(all, { childList: true });
+    };
+    // The newer pages (the market, a profile's games) have hashes for classes, new ones with every
+    // build of Steam's. The few parts a sheet cannot name are found here by what they are, and marked.
+    const newer = () => {
+      const all = document.getElementById('CommunityTemplate');
+      if (!all) return () => {};
+      let strip = null;
+      const find = () => [...all.querySelectorAll('div')].find(d => d.childElementCount > 1 && d.offsetWidth > 700 && !d.firstElementChild.childElementCount && d.firstElementChild.offsetHeight < 12) || null;
+      const css = e => getComputedStyle(e), px = v => (/px$/.test(v) ? parseFloat(v) : 0);
+      const mark = () => {
+        all.toggleAttribute('data-gd-market', /^\/market(\/|$)/.test(location.pathname));
+        if (!strip || !strip.isConnected) strip = find();
+        if (!strip) return;
+        strip.setAttribute('data-gd-part', 'page');
+        const tabs = all.querySelector('a[href*="/games/?tab="]');
+        if (tabs) {
+          tabs.parentElement.setAttribute('data-gd-part', 'tabs');
+          // the open one has a class the others lack
+          const most = Math.max(...[...tabs.parentElement.children].map(a => a.classList.length));
+          for (const a of tabs.parentElement.children) a.toggleAttribute('data-gd-on', a.classList.length === most);
+        }
+        // Everything is measured first and marked after: a mark between two measurements would have
+        // the whole page laid out again, and a list of games is thousands of elements long.
+        const put = new Map(), wide = new Map(), flat = [], bare = [];
+        const part = e => put.get(e) || e.getAttribute('data-gd-part');
+        const within = (e, kinds) => { for (let p = e.parentElement; p && p !== strip; p = p.parentElement) if (kinds.includes(part(p))) return true; return false; };
+        const framed = e => { for (let p = e.parentElement; p && p !== strip; p = p.parentElement) if (wide.has(p) || p.hasAttribute('data-gd-wide')) return true; return false; };
+        // The rows of a long list come a few at a time, by the hundred in the end. Their look is all
+        // in the sheet, so the walk does not go into them; on a game's achievements it only finds
+        // the rows that name a group.
+        const feats = /\/(achievements|stats)\//.test(location.pathname), ROW = '.Panel[style*="height"] > div[style*="top"]';
+        const walk = document.createTreeWalker(strip, NodeFilter.SHOW_ELEMENT, { acceptNode: e => {
+          // the order of the list is chosen by names without a ground
+          if (e.tagName === 'BUTTON' && !e.hasAttribute('data-gd-bare') && !/DialogButton/.test(e.className) && !e.querySelector('svg, img')) bare.push(e);
+          if (e.tagName !== 'DIV') return NodeFilter.FILTER_SKIP;
+          if (e.matches(ROW)) {
+            if (feats) for (const row of e.children) if (!row.hasAttribute('data-gd-part') && row.offsetHeight >= 20 && row.offsetHeight < 45) put.set(row, 'title');
+            return NodeFilter.FILTER_REJECT;
+          }
+          return e.hasAttribute('data-gd-part') ? NodeFilter.FILTER_SKIP : NodeFilter.FILTER_ACCEPT;
+        } });
+        for (let e = walk.nextNode(); e; e = walk.nextNode()) {
+          const w = e.offsetWidth;
+          if (w < 240) continue;
+          const c = css(e), h = e.offsetHeight, max = px(c.maxWidth), round = px(c.borderTopLeftRadius);
+          const ground = c.backgroundColor !== 'rgba(0, 0, 0, 0)', picture = c.backgroundImage !== 'none';
+          if (w < 900) {
+            if (w >= 700 && /gradient/.test(c.backgroundImage) && !/url\(/.test(c.backgroundImage)) put.set(e, 'plain');
+            else if (h >= 50 && round < 8 && ground && !e.closest('a')) put.set(e, 'box');
+            continue;
+          }
+          // colour laid across the page by an element that has none itself
+          for (const p of ['::before', '::after']) {
+            const l = getComputedStyle(e, p);
+            if (l.content !== 'none' && px(l.width) >= 900 && (l.backgroundImage !== 'none' || l.backgroundColor !== 'rgba(0, 0, 0, 0)')) flat.push(e);
+          }
+          const held = framed(e);
+          if (max >= 900 && max <= 1320) wide.set(e, held ? 'in' : '');
+          if (within(e, ['panel'])) continue;
+          // a band across the whole window: the page has one ground
+          if (w >= strip.offsetWidth - 40 && (picture || ground)) { put.set(e, 'plain'); continue; }
+          if (/url\(/.test(c.backgroundImage) || h < 30) continue;
+          if (round >= 10 && (picture || ground)) put.set(e, 'panel');
+          else if (/gradient/.test(c.backgroundImage)) put.set(e, 'plain');
+          else if (h >= 200 && ground) put.set(e, 'panel');
+          // a low one: a strip of controls, or a row of a list that stands right on the next
+          else if (h >= 34 && round < 10 && ground && !e.closest('a') && !within(e, ['bar'])) put.set(e, 'bar');
+          // filters beside their results run to the window's edges: as wide as the rest instead
+          else if (e.childElementCount === 2 && w > 1520 && !held) {
+            const side = e.firstElementChild.offsetWidth;
+            if (side >= 240 && side <= 360 && e.lastElementChild.offsetWidth > 900) wide.set(e, '');
+          }
+        }
+        for (const [e, v] of put) e.setAttribute('data-gd-part', v);
+        for (const [e, v] of wide) e.setAttribute('data-gd-wide', v);
+        for (const e of flat) e.setAttribute('data-gd-flat', '');
+        for (const e of bare) e.setAttribute('data-gd-bare', '');
+        // whose achievements: the face, the name and the way here
+        strip.toggleAttribute('data-gd-feats', feats);
+        if (feats && !strip.querySelector('[data-gd-part=head]')) {
+          const face = strip.querySelector('a[href*="steamcommunity.com/id/"] img, a[href*="steamcommunity.com/profiles/"] img');
+          const head = face && face.closest('a').parentElement;
+          if (head && head.childElementCount > 1) head.setAttribute('data-gd-part', 'head');
+        }
+        for (const e of strip.querySelectorAll('img:not([data-gd-part])')) if (e.offsetWidth > 1320) e.setAttribute('data-gd-part', 'band');
+        // links drawn as buttons share the buttons' first class
+        const kinds = new Set([...strip.querySelectorAll('button[class]')].map(b => b.classList[0]).filter(k => k && k !== 'Focusable'));
+        for (const a of strip.querySelectorAll('a[class]:not([data-gd-btn])')) if (kinds.has(a.classList[0])) a.setAttribute('data-gd-btn', '');
+      };
+      mark();
+      let due = 0;
+      new MutationObserver(() => { if (!due) due = setTimeout(() => { due = 0; mark(); }, 120); }).observe(all, { childList: true, subtree: true });
+      // another page in the same document: Steam keeps some of the elements, and the marks with them
+      return () => {
+        for (const n of ['part', 'wide', 'on', 'btn', 'flat', 'feats', 'bare']) for (const e of all.querySelectorAll(`[data-gd-${n}]`)) e.removeAttribute(`data-gd-${n}`);
+        strip = null;
+        mark();
+      };
+    };
+    // From one newer page to another Steam goes without loading a document: the address changes and
+    // the page is drawn in place. The bar and the marks follow. A page the theme does not dress is
+    // loaded anew, so that it comes as Steam draws it.
+    const NEWER = /^\/market(?:\/|$)|^\/(?:id|profiles)\/[^/]+\/(?:games|achievements|stats)(?:\/|$)/;
+    const follow = again => {
+      let path = location.pathname;
+      const moved = () => {
+        if (location.pathname === path) return;
+        path = location.pathname;
+        if (document.getElementById('CommunityTemplate') && !NEWER.test(path)) { location.reload(); return; }
+        bar().catch(() => { /* the bar stays as it was */ });
+        try { again(); } catch (e) { /* Steam's own arrangement */ }
+      };
+      try { window.navigation.addEventListener('currententrychange', () => setTimeout(moved, 60)); } catch (e) { window.addEventListener('popstate', () => setTimeout(moved, 60)); }
+    };
+    // the sheet brings others in, and the script can be here before them
+    const start = () => {
+      // the bar's place stays free until it is in
+      bar().catch(() => { /* the page stands without the bar */ }).then(() => root.classList.add('gd-com'));
+      bare();
+      let again = () => {};
+      try { again = newer(); } catch (e) { /* Steam's own arrangement */ }
+      follow(again);
+      covers().catch(() => { /* the games' icons stay */ });
+      art().catch(() => { /* plain cards */ });
+    };
+    if (dressed()) start(); else sheet.addEventListener('load', start, { once: true });
+  };
+  // ── end of the community ──
+
+  // The Activity page the theme draws itself; the rest it dresses in place (see `community`).
+  // Nothing below is for the community.
+  if (/(^|\.)steamcommunity\.com$/.test(location.hostname)) { activity(); community(); return; }
   const webHost = /(^|\.)steampowered\.com$/.test(location.hostname);
   if (webHost) {
+    // A game's page asks the main window for the game's logo (see storeAssets), and the answer can
+    // come back only by the one seat a web view has for its window's messages: SteamClient.
+    // BrowserView.RegisterForMessageFromParent holds one listener, a second takes the first one's
+    // place, and taking the second off does not bring the first back. Steam's own code sits there
+    // where it needs to: GamepadInput (Big Picture), Checkout (PayPal's answer), PinnedView (the
+    // overlay). On a game's page in the desktop client nothing does: no script of the page names
+    // it, and the theme runs before the store's own application. So there, and only there, the
+    // theme stands in front of the seat. What Steam registers later goes through it and gets every
+    // message as before; the theme hears only its own answer, and only while it waits for one.
+    // Its relay stays seated once it has sat: taking it off would leave the seat empty.
+    // A page reached by a link (not the view's first page, not loaded anew) cannot take the seat
+    // at all: the client says "Unknown method" for as long as it is open, to Steam's own code as
+    // much as to the theme. A blank frame of the page's own can, and a frame shares the page's
+    // seat; so on such a page the theme asks from a hidden frame, taken away a second after the
+    // answer.
+    const seat = (() => {
+      const ua = navigator.userAgent || '';
+      if (location.hostname !== 'store.steampowered.com' || !/^\/app\/\d+/.test(location.pathname)) return null;
+      if (!/Valve Steam Client/.test(ua) || /Valve Steam (Tenfoot|GameOverlay)/.test(ua)) return null;
+      let B = null;
+      try { B = window.SteamClient && window.SteamClient.BrowserView; } catch (e) { return null; }
+      if (!B || typeof B.RegisterForMessageFromParent !== 'function' || typeof B.PostMessageToParent !== 'function') return null;
+      const own = B.RegisterForMessageFromParent;
+      let steam = null, mine = null, seated = false;
+      const relay = (...a) => {
+        if (mine) { try { mine(...a); } catch (e) { /* the theme's part never stops Steam's */ } }
+        if (steam) return steam(...a);
+        return undefined;
+      };
+      // Where the client refuses the page the seat ("Unknown method", above), the theme sits in a
+      // frame; if the frame's client is not there yet either, nothing is seated, and the caller
+      // tries again a moment later.
+      const sit = () => { own.call(B, relay); seated = true; };
+      let frame = null, framed = false, leaving = 0;
+      const frameRelay = (...a) => { if (mine) { try { mine(...a); } catch (e) { /* only the theme listens here */ } } };
+      const sitInFrame = () => {
+        if (!frame) {
+          frame = document.createElement('iframe');
+          frame.setAttribute('aria-hidden', 'true');
+          frame.tabIndex = -1;
+          frame.style.cssText = 'display:none';
+          (document.body || root).append(frame);
+        }
+        const w = frame.contentWindow;
+        const FB = w && w.SteamClient && w.SteamClient.BrowserView;
+        if (!FB || typeof FB.RegisterForMessageFromParent !== 'function') throw new Error('no client in the frame yet');
+        FB.RegisterForMessageFromParent(frameRelay);
+        framed = true;
+      };
+      try {
+        B.RegisterForMessageFromParent = function (fn) {
+          const was = steam;
+          steam = fn;
+          try { sit(); } catch (e) { steam = was; throw e; }
+          return { unregister() { if (steam === fn) steam = null; } };
+        };
+      } catch (e) { return null; }
+      if (B.RegisterForMessageFromParent === own) return null;
+      return {
+        // where the theme hears from: 'page', 'frame', or '' when it cannot yet
+        listen(fn) {
+          clearTimeout(leaving);
+          if (!seated && !framed) {
+            try { sit(); } catch (e) {
+              try { sitInFrame(); } catch (e2) { return ''; }
+            }
+          }
+          mine = fn;
+          return seated ? 'page' : 'frame';
+        },
+        // The frame goes a second later, never inside its own message: taking a frame away while
+        // the client is still in its listener kills the page, and Steam loads it anew (measured).
+        // A question asked within that second keeps it.
+        done() {
+          mine = null;
+          clearTimeout(leaving);
+          if (frame) leaving = setTimeout(() => { frame.remove(); frame = null; framed = false; }, 1000);
+        },
+        post(msg, args) { B.PostMessageToParent(msg, args); },
+      };
+    })();
     // css/webkit.css reaches every web page (Steam-WebKit); its rules wait for this class.
     // A URL patch was tried and missed pages that redirect (/wishlist/ → /wishlist/id/…,
     // /replay/ → /replay/<id>/…). Checkout, help and login pages stay Steam's own.
@@ -233,7 +1432,8 @@
       //   [data-gd-evtype]        the kind of news on an event card ("Major Update", "Game Discount")
       // What only one kind of page needs is in css/store/<part>.css, loaded on that page alone.
       const PAGES = [['wishlist', /^\/wishlist/], ['calendar', /^\/personalcalendar/], ['recommender', /^\/recommender/],
-        ['charts', /^\/charts/], ['account', /^\/account/], ['points', /^\/points/], ['cart', /^\/cart/]];
+        ['charts', /^\/charts/], ['account', /^\/account/], ['points', /^\/points/], ['cart', /^\/cart/],
+        ['app', /^\/app\/\d+/], ['front', /^\/$/], ['search', /^\/search\/?$/]];
       const PARTS = [
         ['calendar', () => page === 'calendar'],
         ['charts', () => page === 'charts'],
@@ -241,6 +1441,10 @@
         ['account', () => page === 'account'],
         ['points', () => page === 'points'],
         ['cart', () => page === 'cart'],
+        ['wishlist', () => page === 'wishlist'],
+        ['app', () => page === 'app'],
+        ['front', () => page === 'front' && front.wanted()],
+        ['search', () => page === 'search' && cat.wanted()],
         ['home', () => !!document.querySelector('[data-featuretarget=discounts-and-events], [data-featuretarget=personal-calendar-home], [data-featuretarget=discovery-queue-home], .hero_capsule, .home_seasonal_banner')],
         ['reviews', () => !!document.querySelector('[data-featuretarget=appreviews]')],
         ['hubs', () => !!document.querySelector('[data-featuretarget=sale-display]')],
@@ -257,6 +1461,20 @@
             e.setAttribute(attr, '');
             if (attr === 'data-gd-oc') e.parentElement.setAttribute('data-gd-oc-link', '');
           }
+        }
+      };
+      // The store menu strip is the panel whose navigation holds the search form. It is looked for
+      // from the form up: a search for the panel itself needs `:has()`.
+      let stripSeen = false;
+      const takeStrips = () => {
+        for (const form of document.querySelectorAll('form[role=search]')) {
+          const nav = form.closest('[role=navigation]');
+          const strip = nav && nav.parentElement;
+          if (!strip || !strip.classList.contains('Panel') || strip.hasAttribute('data-gd-strip')) continue;
+          stripSeen = true;
+          strip.setAttribute('data-gd-strip', '');
+          markStrip(strip);
+          new MutationObserver(() => markStrip(strip)).observe(strip, { childList: true, subtree: true });
         }
       };
       // Marks for css/store/reviews.css: a game's customer reviews, Steam's React block with
@@ -276,6 +1494,7 @@
         ['rv', '[data-gd-rv-graph] > svg', 'data-gd-rv-wedge'],               // the wedge between the two
         ['rv', 'div:has(> div:only-child > div + div.Focusable + span)', 'data-gd-rv-score'],   // the score boxes
         ['rv', 'div:has(> span + div.Focusable > span)', 'data-gd-rv-score'],
+        ['rv', 'div:has(> [data-gd-rv-score]) > div:empty', 'data-gd-rv-rule'],  // the lines either side of them
         ['rv', '[role=list] [role=button] > .Panel > div > .Panel', 'data-gd-rv-inner'],         // a card's inside
         ['rv', '[data-gd-rv-inner] a > .Focusable', 'data-gd-rv-thumbwrap'],  // its head: thumb and verdict
         // the thumb, known by the svg in it: while the head is hovered Steam slips a screen-wide
@@ -285,24 +1504,1813 @@
         // "found this helpful" lines have the same shape and come first in their parent; the specs do not (#33)
         ['rv', '[data-gd-rv-inner] .Panel.Focusable > div:not(.Panel):not(.Focusable):not(:first-child):has(> div + div)', 'data-gd-rv-specs'],
       ];
+      // The lists of reviews, for the columns: in Steam's wide column the friends' (when there are
+      // any) and the most helpful, in the narrow one the recent. The card that opens each column is
+      // marked once the columns stand, and anew when the list gets other cards or another width: so
+      // "Read more" makes its own column longer and moves nothing across.
+      const pinned = new WeakMap();
+      const pin = list => {
+        const cards = [...list.children], tops = cards.filter(c => c.hasAttribute('data-gd-rv-top')).length;
+        if (!list.clientWidth || pinned.get(list) === `${cards.length}/${list.clientWidth}/${tops}`) return;
+        for (const c of cards) c.removeAttribute('data-gd-rv-top');
+        const at = cards.map(c => c.getBoundingClientRect().left);
+        const top = cards.filter((c, i) => i > 0 && at[i] > at[i - 1] + 1);
+        for (const c of top) c.setAttribute('data-gd-rv-top', '');
+        pinned.set(list, `${cards.length}/${list.clientWidth}/${top.length}`);
+      };
+      const listSizes = new ResizeObserver(all => requestAnimationFrame(() => { for (const e of all) pin(e.target); }));
+      const markColumns = rv => {
+        const lists = [...rv.querySelectorAll('[role=list]')].filter(l => l.querySelector('[data-gd-rv-inner]'));
+        // a list stands in a section under its title, the sections in Steam's columns
+        const columnOf = l => l.parentElement.parentElement;
+        const cols = [...new Set(lists.map(columnOf))], sec = cols.length === 2 && cols[0].parentElement;
+        if (!sec || cols[1].parentElement !== sec) return;
+        sec.setAttribute('data-gd-rv-sec', '');
+        for (const c of cols) c.setAttribute('data-gd-rv-part', '');
+        for (const l of lists) {
+          for (const c of l.children) if (!c.hasAttribute('data-gd-rv-item')) c.setAttribute('data-gd-rv-item', '');
+          if (l.hasAttribute('data-gd-rv-list')) { pin(l); continue; }
+          l.setAttribute('data-gd-rv-list', columnOf(l) === cols[1] ? 'recent' : 'helpful');
+          listSizes.observe(l);
+        }
+      };
       const markReviews = ctn => {
         const rv = ctn.querySelector('[data-featuretarget=appreviews]');
         for (const [where, shape, attr] of RV_MARKS) {
           const from = where === 'ctn' ? ctn : rv;
           if (from) for (const e of from.querySelectorAll(shape + ':not([' + attr + '])')) e.setAttribute(attr, '');
         }
+        if (rv) markColumns(rv);
       };
-      // the folder webkit.css came from (its name follows the install: GlassDusk, glass-dusk…)
-      let base = '';
-      const findBase = () => {
-        for (const sheet of document.styleSheets) {
-          const m = /^(.*\/)webkit\.css(\?.*)?$/.exec(sheet.href || '');
-          if (m) return m[1];
-        }
-        return '';
-      };
-      const parts = {};
+      let base = '';   // the theme's css folder (findBase)
+      const parts = {}, tries = {};
+      // a part that has loaded: what the script builds on a page waits for its sheet, so it is
+      // never drawn bare
+      const ready = name => !!(parts[name] && parts[name].hasAttribute('data-gd-ready'));
       let page = '', last = 0, queued = 0;
+      /* The store's front page (switch «Store: front page», css/options/front-steam.css →
+         --gd-front): a scene with one game, sections of covers that put their games on it, a shelf
+         of deals, a mosaic of lists. Steam's own page changes with every sale, so the theme takes
+         no block of it apart. What the lists hold comes from where it always is: your wishlist,
+         your recommendations and your tags from the page's own data (GDynamicStore), Steam's
+         picks from GHomepage, the best sellers, the new, the coming and the discounted from the
+         store's search, asked as the page of results asks it, and each game's pictures, reviews
+         and price from the store's API (GetItems), as for a game's page. What you own, ignore or
+         have asked Steam not to show is left out. The answers are kept for ten minutes, so coming
+         back to the page draws it at once.
+         Steam's page stays in the document, folded away, and a button at the end unfolds it. If
+         the lists cannot be had, the page is left as Steam draws it. In Big Picture and in the
+         overlay it always is: there it is made for a controller, and the game needs the machine. */
+      const front = (() => {
+        const { HOST, here, esc, pause, uniq, fill, inTime, D, has, owned, config, steamLang, games, learnTags, learn, img, link, price, tagsOf, chips, facts } = shop;
+        const KEY = 'gd-front', DATA = 'gd-front-data', FRESH = 600000;
+        // Theme language; Steam's own words (prices, the review verdict, tags, "Under 80₴") come in Steam's.
+        const TEXT = {
+          en: { foryou: 'For you', wish: 'Your wishlist', deals: 'Deals', top: 'Top sellers', fresh: 'New', soon: 'Upcoming',
+            cheap: 'Low prices', aslist: 'Open as a list', mydeals: 'Deals for you', popular: 'New and popular', all: 'See all',
+            queue: 'Your discovery queue', queued: 'Games picked for you, one by one', start: 'Start', played: 'Because you played {g}',
+            rec: 'Recommended for you', view: 'View game', open: 'View', wished: 'On your wishlist', have: 'In library', free: 'Free',
+            tba: 'Coming soon', of: '{p}% of {n}', back: 'Back', on: 'Forward', none: 'Nothing here right now.',
+            rest: 'Show the rest of Steam’s page', less: 'Hide the rest of Steam’s page' },
+          uk: { foryou: 'Для тебе', wish: 'Список бажань', deals: 'Знижки', top: 'Лідери продажів', fresh: 'Новинки', soon: 'Скоро',
+            cheap: 'Недорого', aslist: 'Відкрити списком', mydeals: 'Знижки для тебе', popular: 'Нове й популярне', all: 'Усі',
+            queue: 'Твоя черга відкриттів', queued: 'Ігри, підібрані для тебе, одна за одною', start: 'Почати', played: 'Якщо подобається {g}',
+            rec: 'Радимо тобі', view: 'До гри', open: 'Відкрити', wished: 'У списку бажань', have: 'У бібліотеці', free: 'Безкоштовно',
+            tba: 'Скоро', of: '{p}% з {n}', back: 'Назад', on: 'Далі', none: 'Зараз тут порожньо.',
+            rest: 'Показати решту сторінки Steam', less: 'Сховати решту сторінки Steam' },
+          fr: { foryou: 'Pour vous', wish: 'Liste de souhaits', deals: 'Promotions', top: 'Meilleures ventes', fresh: 'Nouveautés', soon: 'À venir',
+            cheap: 'Petits prix', aslist: 'Ouvrir en liste', mydeals: 'Promotions pour vous', popular: 'Nouveautés populaires', all: 'Tout voir',
+            queue: 'Votre liste de découvertes', queued: 'Des jeux choisis pour vous, un par un', start: 'Commencer', played: 'Parce que vous avez joué à {g}',
+            rec: 'Recommandés pour vous', view: 'Voir le jeu', open: 'Voir', wished: 'Dans vos souhaits', have: 'Dans la bibliothèque', free: 'Gratuit',
+            tba: 'Bientôt', of: '{p} % sur {n}', back: 'Précédent', on: 'Suivant', none: 'Rien ici pour le moment.',
+            rest: 'Afficher le reste de la page de Steam', less: 'Masquer le reste de la page de Steam' },
+          es: { foryou: 'Para ti', wish: 'Lista de deseados', deals: 'Ofertas', top: 'Más vendidos', fresh: 'Novedades', soon: 'Próximamente',
+            cheap: 'Precios bajos', aslist: 'Abrir como lista', mydeals: 'Ofertas para ti', popular: 'Nuevo y popular', all: 'Ver todo',
+            queue: 'Tu lista de descubrimientos', queued: 'Juegos elegidos para ti, uno a uno', start: 'Empezar', played: 'Porque jugaste a {g}',
+            rec: 'Recomendados para ti', view: 'Ver el juego', open: 'Ver', wished: 'En tu lista de deseados', have: 'En la biblioteca', free: 'Gratis',
+            tba: 'Próximamente', of: '{p} % de {n}', back: 'Atrás', on: 'Adelante', none: 'Ahora no hay nada aquí.',
+            rest: 'Mostrar el resto de la página de Steam', less: 'Ocultar el resto de la página de Steam' },
+          it: { foryou: 'Per te', wish: 'Lista dei desideri', deals: 'Offerte', top: 'I più venduti', fresh: 'Novità', soon: 'In arrivo',
+            cheap: 'Prezzi bassi', aslist: 'Apri come elenco', mydeals: 'Offerte per te', popular: 'Nuovi e popolari', all: 'Vedi tutto',
+            queue: 'La tua coda di scoperta', queued: 'Giochi scelti per te, uno alla volta', start: 'Inizia', played: 'Perché hai giocato a {g}',
+            rec: 'Consigliati per te', view: 'Vai al gioco', open: 'Apri', wished: 'Nella lista dei desideri', have: 'Nella libreria', free: 'Gratis',
+            tba: 'In arrivo', of: '{p}% su {n}', back: 'Indietro', on: 'Avanti', none: 'Qui per ora non c’è nulla.',
+            rest: 'Mostra il resto della pagina di Steam', less: 'Nascondi il resto della pagina di Steam' },
+        };
+        // what the store's search is asked for; ut1 is Steam's own "under a small sum", in every currency
+        const QUERY = {
+          deals: 'specials=1', top: 'filter=topsellers', fresh: 'filter=popularnew&sort_by=Released_DESC',
+          soon: 'filter=popularcomingsoon', cheap: 'filter=ut1&category1=998&specials=1',
+        };
+        const SECTIONS = ['foryou', 'wish', 'deals', 'top', 'fresh', 'soon', 'ninety', 'cheap'];
+        const off = () => getComputedStyle(root).getPropertyValue('--gd-front').trim() === 'steam';
+        // ── what the page knows ──
+        const H = () => window.GHomepage || {};
+        const known = id => ((window.GStoreItemData || {}).rgAppData || {})[id] || null;
+        const cut = id => { const k = known(id), m = k && /data-discount="(\d+)"/.exec(k.discount_block || ''); return m ? +m[1] : 0; };
+        const picks = key => ((H().oDisplayLists || {})[key] || []).map(x => String(x.appid || '')).filter(Boolean);
+        const appids = list => (list || []).map(x => String((x && x.appid) || x || '')).filter(x => /^\d+$/.test(x));
+
+        const search = async (query, n) => {
+          const get = () => fetch(`/search/results/?query&start=0&count=${n}&infinite=1&${query}`, { credentials: 'same-origin', ...inTime(2500) })
+            .then(r => { if (!r.ok) throw new Error('search ' + r.status); return r.json(); });
+          const j = await get().catch(e => { if (e.name === 'TimeoutError') throw e; return pause(400).then(get); });
+          const doc = new DOMParser().parseFromString(j.results_html || '', 'text/html');
+          return uniq([...doc.querySelectorAll('a[data-ds-appid]')].map(a => a.dataset.dsAppid).filter(id => /^\d+$/.test(id)));
+        };
+
+        // ── the lists: ids first, then the games that may stand in them ──
+        let lists = {}, words = {};
+        // what Steam keeps from you, by your own word, the theme keeps too
+        // and nothing for adults only, which Steam lets among the new and the coming (3 and 4 among
+        // its content descriptors, 9130 and 24904 among the players' tags); «See all» holds everything
+        const allowed = g => g && !has(D().s_rgIgnoredApps, g.id) && !g.descs.some(d => d === 3 || d === 4) && !g.tagids.some(t => t === 9130 || t === 24904) &&
+          !g.tagids.some(t => has(D().s_rgExcludedTags, t)) && !g.descs.some(d => has(D().s_rgExcludedDescIDs, d));
+        // over the whole width of the page, and among covers: a game proper, with art of its own
+        const showable = g => allowed(g) && !g.mine && !g.type && g.poster && g.hero;
+        // in a list with prices: what can be had where you are
+        const listed = g => allowed(g) && g.small && (g.now || g.free || g.soon || g.mine);
+        const of = (key, test = allowed) => (lists[key] || []).map(id => games.get(id)).filter(g => g && test(g));
+        const first = async () => {
+          const wish = Object.keys(D().s_rgWishlist || {}), rec = appids(D().s_rgRecommendedApps).filter(id => !owned(id));
+          const best = uniq([...picks('main_cluster'), ...picks('heros')]).filter(id => !owned(id));
+          const wishCut = wish.filter(id => cut(id)).sort((a, b) => cut(b) - cut(a));
+          const [top, fresh, deals, cheap] = await Promise.all([search(QUERY.top, 50), search(QUERY.fresh, 50), search(QUERY.deals, 40), search(QUERY.cheap, 40), learnTags()].map(p => p.catch(() => [])));
+          const mixed = [];
+          for (let i = 0; i < 16; i++) mixed.push(best[i], rec[i]);
+          const played = uniq([...appids(H().rgRecommendedByDeepDiveApps), ...appids(H().rgRecommendedBySteamLabsApps)]).filter(id => !owned(id));
+          lists = {
+            foryou: uniq([...wishCut.slice(0, 16), ...mixed].filter(Boolean)).slice(0, 44),
+            deals: uniq([...wishCut.slice(0, 16), ...rec.filter(id => cut(id)).slice(0, 12), ...picks('sale_tier1').filter(id => !owned(id)).slice(0, 10), ...deals]).slice(0, 48),
+            top, fresh, cheap: cheap.filter(id => !owned(id)),
+            played: (played.length > 5 ? played : rec.slice(16)).slice(0, 16),
+          };
+          const ninety = picks('special_deals').filter(id => !owned(id));
+          if (ninety.length > 5) lists.ninety = ninety.slice(0, 20);
+          const focus = String(H().recommendedByDeepDiveFocusedApp || '');
+          const title = sel => { const e = document.querySelector(sel); return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; };
+          words = { ninety: title('#featured_special_deals .home_section_title'), cheap: title('#sale_under10_area .home_section_title'), played: '' };
+          if (!words.ninety) delete lists.ninety;
+          // a list or a part of the games that did not come leaves a gap, not the page without them all
+          await Promise.allSettled([
+            learn(lists.deals.slice(0, 24), true),
+            learn(uniq([...lists.foryou, ...top.slice(0, 20), ...fresh.slice(0, 32), ...lists.cheap.slice(0, 16), ...lists.played, ...(focus && played.length > 5 ? [focus] : [])]).filter(id => !lists.deals.slice(0, 24).includes(id))),
+          ]);
+          // of the wishlist's games on sale, the newest open the page; the rest stand first among
+          // the deals, the best known in front
+          const wished = lists.deals.filter(id => wishCut.includes(id) && games.has(id)), by = key => (a, b) => games.get(b)[key] - games.get(a)[key];
+          const newest = [...wished].sort(by('out')).slice(0, 4);
+          lists.foryou = uniq([...newest, ...lists.foryou.filter(id => !wishCut.includes(id)), ...lists.foryou]);
+          lists.deals = uniq([...wished.sort(by('n')), ...lists.deals]);
+          if (played.length > 5) words.played = (known(focus) || games.get(focus) || {}).name || '';
+        };
+        // a section opened for the first time fetches the games it is still missing
+        const loading = {};
+        const load = key => loading[key] || (loading[key] = (async () => {
+          if (key === 'wish') {
+            const ids = Object.keys(D().s_rgWishlist || {}).slice(-400);
+            await learn(ids);
+            const shown = ids.map(id => games.get(id)).filter(Boolean);
+            // the discounted first, then what is out, then what is still to come
+            shown.sort((a, b) => b.off - a.off || a.soon - b.soon || b.n - a.n);
+            lists.wish = shown.map(g => g.id);
+          } else {
+            if (!lists[key] && QUERY[key]) lists[key] = (await search(QUERY[key], 30)).slice(0, 24);
+            await learn(lists[key] || []);
+          }
+          keep();
+        })().catch(e => { delete loading[key]; throw e; }));
+
+        // ── kept for ten minutes ──
+        const keep = () => {
+          try {
+            const used = uniq(Object.entries(lists).flatMap(([k, ids]) => (k === 'wish' ? ids.slice(0, 40) : ids)));
+                        sessionStorage.setItem(DATA, JSON.stringify({ at: born, by: stamp(), lists, words, tags: genres, games: used.map(id => games.get(id)).filter(Boolean) }));
+          } catch (e) { /* not kept */ }
+        };
+        const stamp = () => [5, steamLang(), config().COUNTRY || ''].join();
+        let born = 0, genres = [];
+        const recall = () => {
+          try {
+            const k = JSON.parse(sessionStorage.getItem(DATA) || 'null');
+            if (!k || k.by !== stamp() || Date.now() - k.at > FRESH) return false;
+            for (const g of k.games) games.set(g.id, g);
+            lists = k.lists; words = k.words; genres = k.tags; born = k.at;
+            return true;
+          } catch (e) { return false; }
+        };
+
+        // ── drawing ──
+        let T = TEXT.en;
+        const tile = g => `<a class="gd-fr-tile" href="${link(g)}" title="${esc(g.name)}" aria-label="${esc(g.name)}">${img(g.poster)}${price(g, T)}</a>`;
+        const row = (g, i) => `<a class="gd-fr-row" href="${link(g)}"><u>${i + 1}</u>${img(g.small)}<span class="gd-fr-name"><b>${esc(g.name)}</b><small>${esc(tagsOf(g, 2).join(' · '))}</small></span>${price(g, T)}</a>`;
+        const ARROW = { back: 'M8 2 3.5 6 8 10', on: 'M4 2l4.5 4L4 10' };
+        const arrow = way => `<button class="gd-fr-arrow" data-way="${way}" aria-label="${esc(T[way])}"><svg viewBox="0 0 12 12"><path d="${ARROW[way]}"/></svg></button>`;
+        const head = (title, all, shelf) => `<div class="gd-fr-head"><h2>${esc(title)}</h2>${shelf ? arrow('back') + arrow('on') : ''}${all ? `<a class="gd-fr-all" href="${HOST}${esc(all)}">${esc(T.all)}</a>` : ''}</div>`;
+        const openTile = g => `<a class="gd-fr-open" href="${link(g)}">${img(g.poster)}<span class="gd-fr-page"><h3>${esc(g.name)}</h3><span class="gd-fr-tags">${chips(g, 3)}</span><p>${esc(g.desc)}</p>` +
+          `<span class="gd-fr-shots">${g.shots.slice(0, 3).map(s => img(s.replace(/\.(\d+x\d+\.)?jpg/, '.600x338.jpg'))).join('')}</span><span class="gd-fr-foot">${price(g, T, true)}<span class="gd-fr-go">${esc(T.open)}</span></span></span></a>`;
+        const pane = (area, title, all, body) => (body ? `<section class="gd-fr-pane" style="grid-area:${area}">${head(title, all)}${body}</section>` : '');
+        const ALL = { foryou: 'recommender/', wish: 'wishlist/', deals: 'search/?specials=1', top: 'search/?filter=topsellers', fresh: 'search/?filter=popularnew&sort_by=Released_DESC',
+          soon: 'search/?filter=popularcomingsoon', ninety: 'sale/special_deals', cheap: 'search/?filter=ut1&category1=998&specials=1' };
+        const nameOf = key => words[key] || T[key];
+
+        const scene = g => {
+          return `<a class="gd-fr-cover" href="${link(g)}" tabindex="-1" aria-hidden="true">${img(g.poster, true)}</a><div class="gd-fr-text"><h1>${esc(g.name)}</h1>` +
+            `<div class="gd-fr-line">${facts(g, T, LOCALE[lang()])}</div><p>${esc(g.desc)}</p>` +
+            `<div class="gd-fr-line">${chips(g, 4)}${g.wished ? `<span class="gd-fr-tag gd-mine">${esc(T.wished)}</span>` : ''}</div>` +
+            `<div class="gd-fr-buy">${price(g, T, true)}<a class="gd-fr-go" href="${link(g)}">${esc(T.view)}</a></div></div>`;
+        };
+        const page = () => {
+          const strip = of('foryou', showable).slice(0, 12);
+          const deals = of('deals', g => showable(g) && g.off && !strip.includes(g)), open = deals.find(g => g.shots.length > 2);
+          const shelf = deals.filter(g => g !== open).slice(0, 14);
+          const queue = uniq([...of('played', showable), ...of('foryou', showable).slice(12)]).slice(0, 3);
+          const played = of('played', g => showable(g) && !strip.includes(g)).slice(0, 14);
+          const top = of('top', listed).slice(0, 8), fresh = of('fresh', listed).slice(0, 8);
+          const cheap = of('cheap', g => showable(g) && g.off).slice(0, 4);
+          return `<div class="gd-fr-art" aria-hidden="true"></div><div class="gd-fr-in">` +
+            `<section class="gd-fr-scene"></section>` +
+            `<div class="gd-fr-pills" role="group">${SECTIONS.filter(k => (k === 'ninety' ? lists.ninety : k === 'wish' ? wishes : true)).map(k => `<button class="gd-fr-pill" data-key="${k}" aria-pressed="false">${esc(nameOf(k))}</button>`).join('')}<a class="gd-fr-aslist">${esc(T.aslist)}</a></div>` +
+            `<div class="gd-fr-strip"></div>` +
+            (shelf.length > 3 ? `<section>${head(T.mydeals, ALL.deals, true)}<div class="gd-fr-shelf${open ? ' gd-tall' : ''}">${open ? openTile(open) : ''}${shelf.map(tile).join('')}</div></section>` : '') +
+            `<div class="gd-fr-grid">${pane('top', T.top, ALL.top, top.map(row).join(''))}${pane('fresh', T.popular, ALL.fresh, fresh.map(row).join(''))}` +
+            `<a class="gd-fr-pane gd-fr-queue" style="grid-area:queue" href="${HOST}explore/"><span class="gd-fr-fan">${queue.map(g => img(g.poster)).join('')}</span><span class="gd-fr-over"><b>${esc(T.queue)}</b><span>${esc(T.queued)}</span><span class="gd-fr-go">${esc(T.start)}</span></span></a>` +
+            pane('more', nameOf('cheap'), ALL.cheap, cheap.length ? `<div class="gd-fr-four">${cheap.map(tile).join('')}</div>` : '') +
+            (genres.length ? `<nav class="gd-fr-pane gd-fr-tagrow" style="grid-area:tags">${genres.map(([id, name]) => `<a class="gd-fr-genre" href="${HOST}search/?tags=${id}">${esc(name)}</a>`).join('')}</nav>` : '') + '</div>' +
+            (played.length > 5 ? `<section>${head(words.played ? fill(T.played, { g: words.played }) : T.rec, 'recommender/', true)}<div class="gd-fr-shelf">${played.map(tile).join('')}</div></section>` : '') +
+            `<button class="gd-fr-rest" aria-expanded="false">${esc(T.rest)}</button></div>`;
+        };
+
+        // ── the scene and its strip ──
+        let box = null, state = '', turn = 0, shown = '', section = '', wishes = 0;
+        const q = sel => box.querySelector(sel);
+        // The picture is loaded once, with CORS, so that the accent can be read off the very image
+        // that is shown.
+        const pictures = new Map();
+        const picture = g => {
+          if (!pictures.has(g.id)) {
+            pictures.set(g.id, new Promise(done => {
+              const p = new Image();
+              p.crossOrigin = 'anonymous';
+              p.alt = '';
+              p.onload = () => done(p);
+              p.onerror = () => { pictures.delete(g.id); done(null); };
+              p.src = g.hero;
+            }));
+          }
+          return pictures.get(g.id);
+        };
+        const wear = p => {
+          const c = p && !accentLocked() ? accentFrom(p) : null;
+          if (!c) return;
+          root.style.setProperty('--gd-accent', c.accent);
+          root.style.setProperty('--gd-accent-ink', c.ink);
+        };
+        const mark = () => {
+          for (const a of q('.gd-fr-strip').children) {
+            if (a.dataset.app === shown) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+          }
+        };
+        // The game that comes on stage: marked in the strip at once, and shown, words, art and
+        // accent together, when its picture is there, or after a second and a half without it.
+        const show = async g => {
+          const my = ++turn;
+          shown = g.id;
+          mark();
+          const p = await Promise.race([picture(g), pause(1500)]);
+          if (my !== turn || !box) return;
+          const scenery = q('.gd-fr-scene');
+          scenery.innerHTML = scene(g);
+          scenery.classList.remove('gd-in');
+          void scenery.offsetWidth;
+          scenery.classList.add('gd-in');
+          const put = pic => {
+            if (!pic || my !== turn || !box) return;
+            const art = q('.gd-fr-art');
+            pic.className = 'gd-in';
+            art.append(pic);
+            wear(pic);
+            // the picture under the new one goes once it is covered
+            setTimeout(() => { if (my === turn) for (const old of [...art.children]) if (old !== pic) old.remove(); }, 600);
+          };
+          if (p) put(p); else picture(g).then(put);
+        };
+        const pick = async key => {
+          section = key;
+          for (const b of box.querySelectorAll('.gd-fr-pill')) b.setAttribute('aria-pressed', String(b.dataset.key === key));
+          q('.gd-fr-aslist').href = HOST + ALL[key];
+          const strip = q('.gd-fr-strip');
+          strip.classList.add('gd-busy');
+          try { await load(key); } catch (e) { /* what there is, is shown */ }
+          if (section !== key || !box) return;
+          const list = of(key, showable).slice(0, 12);
+          strip.classList.remove('gd-busy');
+          strip.innerHTML = list.length ? list.map(g => `<a href="${link(g)}" data-app="${g.id}" title="${esc(g.name)}" aria-label="${esc(g.name)}">${img(g.poster, true)}</a>`).join('') : `<div class="gd-fr-none">${esc(T.none)}</div>`;
+          if (list.length && !list.some(g => g.id === shown)) await show(list[0]); else mark();
+        };
+        const slide = shelf => {
+          const [back, on] = shelf.parentElement.querySelectorAll('.gd-fr-arrow');
+          back.disabled = shelf.scrollLeft < 4;
+          on.disabled = shelf.scrollLeft > shelf.scrollWidth - shelf.clientWidth - 4;
+        };
+        const listen = () => {
+          box.addEventListener('click', e => {
+            const pill = e.target.closest('.gd-fr-pill'), step = e.target.closest('.gd-fr-arrow'), cover = e.target.closest('.gd-fr-strip > a');
+            if (pill) { if (pill.dataset.key !== section) pick(pill.dataset.key); }
+            else if (step) {
+              const shelf = step.closest('section').querySelector('.gd-fr-shelf');
+              shelf.scrollBy({ left: (step.dataset.way === 'on' ? 1 : -1) * shelf.parentElement.clientWidth * .8, behavior: calm() ? 'auto' : 'smooth' });
+            } else if (cover) {
+              // a cover puts its game on the scene; pressed again, or with a key that opens
+              // another tab, it leads to the game as any link does
+              if (cover.dataset.app === shown || e.ctrlKey || e.shiftKey || e.metaKey) return;
+              e.preventDefault();
+              show(games.get(cover.dataset.app));
+            } else if (e.target.closest('.gd-fr-rest')) unfold();
+          });
+          // what is pointed at is fetched ahead of the click
+          box.addEventListener('pointerover', e => {
+            const pill = e.target.closest('.gd-fr-pill'), cover = e.target.closest('.gd-fr-strip > a');
+            if (pill) load(pill.dataset.key).catch(() => {}); else if (cover) picture(games.get(cover.dataset.app));
+          });
+          // a cover whose picture is not there leaves its place to the next
+          box.addEventListener('error', e => {
+            const a = e.target.tagName === 'IMG' && e.target.closest('.gd-fr-tile, .gd-fr-strip > a');
+            if (a && a.dataset.app !== shown) a.remove();
+          }, true);
+          for (const shelf of box.querySelectorAll('.gd-fr-shelf')) {
+            slide(shelf);
+            shelf.addEventListener('scroll', () => slide(shelf), { passive: true });
+          }
+        };
+        // Steam's own page, under the theme's. Its carousels hear of the new size as of a window's.
+        const videos = play => {
+          for (const v of document.querySelectorAll('.home_page_body_ctn video')) {
+            if (!play) v.pause(); else if (v.autoplay) { v.muted = true; v.play().catch(() => {}); }
+          }
+        };
+        const unfold = () => {
+          const all = root.classList.toggle('gd-front-all'), b = q('.gd-fr-rest');
+          b.textContent = all ? T.less : T.rest;
+          b.setAttribute('aria-expanded', String(all));
+          videos(all);
+          if (all) dispatchEvent(new Event('resize'));
+        };
+
+        // ── from nothing to the page ──
+        let waiting = 0, late = false;
+        // Steam's page is folded away before the theme's is there only if the theme drew one the
+        // last time. If nothing has been drawn in five seconds, it is back, and it stays: a page
+        // is not taken from under someone who has begun to read it.
+        const early = () => {
+          if (!here || state || off()) return;
+          state = 'waiting';
+          let was = '';
+          try { was = localStorage.getItem(KEY); } catch (e) { /* as the first time */ }
+          if (was === '1') root.classList.add('gd-front-wait');
+          late = false;
+          waiting = setTimeout(() => { late = true; root.classList.remove('gd-front-wait'); }, 5000);
+        };
+        const data = async () => {
+          for (let i = 0; i < 50; i++) {
+            if (D().m_bLoadComplete && (H().bUserDataReady || H().oDisplayLists)) break;
+            await pause(100);
+          }
+          born = Date.now();
+          genres = (D().s_rgRecommendedTags || []).slice(0, 12).map(t => [t.tagid, t.name]);
+          await first();
+          keep();
+        };
+        const build = async () => {
+          state = 'building';
+          try {
+            if (recall()) await learnTags().catch(() => {}); else await data();
+            const steams = document.querySelector('.home_page_body_ctn');
+            if (state !== 'building' || !steams) return;
+            if (late) throw new Error('too late');
+            if (of('foryou', showable).length < 6 && of('top').length < 6) throw new Error('nothing to show');
+            T = TEXT[lang()];
+            wishes = Object.keys(D().s_rgWishlist || {}).length || (lists.wish || []).length;
+            box = document.createElement('main');
+            box.className = 'gd-fr' + (calm() ? ' gd-calm' : '');
+            box.innerHTML = page();
+            const start = of('foryou', showable).length > 5 ? 'foryou' : 'top';
+            steams.before(box);
+            listen();
+            root.classList.add('gd-front');
+            root.classList.remove('gd-front-wait');
+            videos(false);
+            state = 'done';
+            try { localStorage.setItem(KEY, '1'); } catch (e) { /* the first time again */ }
+            await pick(start);
+          } catch (e) {
+            if (box) { box.remove(); box = null; }
+            root.classList.remove('gd-front', 'gd-front-wait');
+            state = 'failed';
+          } finally { clearTimeout(waiting); }
+        };
+        const stop = () => {
+          if (!state) return;
+          clearTimeout(waiting);
+          if (box) { box.remove(); box = null; root.style.removeProperty('--gd-accent'); root.style.removeProperty('--gd-accent-ink'); }
+          root.classList.remove('gd-front', 'gd-front-wait', 'gd-front-all');
+          state = '';
+        };
+        const tick = () => {
+          if (off()) { if (state) { stop(); try { localStorage.removeItem(KEY); } catch (e) { /* no matter */ } } return; }
+          if (here && (state === '' || state === 'waiting')) build();
+        };
+        return { early, tick, stop, wanted: () => here && !off() };
+      })();
+      /* The search as a catalogue (switch «Store: search», css/options/search-steam.css →
+         --gd-search): the kind of games over the art of the first of them, a table of what is found,
+         and beside it the game under the pointer. The page stays Steam's own: its rows, its filters,
+         its sort and its endless list are all where Steam's scripts look for them. The theme writes
+         into each row what the row already knows (its tags, the share of good reviews) and adds
+         buttons that press Steam's own controls: the common filters, the sort in the table's
+         heads. «Filters» puts Steam's column of them in the place of the game. Table or covers,
+         as it was left the last time.
+         html.gd-cat stands with the page, html.gd-cat-covers and html.gd-cat-filters by the
+         buttons, html.gd-cat-wait until all of it is there (css/webkit.css). */
+      const cat = (() => {
+        const { here, esc, D, config, games, learn, img, price, facts } = shop;
+        const TEXT = {
+          en: { game: 'Game', reviews: 'Reviews', released: 'Released', price: 'Price', table: 'Table', covers: 'Covers', filters: 'Filters', all: 'All games',
+            sale: 'On sale', unowned: 'Not in library', unwished: 'Not on wishlist', paid: 'No free games',
+            view: 'View game', have: 'In library', free: 'Free', tba: 'Coming soon', of: '{p}% of {n}' },
+          uk: { game: 'Гра', reviews: 'Відгуки', released: 'Вихід', price: 'Ціна', table: 'Таблиця', covers: 'Обкладинки', filters: 'Фільтри', all: 'Усі ігри',
+            sale: 'Зі знижкою', unowned: 'Немає в бібліотеці', unwished: 'Немає у списку бажань', paid: 'Без безкоштовних',
+            view: 'До гри', have: 'У бібліотеці', free: 'Безкоштовно', tba: 'Скоро', of: '{p}% з {n}' },
+          fr: { game: 'Jeu', reviews: 'Évaluations', released: 'Sortie', price: 'Prix', table: 'Tableau', covers: 'Jaquettes', filters: 'Filtres', all: 'Tous les jeux',
+            sale: 'En promotion', unowned: 'Pas dans la bibliothèque', unwished: 'Pas dans vos souhaits', paid: 'Sans jeux gratuits',
+            view: 'Voir le jeu', have: 'Dans la bibliothèque', free: 'Gratuit', tba: 'Bientôt', of: '{p} % sur {n}' },
+          es: { game: 'Juego', reviews: 'Reseñas', released: 'Lanzamiento', price: 'Precio', table: 'Tabla', covers: 'Portadas', filters: 'Filtros', all: 'Todos los juegos',
+            sale: 'En oferta', unowned: 'No en la biblioteca', unwished: 'No en deseados', paid: 'Sin juegos gratis',
+            view: 'Ver el juego', have: 'En la biblioteca', free: 'Gratis', tba: 'Próximamente', of: '{p} % de {n}' },
+          it: { game: 'Gioco', reviews: 'Recensioni', released: 'Uscita', price: 'Prezzo', table: 'Tabella', covers: 'Copertine', filters: 'Filtri', all: 'Tutti i giochi',
+            sale: 'In offerta', unowned: 'Non nella libreria', unwished: 'Non nei desideri', paid: 'Senza giochi gratis',
+            view: 'Vai al gioco', have: 'Nella libreria', free: 'Gratis', tba: 'In arrivo', of: '{p}% su {n}' },
+        };
+        // the theme's button → Steam's own control ([data-param], [data-value])
+        const QUICK = [['sale', 'specials', '__toggle'], ['unowned', 'hide', 'hide_owned'], ['unwished', 'hide', 'hide_wishlist'], ['paid', 'hidef2p', '__toggle']];
+        // a head of the table → the sorts it goes through, by the names of Steam's own list
+        const HEADS = [['game', 'Name_ASC'], ['reviews', 'Reviews_DESC'], ['released', 'Released_DESC'], ['price', 'Price_ASC', 'Price_DESC']];
+        const KEY = 'gd-cat';
+        const off = () => getComputedStyle(root).getPropertyValue('--gd-search').trim() === 'steam';
+        const q = sel => document.querySelector(sel);
+        const control = (param, value) => q(`#additional_search_options span.tab_filter_control_include[data-param="${param}"][data-value="${value}"]`);
+        const covers = () => root.classList.contains('gd-cat-covers');
+        let state = '', T = TEXT.en, top = null, bar = null, cols = null, see = null, watch = null, tags = null, waiting = 0, seen = '', first = '', timer = 0, due = 0;
+
+        // ── the rows ──
+        const appOf = row => (/^\d+$/.test(row.dataset.dsAppid || '') ? row.dataset.dsAppid : '');
+        // Steam lists every tag in its filters, so their names are at hand
+        const tagName = id => {
+          if (!tags) {
+            tags = {};
+            for (const r of document.querySelectorAll('#TagFilter_Container .tab_filter_control_row')) tags[r.dataset.value] = (r.dataset.loc || '').trim();
+          }
+          return tags[id];
+        };
+        const tagsOf = row => { try { return JSON.parse(row.dataset.dsTagids || '[]').map(tagName).filter(Boolean); } catch (e) { return []; } };
+        const dress = row => {
+          row.setAttribute('data-gd-cat', '');
+          const score = row.querySelector('.search_review_summary');
+          // "Very Positive<br>89% of the 409,838 user reviews…": the only share in it, in any language
+          const pct = score && /(\d{1,3})\s*%|%\s*(\d{1,3})/.exec((score.dataset.tooltipHtml || '').replace(/^.*?<br>/, ''));
+          if (pct) score.textContent = (pct[1] || pct[2]) + '%';
+          const name = row.querySelector('.search_name');
+          if (name) {
+            const small = document.createElement('small');
+            small.className = 'gd-cat-tags';
+            small.textContent = tagsOf(row).slice(0, 3).join(' · ');
+            name.append(small);
+          }
+          // 1 169,00₴ → 1 169₴
+          for (const p of row.querySelectorAll('.discount_original_price, .discount_final_price')) {
+            if (!p.children.length) p.textContent = p.textContent.replace(/[.,]00(?=\D*$)/, '');
+          }
+        };
+        // upright covers, for the rows that have none yet
+        const addCovers = async () => {
+          const rows = [...document.querySelectorAll('.search_result_row[data-gd-cat]:not([data-gd-cover])')];
+          if (!rows.length) return;
+          for (const r of rows) r.setAttribute('data-gd-cover', '');
+          try { await learn(rows.map(appOf).filter(Boolean)); } catch (e) { /* Steam's wide pictures stay */ }
+          for (const r of rows) {
+            const g = games.get(appOf(r)), box = r.querySelector('.search_capsule');
+            if (!g || !g.poster || !box || box.querySelector('.gd-cat-poster')) continue;
+            box.insertAdjacentHTML('beforeend', img(g.poster).replace('<img ', '<img class="gd-cat-poster" '));
+            box.lastElementChild.addEventListener('error', e => e.target.remove(), { once: true });
+          }
+        };
+
+        // ── the game beside the table ──
+        const roomy = () => !!see && see.offsetParent !== null;
+        const bare = row => {
+          const t = row.querySelector('.title'), i = row.querySelector('.search_capsule img'), p = row.querySelector('.discount_block');
+          return `<a href="${esc(row.href)}">${i ? img(i.src, true) : ''}</a><div class="gd-cat-text"><h3>${esc(t ? t.textContent : '')}</h3><div class="gd-cat-foot">${p ? `<span class="gd-cat-price">${esc((p.querySelector('.discount_final_price') || {}).textContent || '')}</span>` : ''}<a class="gd-cat-go" href="${esc(row.href)}">${esc(T.view)}</a></div></div>`;
+        };
+        const card = (g, row) => {
+          const to = esc(row.href);
+          return `<a href="${to}" tabindex="-1" aria-hidden="true">${img(g.wide || g.hero, true)}</a><div class="gd-cat-text"><h3>${esc(g.name)}</h3><div class="gd-cat-line">${facts(g, T, LOCALE[lang()])}</div>` +
+            `<div class="gd-cat-chips">${tagsOf(row).slice(0, 4).map(t => `<span>${esc(t)}</span>`).join('')}</div><p>${esc(g.desc)}</p>` +
+            `<div class="gd-cat-shots">${g.shots.map(s => img(s.replace(/\.(\d+x\d+\.)?jpg/, '.600x338.jpg'), true)).join('')}</div>` +
+            `<div class="gd-cat-foot">${price(g, T, true)}<a class="gd-cat-go" href="${to}">${esc(T.view)}</a></div></div>`;
+        };
+        const show = async row => {
+          const id = appOf(row), my = ++due;
+          for (const r of document.querySelectorAll('.search_result_row[data-gd-on]')) if (r !== row) r.removeAttribute('data-gd-on');
+          row.setAttribute('data-gd-on', '');
+          if (id && !(games.has(id) && games.get(id).shots.length)) {
+            // with the rows that follow, as the pointer goes down the list
+            const rows = [...document.querySelectorAll('.search_result_row')], at = rows.indexOf(row);
+            try { await learn(rows.slice(at, at + 20).map(appOf).filter(Boolean), true); } catch (e) { /* what the row says */ }
+          }
+          if (my !== due || !see) return;
+          const g = games.get(id);
+          if (seen === row.href) return;
+          seen = row.href;
+          see.innerHTML = g ? card(g, row) : bare(row);
+        };
+        // the art over the page and the accent, from the first game found that has art
+        const stage = async () => {
+          const rows = [...document.querySelectorAll('.search_result_row')].filter(r => r.offsetParent).slice(0, 12);
+          const key = rows.map(appOf).join();
+          if (!key || key === first) return;
+          first = key;
+          try { await learn(rows.map(appOf).filter(Boolean), true); } catch (e) { return; }
+          if (first !== key || !top) return;
+          if (rows[0].isConnected) show(rows[0]);
+          const g = rows.map(r => games.get(appOf(r))).find(x => x && x.hero && !x.type && !x.descs.some(d => d === 3 || d === 4) && !x.tagids.some(t => t === 9130 || t === 24904));
+          if (!g) return;
+          const p = new Image();
+          p.crossOrigin = 'anonymous';
+          p.alt = '';
+          p.className = 'gd-in';
+          p.onload = () => {
+            if (first !== key || !top) return;
+            const art = top.querySelector('.gd-cat-art');
+            art.append(p);
+            setTimeout(() => { for (const old of [...art.children]) if (old !== p && old !== art.lastElementChild) old.remove(); }, 600);
+            const c = accentLocked() ? null : accentFrom(p);
+            if (c) { root.style.setProperty('--gd-accent', c.accent); root.style.setProperty('--gd-accent-ink', c.ink); }
+          };
+          p.src = g.hero;
+        };
+
+        // ── what Steam's controls say now ──
+        const sortNow = () => (q('#sort_by') || {}).value || '';
+        const sync = () => {
+          if (!bar) return;
+          for (const b of bar.querySelectorAll('[data-quick]')) {
+            const [, param, value] = QUICK.find(x => x[0] === b.dataset.quick), c = control(param, value);
+            b.hidden = !c;
+            if (c) b.setAttribute('aria-pressed', String(c.classList.contains('checked')));
+          }
+          // how many of the others are on; the languages of the account are always there
+          const quick = new Set(QUICK.map(x => x[1] + x[2]));
+          const n = [...document.querySelectorAll('#additional_search_options .tab_filter_control_row.checked')]
+            .filter(r => r.dataset.param !== 'supportedlang' && r.dataset.param !== 'tags' && r.dataset.value !== 'hide_ignored' && !quick.has(r.dataset.param + r.dataset.value)).length;
+          const rest = bar.querySelector('[data-filters]'), label = T.filters + (n ? ` · ${n}` : '');
+          if (rest.textContent !== label) rest.textContent = label;
+          const sort = sortNow();
+          for (const b of cols.querySelectorAll('button')) {
+            const on = HEADS.find(h => h[0] === b.dataset.head).indexOf(sort, 1);
+            if (on > 0) b.setAttribute('data-gd-sort', /_ASC$/.test(sort) ? 'up' : 'down'); else b.removeAttribute('data-gd-sort');
+          }
+          // Steam's own name for the page (Top Sellers, Specials); without one, what is looked for
+          const said = q('.page_header_ctn.search h2'), chips = [...document.querySelectorAll('.termcontainer .tag_dynamic .label')].map(e => e.textContent.trim()).filter(Boolean);
+          const title = (said && said.textContent.trim()) || chips.slice(0, 3).join(' · ') || T.all, h1 = top.querySelector('h1');
+          if (h1.textContent !== title) h1.textContent = title;
+        };
+        // Steam's list of rows has changed: more of them, or others
+        const refresh = () => {
+          timer = 0;
+          if (state !== 'done') return;
+          for (const r of document.querySelectorAll('.search_result_row:not([data-gd-cat])')) dress(r);
+          sync();
+          stage();
+          if (covers()) addCovers();
+        };
+        const press = e => {
+          const b = e.target.closest('button');
+          if (!b) return;
+          if (b.dataset.quick) {
+            const [, param, value] = QUICK.find(x => x[0] === b.dataset.quick), c = control(param, value);
+            if (c) c.click();
+            sync();
+          } else if (b.dataset.head) {
+            const [, ...sorts] = HEADS.find(h => h[0] === b.dataset.head), next = sorts[sorts.indexOf(sortNow()) + 1] || '_ASC';
+            const item = document.getElementById(next);
+            if (item) item.click();
+          } else if (b.dataset.view) {
+            root.classList.toggle('gd-cat-covers', b.dataset.view === 'covers');
+            try { localStorage.setItem(KEY, b.dataset.view); } catch (err) { /* until the page is left */ }
+            views();
+            if (covers()) addCovers();
+          } else if ('filters' in b.dataset) {
+            b.setAttribute('aria-pressed', String(root.classList.toggle('gd-cat-filters')));
+          }
+        };
+        const views = () => { for (const b of top.querySelectorAll('[data-view]')) b.setAttribute('aria-pressed', String((b.dataset.view === 'covers') === covers())); };
+        const point = e => {
+          const row = e.target.closest && e.target.closest('.search_result_row');
+          if (!row || !roomy() || row.hasAttribute('data-gd-on')) return;
+          clearTimeout(point.wait);
+          point.wait = setTimeout(() => { if (row.isConnected) show(row); }, e.type === 'focusin' ? 0 : 90);
+        };
+
+        // ── from Steam's page to the theme's, and back ──
+        const early = () => {
+          if (!here || state || off()) return;
+          state = 'waiting';
+          root.classList.add('gd-cat-wait');
+          waiting = setTimeout(() => root.classList.remove('gd-cat-wait'), 2500);
+        };
+        const build = () => {
+          const head = q('.page_header_ctn.search'), form = q('#advsearchform'), found = q('#search_results'), content = form && form.querySelector('.page_content');
+          if (!head || !content || !found || !q('#additional_search_options')) return;
+          state = 'done';
+          clearTimeout(waiting);
+          T = TEXT[lang()];
+          tags = null; seen = first = '';
+          top = document.createElement('div');
+          top.className = 'gd-cat-top' + (calm() ? ' gd-calm' : '');
+          top.innerHTML = `<div class="gd-cat-art" aria-hidden="true"></div><div class="gd-cat-title"><h1></h1><div class="gd-cat-views" role="group"><button type="button" data-view="table">${esc(T.table)}</button><button type="button" data-view="covers">${esc(T.covers)}</button></div></div>`;
+          bar = document.createElement('div');
+          bar.className = 'gd-cat-bar';
+          bar.innerHTML = QUICK.map(x => `<button type="button" data-quick="${x[0]}">${esc(T[x[0]])}</button>`).join('') + `<button type="button" data-filters aria-pressed="false">${esc(T.filters)}</button>`;
+          cols = document.createElement('div');
+          cols.className = 'gd-cat-cols';
+          cols.innerHTML = HEADS.map(h => `<button type="button" data-head="${h[0]}">${esc(T[h[0]])}</button>`).join('');
+          see = document.createElement('aside');
+          see.className = 'gd-cat-see' + (calm() ? ' gd-calm' : '');
+          let kept = '';
+          try { kept = localStorage.getItem(KEY); } catch (e) { /* the table */ }
+          root.classList.toggle('gd-cat-covers', kept === 'covers');
+          head.before(top);
+          content.prepend(bar, cols);
+          content.append(see);
+          for (const e of [top, bar, cols]) e.addEventListener('click', press);
+          found.addEventListener('pointerover', point);
+          found.addEventListener('focusin', point);
+          root.classList.add('gd-cat');
+          root.classList.remove('gd-cat-wait');
+          views();
+          refresh();
+          watch = new MutationObserver(() => { if (!timer) timer = setTimeout(refresh, 40); });
+          watch.observe(found, { childList: true, subtree: true });
+          q('#additional_search_options').addEventListener('click', () => setTimeout(sync, 0));
+          watch.observe(q('.termcontainer') || head, { childList: true });
+        };
+        const stop = () => {
+          if (!state) return;
+          clearTimeout(waiting);
+          if (state === 'done') {
+            watch.disconnect();
+            for (const e of [top, bar, cols, see]) e.remove();
+            // and the rows as Steam wrote them
+            for (const e of document.querySelectorAll('.gd-cat-tags, .gd-cat-poster')) e.remove();
+            for (const e of document.querySelectorAll('.search_result_row[data-gd-cat] .search_review_summary')) e.textContent = '';
+            for (const e of document.querySelectorAll('.search_result_row[data-gd-cat]')) for (const n of ['data-gd-cat', 'data-gd-on', 'data-gd-cover']) e.removeAttribute(n);
+            top = bar = cols = see = null;
+            root.style.removeProperty('--gd-accent');
+            root.style.removeProperty('--gd-accent-ink');
+          }
+          root.classList.remove('gd-cat', 'gd-cat-wait', 'gd-cat-covers', 'gd-cat-filters');
+          state = '';
+        };
+        const tick = () => {
+          if (off()) { stop(); return; }
+          if (here && state !== 'done') build();
+        };
+        return { early, tick, stop, wanted: () => here && !off() };
+      })();
+      /* The wishlist as a shelf of covers (switch «Store: wishlist», css/options/wishlist-*.css →
+         --gd-wishlist): a switch over the list between Steam's list and the shelf. Steam has
+         fetched all the list shows for every game on it — name, price, covers, reviews, tags —
+         and keeps it in the page's query cache; the shelf reads it there, in the order the list
+         holds right now, sort, filters and search included, so nothing is fetched twice. Add to
+         Cart and remove stay Steam's own: for a game pointed at on the shelf the list is asked to
+         draw that game's row as well, out of sight, and the shelf shows and presses that row's
+         buttons. The cache and the list are reached through React's internals; should Steam
+         change those, the switch does not show and the list is left as it is.
+         The shelf's rules are in css/store/wishlist.css, and it is built once that has loaded. */
+      const shelf = (() => {
+        const ROW = '[data-rfd-draggable-id^="WishlistItem-"]';
+        const KEY = 'gd-wishlist-view';
+        const ASSETS = 'https://shared.akamai.steamstatic.com/store_item_assets/';
+        const KINDS = ['default_info', 'include_assets', 'include_reviews', 'include_release', 'top_tags'];
+        // Theme language; Steam's own words (prices, the review verdict, tags, Add to Cart) come in Steam's.
+        const TEXT = {
+          en: { list: 'List', shelf: 'Shelf', out: 'Released', soon: 'Coming', tba: 'Coming soon', none: 'Not for sale',
+            reviews: { one: 'review', other: 'reviews' } },
+          uk: { list: 'Список', shelf: 'Полиця', out: 'Вийшла', soon: 'Вийде', tba: 'Скоро', none: 'Не продається',
+            reviews: { one: 'відгук', few: 'відгуки', many: 'відгуків', other: 'відгуку' } },
+          fr: { list: 'Liste', shelf: 'Étagère', out: 'Sortie', soon: 'Sortie prévue', tba: 'Bientôt', none: 'Pas en vente',
+            reviews: { one: 'évaluation', other: 'évaluations' } },
+          es: { list: 'Lista', shelf: 'Estante', out: 'Lanzamiento', soon: 'Saldrá', tba: 'Próximamente', none: 'No disponible',
+            reviews: { one: 'reseña', other: 'reseñas' } },
+          it: { list: 'Elenco', shelf: 'Scaffale', out: 'Uscito', soon: 'In uscita', tba: 'Prossimamente', none: 'Non in vendita',
+            reviews: { one: 'recensione', other: 'recensioni' } },
+        };
+        const setting = () => getComputedStyle(root).getPropertyValue('--gd-wishlist').trim() || 'last';
+        const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+        const cssUrl = u => (u ? `url("${String(u).replace(/["\\\n]/g, '')}")` : 'none');
+        const pause = ms => new Promise(r => setTimeout(r, ms));
+
+        // ── React: the list's props and the page's query client ──
+        const fiberOf = el => { const k = Object.keys(el).find(n => n.startsWith('__reactFiber$')); return k ? el[k] : null; };
+        // A fiber read off an element can be the copy React drew the time before last (a search
+        // showed the order from before it); the one on screen is found walking down from the root
+        // along the same path.
+        const onScreen = f => {
+          const path = [];
+          for (let x = f; x; x = x.return) path.push(x);
+          const top = path[path.length - 1];
+          let cur = top && top.stateNode && top.stateNode.current;
+          for (let i = path.length - 2; i >= 0 && cur; i--) {
+            let next = null;
+            for (let c = cur.child; c; c = c.sibling) if (c === path[i] || c === path[i].alternate) { next = c; break; }
+            cur = next;
+          }
+          return cur || null;
+        };
+        let client = null, listFiber = null;
+        const reach = () => {
+          const row = document.querySelector(ROW);
+          if (row) {
+            let list = null;
+            for (let f = fiberOf(row); f && !(list && client); f = f.return) {
+              const p = f.memoizedProps;
+              if (!p) continue;
+              if (!list && typeof p.renderItem === 'function' && p.virtualizer) list = f;
+              if (!client && p.client && typeof p.client.getQueryCache === 'function') client = p.client;
+            }
+            if (list) listFiber = list;
+          }
+          const f = listFiber && client ? onScreen(listFiber) : null;
+          return f && f.memoizedProps && typeof f.memoizedProps.renderItem === 'function' ? f.memoizedProps : null;
+        };
+        const order = p => {
+          const n = typeof p.nRows === 'number' ? p.nRows : p.virtualizer.options.count;
+          const ids = [];
+          for (let i = 0; i < n; i++) { const e = p.renderItem(i); if (e && e.key != null) ids.push(String(e.key)); }
+          return ids;
+        };
+        // Steam's list, the block the shelf goes in front of: the parent of the block as tall as all its rows
+        const listOuter = () => {
+          const marked = document.querySelector('[data-gd-wl-list]');
+          if (marked) return marked;
+          const row = document.querySelector(ROW);
+          for (let e = row && row.parentElement; e && e !== document.body; e = e.parentElement) {
+            if (e.style.position === 'relative' && e.style.height && e.parentElement) {
+              e.parentElement.setAttribute('data-gd-wl-list', '');
+              return e.parentElement;
+            }
+          }
+          return null;
+        };
+
+        // ── a game on the shelf ──
+        const when = (rl, loc, T) => {
+          if (!rl) return '';
+          const d = rl.steam_release_date ? new Date(rl.steam_release_date * 1000) : null;
+          switch (rl.is_coming_soon ? rl.coming_soon_display : '') {
+            case 'date_year': return d ? String(d.getFullYear()) : T.tba;
+            case 'date_month': return d ? d.toLocaleDateString(loc, { month: 'long', year: 'numeric' }) : T.tba;
+            case 'date_quarter': return d ? `Q${Math.floor(d.getMonth() / 3) + 1} ${d.getFullYear()}` : T.tba;
+            case 'text_tba': case 'text_comingsoon': return rl.custom_release_date_message || T.tba;
+          }
+          return d ? d.toLocaleDateString(loc, { day: 'numeric', month: 'short', year: 'numeric' }) : (rl.custom_release_date_message || '');
+        };
+        const makeTile = (id, [d, a, rv, rl, tg], T, loc, tags) => {
+          d = d || {};
+          const file = f => (a && a.asset_url_format && f ? ASSETS + a.asset_url_format.replace('${FILENAME}', f) : '');
+          const cover = file(a && (a.library_capsule || a.library_capsule_2x)), head = file(a && a.header);
+          const href = 'https://store.steampowered.com/' + (d.store_url_path || 'app/' + id);
+          const date = when(rl, loc, T), soon = !!(rl && rl.is_coming_soon);
+          const bp = d.best_purchase_option;
+          let price;
+          if (bp) {
+            const pct = bp.hide_discount_pct_for_compliance || bp.price_cannot_be_displayed_as_discount ? 0
+              : (bp.combined_discount_pct || bp.discount_pct || 0);
+            const was = bp.formatted_price_before_bundle_discount || bp.formatted_original_price;
+            price = (pct ? `<span class="gd-shelf-pct">-${pct}%</span>` + (was ? `<s>${esc(was)}</s>` : '') : '') +
+              `<span>${esc(bp.formatted_final_price)}</span>`;
+          } else {
+            price = `<span class="gd-shelf-note">${esc(soon ? date || T.tba : T.none)}</span>`;
+          }
+          const info = [];
+          if (date) info.push(`<div><b>${esc(soon ? T.soon : T.out)}</b> ${esc(date)}</div>`);
+          // the score Steam itself shows: by the reviews in the reader's language, or by all when those are few
+          const sum = rv && ([].concat(rv.summary_language_specific || []).find(x => x && x.review_score) || rv.summary_filtered);
+          if (sum && sum.review_score_label) {
+            const n = Number(sum.review_count) || 0;
+            const word = T.reviews[new Intl.PluralRules(loc).select(n)] || T.reviews.other;
+            info.push(`<div><b>${esc(sum.review_score_label)}</b>${n ? ' · ' + esc(n.toLocaleString(loc)) + ' ' + esc(word) : ''}</div>`);
+          }
+          const names = (Array.isArray(tg) ? tg : []).slice(0, 3).map(t => tags[t.tagid]).filter(Boolean);
+          if (names.length) info.push(`<div class="gd-shelf-tags">${names.map(n => `<span>${esc(n)}</span>`).join('')}</div>`);
+          info.push('<div class="gd-shelf-acts"></div>');
+          const t = document.createElement('div');
+          t.className = 'gd-shelf-tile';
+          t.dataset.app = id;
+          t.innerHTML =
+            `<span class="gd-shelf-glow" style="--gd-c:${esc(cssUrl(cover || head))}"></span>` +
+            `<div class="gd-shelf-art${cover ? '' : ' gd-wide'}" data-head="${esc(head)}" style="--gd-c:${esc(cssUrl(head))}">` +
+            `<a class="gd-shelf-cover" href="${esc(href)}" tabindex="-1"><img loading="lazy" decoding="async" alt="" src="${esc(cover || head)}"></a>` +
+            `<div class="gd-shelf-info">${info.join('')}</div></div>` +
+            `<div class="gd-shelf-price">${price}</div>` +
+            `<a class="gd-shelf-name" href="${esc(href)}">${esc(d.name || '')}</a>`;
+          return t;
+        };
+
+        // ── rows of the list drawn on request, out of sight ──
+        // Steam fetches a game's details only once its row has been drawn, so the shelf has the
+        // list draw the rows of games it has nothing for yet, a batch at a time (`need`); and the
+        // buttons of a game pointed at on the shelf are those of its row (`want`).
+        let want = -1, need = new Set(), patched = null;
+        const redraw = v => { try { v.options.onChange(v, false); } catch (e) { /* drawn with the list's next change */ } };
+        const drawRows = v => {
+          if (patched !== v) {
+            const own = v.getVirtualItems;
+            v.getVirtualItems = function () {
+              const items = own.apply(this, arguments);
+              if (mode !== 'shelf' || (want < 0 && !need.size)) return items;
+              const have = new Set(items.map(x => x.index)), add = [];
+              for (const i of want >= 0 ? [want, ...need] : need) {
+                const m = this.measurementsCache && this.measurementsCache[i];
+                if (m && !have.has(i)) { have.add(i); add.push(m); }
+              }
+              return add.length ? items.concat(add) : items;
+            };
+            patched = v;
+          }
+          redraw(v);
+        };
+        const drawRow = (v, i) => { want = i; drawRows(v); };
+        const BATCH = 48, asked = new Map();
+        const rowOf = id => document.querySelector(`[data-rfd-draggable-id^="WishlistItem-${id}-"] .Panel[role=button]`);
+        // the price block is the card's last but one, the date added and "remove" its last
+        const buttonsOf = card => {
+          const price = card.children[card.children.length - 2], tail = card.lastElementChild;
+          return {
+            buy: price && price.querySelector('button[type=button]'),
+            cart: price && price.querySelector('a[href*="/cart"]'),
+            drop: tail && tail.querySelector('button'),
+          };
+        };
+        const rowFor = async t => {
+          let card = rowOf(t.dataset.app);
+          const p = card ? null : reach();
+          if (p && p.virtualizer) {
+            drawRow(p.virtualizer, Number(t.dataset.i));
+            for (let k = 0; k < 8 && !card; k++) { await pause(60); card = rowOf(t.dataset.app); }
+          }
+          return card;
+        };
+        const offer = async t => {
+          const card = await rowFor(t);
+          const acts = t.querySelector('.gd-shelf-acts');
+          if (!card || !acts || !t.isConnected) return;
+          // a row drawn just now may still be waiting for its price
+          let found = buttonsOf(card);
+          for (let k = 0; k < 10 && !found.buy && !found.cart && !t.dataset.ready; k++) { await pause(150); found = buttonsOf(card); }
+          const { buy, cart, drop } = found;
+          const out = [];
+          const make = (tag, cls, text, act) => {
+            const b = document.createElement(tag);
+            b.className = cls; b.textContent = text;
+            // no type="button": the theme's rule for Augmented Steam's buttons over the list would take them
+            if (tag === 'button') b.dataset.act = act; else b.href = act;
+            return b;
+          };
+          if (buy && buy.textContent.trim()) out.push(make('button', 'gd-buy', buy.textContent.trim(), 'buy'));
+          else if (cart && cart.textContent.trim()) out.push(make('a', 'gd-incart', cart.textContent.trim(), cart.href));
+          if (drop && drop.textContent.trim()) out.push(make('button', 'gd-drop', drop.textContent.trim(), 'drop'));
+          acts.replaceChildren(...out);
+        };
+
+        // ── the switch and the shelf ──
+        let bar = null, box = null, mode = '', lastProps = null, dirty = true, watched = null, hovered = null, hoverTimer = 0;
+        const tiles = new Map();
+        const on = () => mode === 'shelf';
+        const fill = p => {
+          if (p === lastProps && !dirty) return;
+          lastProps = p; dirty = false;
+          const ids = p ? order(p) : [];
+          const l = lang(), T = TEXT[l], loc = LOCALE[l];
+          const cache = new Map();
+          let tags = {};
+          for (const q of client.getQueryCache().getAll()) {
+            const k = q.queryKey;
+            if (k[0] === 'StoreItem') cache.set(k[1] + '|' + k[2], q.state);
+            else if (k[0] === 'LocalizedTagNames' && q.state.data) tags = q.state.data;
+          }
+          const missing = [];
+          const kids = ids.map((id, i) => {
+            const states = KINDS.map(kind => cache.get('app_' + id + '|' + kind));
+            const got = states.map(st => st && st.data);
+            // fetched, or given up on by Steam: what the list knows of the game is all there is
+            const ready = states[0] && states[0].status !== 'pending' && states[1] && states[1].status !== 'pending';
+            if (!ready) missing.push(i);
+            let tile = tiles.get(id);
+            if (!tile || tile.got.some((x, j) => x !== got[j])) {
+              const old = tile && tile.el;
+              tile = { el: makeTile(id, got, T, loc, tags), got };
+              tiles.set(id, tile);
+              if (old && old === hovered) { hovered = tile.el; setTimeout(() => offer(tile.el), 0); }
+            }
+            if (ready) tile.el.dataset.ready = '1';
+            tile.el.dataset.i = i;
+            return tile.el;
+          });
+          if (box.children.length !== kids.length || kids.some((k, i) => box.children[i] !== k)) box.replaceChildren(...kids);
+          // the next batch of games to have fetched; a row that brings nothing in six seconds is let be
+          const now = Date.now();
+          const next = new Set(missing.filter(i => now - (asked.get(ids[i]) || now) < 6000).slice(0, BATCH));
+          for (const i of next) if (!asked.has(ids[i])) asked.set(ids[i], now);
+          if ([...next].join() !== [...need].join() && p && p.virtualizer) { need = next; drawRows(p.virtualizer); }
+        };
+        const setMode = (v, chosen) => {
+          mode = v;
+          root.classList.toggle('gd-wl-shelf', v === 'shelf');
+          for (const b of bar.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.v === v));
+          if (chosen) {
+            if (setting() === 'last') try { localStorage.setItem(KEY, v); } catch (e) { /* not remembered */ }
+            if (bar.getBoundingClientRect().top < 0) {
+              const sc = document.getElementById('StoreTemplate');
+              if (sc) sc.scrollTop = 0;
+              scrollTo(0, 0);
+            }
+          }
+          if (v === 'shelf') fill(reach()); else { want = -1; need = new Set(); }
+        };
+        const build = () => {
+          const T = TEXT[lang()];
+          bar = document.createElement('div');
+          bar.className = 'gd-shelf-switch';
+          bar.setAttribute('role', 'group');
+          bar.innerHTML = `<button data-v="list">${esc(T.list)}</button><button data-v="shelf">${esc(T.shelf)}</button>`;
+          bar.addEventListener('click', e => { const b = e.target.closest('button'); if (b) setMode(b.dataset.v, true); });
+          box = document.createElement('div');
+          box.className = 'gd-shelf';
+          // no upright cover after all: the wide one
+          box.addEventListener('error', e => {
+            const img = e.target, art = img.tagName === 'IMG' && img.closest('.gd-shelf-art');
+            const head = art && art.dataset.head;
+            if (!head || img.src === head) return;
+            img.src = head;
+            art.classList.add('gd-wide');
+            const glow = art.parentElement.querySelector('.gd-shelf-glow');
+            if (glow) glow.style.setProperty('--gd-c', cssUrl(head));
+          }, true);
+          box.addEventListener('pointerover', e => {
+            const t = e.target.closest('.gd-shelf-tile');
+            if (!t || t === hovered) return;
+            hovered = t;
+            clearTimeout(hoverTimer);
+            hoverTimer = setTimeout(() => offer(t), 120);
+          });
+          box.addEventListener('focusin', e => { const t = e.target.closest('.gd-shelf-tile'); if (t && t !== hovered) { hovered = t; offer(t); } });
+          box.addEventListener('pointerleave', () => { hovered = null; clearTimeout(hoverTimer); });
+          box.addEventListener('click', async e => {
+            const b = e.target.closest('.gd-shelf-acts > button');
+            if (!b) return;
+            e.preventDefault();
+            const t = b.closest('.gd-shelf-tile');
+            const card = await rowFor(t);
+            const own = card && buttonsOf(card)[b.dataset.act];
+            if (own) own.click();
+            setTimeout(() => { if (t.isConnected && t === hovered) offer(t); }, 900);
+          });
+        };
+        const stop = () => {
+          if (bar) { bar.remove(); box.remove(); bar = box = null; }
+          root.classList.remove('gd-wl-shelf');
+          mode = ''; want = -1; need = new Set(); lastProps = null; dirty = true; hovered = null;
+          tiles.clear(); asked.clear();
+        };
+        // The shelf goes in front of Steam's list. The switch goes first among Steam's buttons over
+        // the list (Options, Sort by, share), in their row and at their size; without that row it
+        // stands on its own over the shelf.
+        const place = outer => {
+          if (box.nextSibling !== outer) outer.before(box);
+          const group = [...outer.parentElement.querySelectorAll(':scope > div > input ~ div')].find(d => d.querySelector(':scope > button'));
+          bar.classList.toggle('gd-loose', !group);
+          if (group) { if (group.firstElementChild !== bar) group.prepend(bar); }
+          else if (bar.nextSibling !== box) box.before(bar);
+        };
+        const tick = () => {
+          if (setting() === 'off') { stop(); return; }
+          const p = reach();
+          if (!bar && !p) return;                 // not reached: Steam's list as it is
+          const outer = listOuter();
+          if (!outer) return;
+          if (!bar) {
+            build();
+            place(outer);
+            const w = setting();
+            let v = w === 'list' || w === 'shelf' ? w : 'list';
+            if (w === 'last') try { if (localStorage.getItem(KEY) === 'shelf') v = 'shelf'; } catch (e) { /* the list */ }
+            setMode(v, false);
+          } else place(outer);
+          if (client && watched !== client) {
+            watched = client;
+            client.getQueryCache().subscribe(e => {
+              if (e && e.type === 'updated' && e.query && e.query.queryKey[0] === 'StoreItem') { dirty = true; if (mode === 'shelf') soon(); }
+            });
+          }
+          if (mode === 'shelf') fill(p);
+        };
+        // Under the pointer a card of the list takes on its game's art (css/store/wishlist.css): the
+        // picture is handed to it as the pointer comes in.
+        let lit = null;
+        document.addEventListener('pointerover', e => {
+          if (page !== 'wishlist' || !e.target.closest) return;
+          const card = e.target.closest(ROW + ' > .Panel[role=button]');
+          if (!card || card === lit) return;
+          lit = card;
+          const img = card.querySelector('a[href*="/app/"] img');
+          if (img && img.currentSrc) card.style.setProperty('--gd-wl-art', cssUrl(img.currentSrc));
+        }, { passive: true });
+        return { tick, stop, on };
+      })();
+      /* A game's page (css/store/app.css): the poster at the foot of the scene, and the bar with the
+         price that comes up once Steam's own price has scrolled away. Both are built once that
+         sheet has loaded; the bar is taken down on any other page. */
+      const gamePage = (() => {
+        let poster = null, bar = null, watch = null, held = null, waiting = null, galRow = null, galWatch = null;
+        const el = (tag, cls, words) => { const e = document.createElement(tag); if (cls) e.className = cls; if (words) e.textContent = words; return e; };
+        // the box to buy (or play) the game from: the first that is not a demo's, in the poster
+        // once it has moved there. A free game's box (Play Game) stands bare, with no wrapper.
+        const buyBox = () => [...document.querySelectorAll('.gd-info .game_area_purchase_game, #game_area_purchase .game_area_purchase_game')]
+          .find(b => !b.classList.contains('demo_above_purchase')) || document.querySelector('.game_area_purchase_game');
+        // Steam's label, as Steam words it in the page's language, without its colon
+        const label = e => (e ? e.textContent : '').replace(/[:\s]+$/, '').trim();
+        // The poster: the game's tall cover, and beside it what tells the game at a glance, moved
+        // there out of Steam's panel: the breadcrumbs and Community Hub, the logo, the description,
+        // the reviews, the date, the maker, the tags and the purchase box. Steam's elements are
+        // moved, not copied: what Steam's scripts hold on to stays theirs and works.
+        // HLTB for Steam keeps its times next to the breadcrumbs, in Steam's title row, and puts
+        // them back there at once if they are moved (measured: back within 40 ms, every time). So
+        // the title row moves whole, and the sheet sets what is in it where it belongs: the
+        // breadcrumbs and Community Hub on top, the times among the facts.
+        // It waits for the game's art (html.gd-app-art): a game without any keeps Steam's top.
+        const buildPoster = () => {
+          const title = document.querySelector('.page_title_area');
+          const glance = document.querySelector('#game_highlights .glance_ctn');
+          if (!title || !glance || !title.parentElement) return;
+          poster = el('div', 'gd-poster');
+          const cover = el('div', 'gd-cover');
+          cover.setAttribute('aria-hidden', 'true');
+          const info = el('div', 'gd-info');
+          poster.append(cover, info);
+          title.before(poster);
+          info.append(title);
+          const mark = el('div', 'gd-mark');
+          mark.setAttribute('aria-hidden', 'true');
+          info.append(mark);
+          const about = glance.querySelector('.game_description_snippet');
+          if (about) info.append(about);
+          const facts = el('div', 'gd-facts');
+          const fact = (name, value) => { const f = el('div', 'gd-fact'); f.append(el('small', '', name), value); facts.append(f); };
+          // the reviews over all time (Steam's second row; the first is the last thirty days)
+          const rows = glance.querySelectorAll('#userReviews .user_reviews_summary_row');
+          const rv = rows[rows.length - 1];
+          const verdict = rv && rv.querySelector('.game_review_summary');
+          if (verdict) {
+            const a = el('a');
+            a.href = rv.getAttribute('href') || '#app_reviews_hash';
+            a.append(verdict.cloneNode(true));
+            const n = (rv.textContent.match(/\(([\d.,\s\u00a0\u202f]+)\)/) || [])[1];
+            if (n) a.append(el('em', '', n.trim()));
+            fact(label(rv.querySelector('.subtitle')), a);
+          }
+          const date = glance.querySelector('.release_date .date');
+          if (date) fact(label(glance.querySelector('.release_date .subtitle')), el('span', '', date.textContent.trim()));
+          const devs = glance.querySelector('#developers_list');
+          if (devs) {
+            const v = devs.cloneNode(true);
+            v.removeAttribute('id');
+            v.className = '';
+            fact(label(devs.parentElement.querySelector('.subtitle')), v);
+          }
+          if (facts.children.length) info.append(facts);
+          const tags = glance.querySelector('.glance_tags_ctn');
+          if (tags) info.append(tags);
+          const box = buyBox();
+          if (box) info.append(box.closest('.game_area_purchase_game_wrapper') || box);
+          root.classList.add('gd-app-poster');
+        };
+        // The gallery under the poster, as one wide frame (css/store/app.css). Steam draws it under
+        // hashed class names that change with its updates, so its pieces are found by what they are
+        // and marked: the slides' stage (relative, clipping, its slides laid over it), the row of
+        // thumbnails (the one that scrolls sideways, every child a picture), the strip that holds
+        // it, and Steam's scroll bar right after it. The thumbnail on show carries a class that no
+        // other one has: that one is marked data-gd-on, anew whenever Steam moves it.
+        const pickThumb = () => {
+          if (!galRow) return;
+          const thumbs = [...galRow.children];
+          const n = {};
+          for (const t of thumbs) for (const c of t.classList) n[c] = (n[c] || 0) + 1;
+          for (const t of thumbs) t.toggleAttribute('data-gd-on', thumbs.length > 1 && [...t.classList].some(c => n[c] === 1));
+        };
+        const markGallery = () => {
+          const gal = document.querySelector('.gamehighlight_desktopcarousel');
+          if (!gal || (galRow && galRow.isConnected && gal.querySelector('[data-gd-gal=stage]'))) return;
+          const divs = [...gal.querySelectorAll('div')];
+          const row = divs.find(d => d.children.length && /^(auto|scroll)$/.test(getComputedStyle(d).overflowX) && [...d.children].every(c => c.querySelector('img')));
+          const strip = row && row.parentElement;
+          const stage = divs.find(d => {
+            if (!d.firstElementChild || (strip && strip.contains(d))) return false;
+            const s = getComputedStyle(d);
+            return s.position === 'relative' && s.overflow === 'hidden' && getComputedStyle(d.firstElementChild).position === 'absolute';
+          });
+          if (!row || !stage) return;
+          stage.setAttribute('data-gd-gal', 'stage');
+          strip.setAttribute('data-gd-gal', 'strip');
+          row.setAttribute('data-gd-gal', 'row');
+          if (row.nextElementSibling) row.nextElementSibling.setAttribute('data-gd-gal', 'arrows');
+          galRow = row;
+          if (galWatch) galWatch.disconnect();
+          galWatch = new MutationObserver(pickThumb);
+          galWatch.observe(row, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+          pickThumb();
+        };
+        // The bar: the game's name, the offer, the price and a button, read off the first purchase
+        // box. The button presses Steam's own and wears its words: nothing is bought from the bar
+        // that Steam's button would not buy. Steam redraws that box after the page has loaded; the
+        // bar is then read anew, and the button always looks for Steam's at the moment it is pressed.
+        const ownButton = box => box && (box.querySelector('.btn_addtocart a') || box.querySelector('a.btn_addtocart') ||
+          box.querySelector('.game_purchase_action a.btn_green_steamui'));
+        const dropBar = () => {
+          if (watch) { watch.disconnect(); watch = null; }
+          if (bar) { bar.remove(); bar = null; }
+          held = null;
+        };
+        const buildBar = () => {
+          const box = buyBox();
+          const own = ownButton(box);
+          if (!own) return;
+          held = box;
+          const text = (sel, from) => { const e = (from || box).querySelector(sel); return e ? e.textContent.trim() : ''; };
+          bar = el('div', 'gd-buybar');
+          const title = el('span', 'gd-bb-t');
+          title.append(el('b', '', text('#appHubAppName', document)), el('small', '', text('.game_purchase_discount_countdown')));
+          bar.append(el('span', 'gd-bb-art'), title);
+          const pct = text('.discount_pct');
+          if (pct) bar.append(el('span', 'gd-bb-pct', pct));
+          const price = el('span', 'gd-bb-p');
+          const was = text('.discount_original_price');
+          if (was) price.append(el('s', '', was));
+          price.append(el('b', '', text('.discount_final_price') || text('.game_purchase_price')));
+          const go = el('button', '', own.textContent.trim());
+          go.type = 'button';
+          go.addEventListener('click', () => { const b = ownButton(buyBox()); if (b) b.click(); });
+          bar.append(price, go);
+          document.body.appendChild(bar);
+          // Up while the box is wholly above the screen. The watched area runs on without end below
+          // the screen, so a jump past the box (Home, a link) still counts as the box coming back;
+          // the latest word counts, as several can come at once in a fast scroll.
+          watch = new IntersectionObserver(list => {
+            if (bar) bar.classList.toggle('gd-up', !list[list.length - 1].isIntersecting);
+          }, { rootMargin: '0px 0px 1000000px 0px' });
+          watch.observe(box);
+        };
+        const tick = () => {
+          if (!poster) {
+            if (root.classList.contains('gd-app-art')) buildPoster();
+            // the art is still on its way: its class on <html> brings the next look
+            else if (!waiting && !root.classList.contains('gd-app-bare')) {
+              waiting = new MutationObserver(() => {
+                if (!root.classList.contains('gd-app-art') && !root.classList.contains('gd-app-bare')) return;
+                waiting.disconnect();
+                soon();
+              });
+              waiting.observe(root, { attributes: true, attributeFilter: ['class'] });
+            }
+          }
+          if (poster) markGallery();
+          if (bar && !(held && held.isConnected && held === buyBox())) dropBar();
+          if (!bar) buildBar();
+        };
+        const stop = () => {
+          if (waiting) { waiting.disconnect(); waiting = null; }
+          if (galWatch) { galWatch.disconnect(); galWatch = null; }
+          galRow = null;
+          dropBar();
+        };
+        return { tick, stop };
+      })();
+      /* A game's page below the gallery, told over: the passport (one card in the right column for
+         what Steam spreads over ten), the scoreboard over the reviews with the reviews in columns,
+         and the system requirements as a table, with this PC on a card beside it. The looks are in
+         css/store/app.css and css/store/reviews.css.
+         What they say is read off Steam's own blocks, in Steam's words and the page's language.
+         A block that has been told over is marked data-gd-told and hidden by the sheet; one that
+         could not be read is left as Steam drew it. Nothing here goes by an English word: blocks
+         are known by their ids and mounts, the rows of the requirements by their order and what
+         stands in them. */
+      const gameParts = (() => {
+        // the theme's own words, in its language; {n} and the like are filled in
+        const TEXT = {
+          en: { inAll: '{n} in all', noLang: 'Not supported', also: 'Also', points: 'Points Shop items', all: 'Show all', fold: 'Show less',
+            fullPad: 'Full controller support', partPad: 'Partial controller support',
+            good: 'positive of {n}', mine: 'in your languages', of: '{p} of {n}', reviews: { one: '{n} review', other: '{n} reviews' },
+            days: 'Last 30 days', allLangs: 'All languages', month: 'Reviews by month', week: 'Reviews by week', up: 'positive', down: 'negative',
+            pc: 'This PC', rec: 'Recommended', min: 'Minimum', no: 'Below minimum', met: 'Meets the minimum', eye: 'Not compared',
+            checked: '{a} of {b} parts checked', allRec: 'all at Recommended', someMin: 'some only at Minimum', someNo: 'some below Minimum', allMet: 'all at Minimum or above',
+            blind: 'Nothing here can be checked by numbers: compare by eye.', note: 'Named processors and graphics cards are listed, not compared.',
+            os: 'System', cpu: 'Processor', ram: 'Memory', gpu: 'Graphics', version: 'Version {n}', gb: 'GB', ghz: 'GHz',
+            cores: { one: '{n} core', other: '{n} cores' }, threads: { one: '{n} thread', other: '{n} threads' }, vram: '{n} GB video memory',
+            space: 'Space', needs: 'the game needs {n} GB', free: '{n} GB free', def: 'default' },
+          uk: { inAll: 'усього {n}', noLang: 'Не підтримується', also: 'Також', points: 'предмети за жетони', all: 'Показати все', fold: 'Згорнути',
+            fullPad: 'Повна підтримка контролерів', partPad: 'Часткова підтримка контролерів',
+            good: 'схвальних із {n}', mine: 'вашими мовами', of: '{p} із {n}', reviews: { one: '{n} відгуку', other: '{n} відгуків' },
+            days: 'Останні 30 днів', allLangs: 'Усіма мовами', month: 'Відгуки за місяцями', week: 'Відгуки за тижнями', up: 'схвальні', down: 'несхвальні',
+            pc: 'Цей ПК', rec: 'Рекомендовані', min: 'Мінімальні', no: 'Нижче мінімальних', met: 'Мінімальним відповідає', eye: 'Не порівнюється',
+            checked: 'перевірено {a} із {b}', allRec: 'усе на рівні рекомендованих', someMin: 'щось лише на рівні мінімальних', someNo: 'щось нижче мінімальних', allMet: 'усе не нижче мінімальних',
+            blind: 'Тут нічого не перевірити за числами: порівняйте на око.', note: 'Названі процесори й відеокарти показано, але не порівняно.',
+            os: 'Система', cpu: 'Процесор', ram: 'Пам’ять', gpu: 'Відеокарта', version: 'Версія {n}', gb: 'ГБ', ghz: 'ГГц',
+            cores: { one: '{n} ядро', few: '{n} ядра', many: '{n} ядер', other: '{n} ядра' }, threads: { one: '{n} потік', few: '{n} потоки', many: '{n} потоків', other: '{n} потоку' }, vram: '{n} ГБ відеопам’яті',
+            space: 'Місце', needs: 'грі треба {n} ГБ', free: 'вільно {n} ГБ', def: 'основний' },
+          fr: { inAll: '{n} en tout', noLang: 'Non pris en charge', also: 'Aussi', points: 'articles à points', all: 'Tout afficher', fold: 'Réduire',
+            fullPad: 'Compatibilité manette complète', partPad: 'Compatibilité manette partielle',
+            good: 'positives sur {n}', mine: 'dans vos langues', of: '{p} sur {n}', reviews: { one: '{n} évaluation', other: '{n} évaluations' },
+            days: '30 derniers jours', allLangs: 'Toutes les langues', month: 'Évaluations par mois', week: 'Évaluations par semaine', up: 'positives', down: 'négatives',
+            pc: 'Ce PC', rec: 'Recommandée', min: 'Minimale', no: 'Sous le minimum', met: 'Atteint le minimum', eye: 'Non comparé',
+            checked: '{a} éléments sur {b} vérifiés', allRec: 'tous au niveau recommandé', someMin: 'certains au minimum seulement', someNo: 'certains sous le minimum', allMet: 'tous au moins au minimum',
+            blind: 'Rien ici ne se vérifie par les chiffres : comparez à l’œil.', note: 'Les processeurs et cartes graphiques nommés sont indiqués, pas comparés.',
+            os: 'Système', cpu: 'Processeur', ram: 'Mémoire', gpu: 'Graphismes', version: 'Version {n}', gb: 'Go', ghz: 'GHz',
+            cores: { one: '{n} cœur', other: '{n} cœurs' }, threads: { one: '{n} thread', other: '{n} threads' }, vram: '{n} Go de mémoire vidéo',
+            space: 'Espace', needs: 'le jeu demande {n} Go', free: '{n} Go libres', def: 'par défaut' },
+          es: { inAll: '{n} en total', noLang: 'No disponible', also: 'También', points: 'artículos de puntos', all: 'Mostrar todo', fold: 'Mostrar menos',
+            fullPad: 'Compatibilidad total con mando', partPad: 'Compatibilidad parcial con mando',
+            good: 'positivas de {n}', mine: 'en tus idiomas', of: '{p} de {n}', reviews: { one: '{n} reseña', other: '{n} reseñas' },
+            days: 'Últimos 30 días', allLangs: 'Todos los idiomas', month: 'Reseñas por mes', week: 'Reseñas por semana', up: 'positivas', down: 'negativas',
+            pc: 'Este PC', rec: 'Recomendado', min: 'Mínimo', no: 'Por debajo del mínimo', met: 'Cumple el mínimo', eye: 'Sin comparar',
+            checked: '{a} de {b} componentes comprobados', allRec: 'todos en lo recomendado', someMin: 'algunos solo en el mínimo', someNo: 'algunos por debajo del mínimo', allMet: 'todos en el mínimo o más',
+            blind: 'Aquí nada se puede comprobar con números: compara a ojo.', note: 'Los procesadores y tarjetas gráficas con nombre se muestran, no se comparan.',
+            os: 'Sistema', cpu: 'Procesador', ram: 'Memoria', gpu: 'Gráficos', version: 'Versión {n}', gb: 'GB', ghz: 'GHz',
+            cores: { one: '{n} núcleo', other: '{n} núcleos' }, threads: { one: '{n} hilo', other: '{n} hilos' }, vram: '{n} GB de memoria de vídeo',
+            space: 'Espacio', needs: 'el juego necesita {n} GB', free: '{n} GB libres', def: 'principal' },
+          it: { inAll: '{n} in tutto', noLang: 'Non supportata', also: 'Anche', points: 'articoli a punti', all: 'Mostra tutto', fold: 'Mostra meno',
+            fullPad: 'Supporto completo per i controller', partPad: 'Supporto parziale per i controller',
+            good: 'positive su {n}', mine: 'nelle tue lingue', of: '{p} su {n}', reviews: { one: '{n} recensione', other: '{n} recensioni' },
+            days: 'Ultimi 30 giorni', allLangs: 'Tutte le lingue', month: 'Recensioni per mese', week: 'Recensioni per settimana', up: 'positive', down: 'negative',
+            pc: 'Questo PC', rec: 'Consigliati', min: 'Minimi', no: 'Sotto il minimo', met: 'Raggiunge il minimo', eye: 'Non confrontato',
+            checked: '{a} componenti su {b} verificati', allRec: 'tutti al livello consigliato', someMin: 'alcuni solo al minimo', someNo: 'alcuni sotto il minimo', allMet: 'tutti almeno al minimo',
+            blind: 'Qui nulla si può verificare con i numeri: confronta a occhio.', note: 'I processori e le schede video con un nome sono elencati, non confrontati.',
+            os: 'Sistema', cpu: 'Processore', ram: 'Memoria', gpu: 'Scheda video', version: 'Versione {n}', gb: 'GB', ghz: 'GHz',
+            cores: { one: '{n} core', other: '{n} core' }, threads: { one: '{n} thread', other: '{n} thread' }, vram: '{n} GB di memoria video',
+            space: 'Spazio', needs: 'il gioco richiede {n} GB', free: '{n} GB liberi', def: 'predefinito' },
+        };
+        const words = () => TEXT[lang()];
+        const fill = (s, v) => s.replace(/\{(\w)\}/g, (m, k) => (k in v ? v[k] : m));
+        const num = n => Number(n).toLocaleString(LOCALE[lang()], { maximumFractionDigits: 1 });
+        const many = (forms, n) => fill(forms[new Intl.PluralRules(LOCALE[lang()]).select(n)] || forms.other, { n: num(n) });
+        const day = (at, how) => new Date(at * 1000).toLocaleDateString(LOCALE[lang()], { ...how, timeZone: 'UTC' });
+        // an element with its class and what goes in it: elements, strings; anything empty is left out
+        const node = (tag, cls, ...kids) => {
+          const e = document.createElement(tag);
+          if (cls) e.className = cls;
+          e.append(...kids.flat(Infinity).filter(Boolean));
+          return e;
+        };
+        const link = (cls, from, ...kids) => {
+          const a = node('a', cls, ...kids);
+          a.setAttribute('href', (from && from.getAttribute('href')) || '#');
+          return a;
+        };
+        const pic = (cls, src) => { const i = node('img', cls); i.src = src; i.alt = ''; return i; };
+        const say = e => (e ? e.textContent : '').replace(/\s+/g, ' ').trim();
+        const bare = e => say(e).replace(/[\s:\uff1a]+$/, '');            // a label of Steam's without its colon
+        // the first words of a block: Steam's newer pieces have no names, but their order holds
+        const firstWords = e => {
+          if (!e) return '';
+          const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
+          while (w.nextNode()) { const s = w.currentNode.data.trim(); if (s) return s; }
+          return '';
+        };
+        const numbersIn = s => (s.match(/\d(?:[\d.,\u00a0\u202f\u2009 ]*\d)?/g) || []).map(x => Number(x.replace(/\D/g, '')));
+        const mounted = name => document.querySelector(`[data-featuretarget="${name}"]`);
+
+        // ── the passport ──
+
+        // The languages of the page's table: what each has, under Steam's own headings.
+        const readLangs = table => {
+          const [head, ...rows] = table ? table.querySelectorAll('tr') : [];
+          if (!head) return null;
+          const has = [...head.children].slice(1).map(bare);
+          return { has, rows: rows.map(r => {
+            const [name, ...cells] = r.children;
+            const on = cells.length === has.length;
+            return { name: say(name), on: has.map((h, i) => on && !!say(cells[i])), none: on ? '' : say(cells[0]) || words().noLang };
+          }).filter(r => r.name) };
+        };
+        // Which of them are the player's: the languages the client asks pages for, by their names in
+        // the page's language. The table writes some with a country ("Portuguese - Brazil").
+        const mineOf = (rows, tags, page) => {
+          const out = [];
+          let tongue = null, land = null;
+          try {
+            tongue = new Intl.DisplayNames([page || 'en'], { type: 'language' });
+            land = new Intl.DisplayNames([page || 'en'], { type: 'region' });
+          } catch (e) { return out; }
+          const low = s => String(s || '').toLocaleLowerCase(page || 'en');
+          const seen = new Set();
+          for (const tag of tags) {
+            try {
+              const l = new Intl.Locale(tag).maximize();
+              const own = low(tongue.of(l.language));
+              const rough = rows.filter(r => low(r.name).includes(own));
+              const row = rough.length < 2 ? rough[0] :
+                rough.find(r => low(r.name) === low(tongue.of(l.language + '-' + l.script))) ||
+                rough.find(r => low(r.name).includes(low(land.of(l.region)))) || rough[0];
+              const name = row ? row.name : tongue.of(l.language);
+              if (seen.has(name)) continue;
+              seen.add(name);
+              out.push({ name, row });
+            } catch (e) { /* not a language it knows */ }
+          }
+          return out.slice(0, 4);
+        };
+        // The details (Title, Genre, Developer…): Steam's labels in bold, each with what follows it.
+        // The game's name is left out: it is on the poster.
+        const readFacts = box => {
+          const out = [];
+          let now = null;
+          const walk = from => {
+            for (const n of from.childNodes) {
+              if (n.nodeName === 'B') { now = { label: bare(n), value: [] }; out.push(now); }
+              else if (n.nodeType === 1 && n.classList.contains('dev_row')) { walk(n); now = null; }
+              else if (n.nodeName === 'BR') now = null;
+              else if (now) now.value.push(n.cloneNode(true));
+            }
+          };
+          walk(box);
+          const told = out.map(f => ({ label: f.label, value: node('dd', 'gd-ps-dd', f.value) })).filter(f => f.label && say(f.value));
+          return told.length > 1 ? told.slice(1) : told;
+        };
+        // What the passport is told from. Steam fills some of it in later, and draws some anew.
+        const SOURCES = ['#category_block', '#languageTable', '[data-featuretarget=achievements]', '#achievement_block', '#apppage_metacritic_block',
+          '[data-featuretarget=game-rating-block]', '#appDetailsUnderlinedLinks', '#awardsTable'];
+        const sign = () => SOURCES.map(s => { const e = document.querySelector(s); return e ? say(e).length + '.' + e.querySelectorAll('a, img').length : ''; }).join('|');
+        let pass = null, signed = '';
+        const buildPass = () => {
+          const side = document.querySelector('.rightcol.game_meta_data');
+          if (!side) return;
+          const T = words(), told = new Set(), next = node('div', 'gd-pass');
+          const part = (cls, ...kids) => { const s = node('section', 'gd-ps-part ' + cls, ...kids); if (s.childNodes.length) next.append(s); return s; };
+          const title = (text, aside) => node('div', 'gd-ps-h', text, aside && node('small', '', aside));
+
+          // what the game can do, the controllers, and the notices (a EULA, the anti-cheat), which are moved here
+          const cat = document.querySelector('#category_block');
+          const accBox = mounted('store-sidebar-accessibility-info'), padBox = mounted('store-sidebar-controller-support-info');
+          if (cat) {
+            const feats = node('div', 'gd-ps-feats');
+            for (const a of cat.querySelectorAll('a.game_area_details_specs_ctn')) {
+              const img = a.querySelector('img'), name = say(a.querySelector('.label') || a);
+              const f = link('gd-ps-feat', a, img ? pic('gd-ps-ico', img.src) : '', node('span', 'gd-ps-cut', name));
+              f.title = name;
+              feats.append(f);
+            }
+            const list = accBox ? [...accBox.querySelectorAll('li')].filter(li => say(li) && !li.querySelector('li')) : [];   // grouped by kind
+            const acc = list.length ? node('details', 'gd-ps-acc', node('summary', 'gd-ps-feat', firstWords(accBox.querySelector('summary') || accBox)),
+              node('div', 'gd-ps-accs', list.map(li => { const a = li.querySelector('a'); return a ? link('gd-chip', a, say(li)) : node('span', 'gd-chip', say(li)); }))) : '';
+            let pads = '';
+            if (padBox) {
+              let p = {};
+              try { p = JSON.parse(padBox.getAttribute('data-props')) || {}; } catch (e) { /* Steam's words alone */ }
+              const kind = p.bFullXboxControllerSupport ? T.fullPad : p.bPartialXboxControllerSupport ? T.partPad : '';
+              const said = kind ? firstWords(padBox) || kind : say(padBox) && firstWords(padBox);
+              // the pads the player has, as Steam shows them; with none known, the ones the game takes
+              const own = p.bHasXbox || p.bHasPS4 || p.bHasPS5;
+              const xbox = own ? p.bHasXbox : kind, ps = own ? p.bHasPS4 || p.bHasPS5 : p.bPS4ControllerSupport || p.bPS5ControllerSupport;
+              if (said) pads = node('div', 'gd-ps-pads', node('b', 'gd-ps-b', said), kind && xbox && node('span', 'gd-chip', 'Xbox'), ps && node('span', 'gd-chip', 'PlayStation'));
+            }
+            const known = e => e === padBox || e.classList.contains('game_area_features_list_ctn');
+            const notes = [...document.querySelectorAll('#category_block > *, .gd-ps-notes > *')].filter(e => !known(e) && say(e));
+            part('', feats.childNodes.length ? feats : '', acc, pads, notes.length ? node('div', 'gd-ps-notes', notes) : '');
+            told.add(cat);
+            const over = cat.previousElementSibling;
+            if (over && over.classList.contains('responsive_block_header')) told.add(over);
+          }
+
+          // the languages: the player's own in full, the others by name
+          const table = document.querySelector('#languageTable'), langs = readLangs(table);
+          if (langs && langs.rows.length) {
+            const own = mineOf(langs.rows, navigator.languages || [], root.lang);
+            if (!own.length) own.push({ name: langs.rows[0].name, row: langs.rows[0] });
+            const grid = node('div', 'gd-ps-langs');
+            for (const { name, row } of own) {
+              grid.append(node('span', 'gd-ps-lang', name), row && !row.none
+                ? node('span', 'gd-ps-has', langs.has.map((h, i) => node('span', row.on[i] ? 'gd-ps-on' : 'gd-ps-off', h)))
+                : node('span', 'gd-ps-none', row ? row.none : (langs.rows.find(r => r.none) || {}).none || T.noLang));
+            }
+            const shown = new Set(own.map(o => o.row));
+            const rest = langs.rows.filter(r => !shown.has(r) && !r.none);
+            const more = rest.length ? node('div', 'gd-ps-more', T.also + ' ', rest.map((r, i) => [i ? ' · ' : '',
+              r.on[1] ? node('span', 'gd-ps-voiced', `${r.name} (${langs.has[1].toLocaleLowerCase()})`) : r.name])) : '';
+            part('', title(bare(document.querySelector('#LanguagesHeader')), fill(T.inAll, { n: num(langs.rows.filter(r => !r.none).length) })), grid, more);
+            told.add(table.closest('.block') || table);
+          }
+
+          // the numbers: achievements, Metacritic, the Points Shop
+          const tile = (n, name, from, tone) => link('gd-ps-num' + (tone ? ' gd-tone-' + tone : ''), from, node('b', 'gd-ps-n', n), node('small', 'gd-ps-of', name));
+          const tiles = [];
+          const ach = mounted('achievements'), achLink = ach && ach.querySelector('a[aria-label]');
+          const achN = achLink ? Math.max(0, ...numbersIn(achLink.getAttribute('aria-label'))) : 0;
+          if (achN) { tiles.push(tile(num(achN), firstWords(achLink), achLink)); told.add(ach); }
+          const meta = document.querySelector('#apppage_metacritic_block'), score = meta && Number(say(meta.querySelector('.score')));
+          if (score) { tiles.push(tile(num(score), 'Metacritic', meta.querySelector('#game_area_metalink a'), score >= 75 ? 'good' : score >= 50 ? 'mid' : 'bad')); told.add(meta); }
+          const shop = document.querySelector('#achievement_block'), shopLink = shop && shop.querySelector('.communitylink_achivement_plusmore');
+          const shopN = shopLink ? Math.max(0, ...numbersIn(say(shopLink))) : 0;
+          if (shopN) { tiles.push(tile(num(shopN), T.points, shopLink)); told.add(shop); }
+          part('gd-ps-nums', tiles);
+
+          // the age rating
+          const rate = mounted('game-rating-block'), mark = rate && rate.querySelector('img');
+          if (rate && say(rate)) {
+            const lines = [];
+            const w = document.createTreeWalker(rate, NodeFilter.SHOW_TEXT);
+            while (w.nextNode()) if (w.currentNode.data.trim() && !w.currentNode.parentElement.closest('.ratings_title')) lines.push(node('div', '', w.currentNode.data.trim()));
+            const badge = mark && pic('gd-ps-badge', mark.src);
+            if (badge) badge.alt = mark.alt;
+            part('gd-ps-rate', badge, node('div', '', lines));
+            told.add(rate);
+          }
+
+          // the details and the links under them
+          const about = document.querySelector('#appDetailsUnderlinedLinks');
+          if (about) {
+            const facts = about.querySelector('#genresAndManufacturer');
+            const list = facts ? readFacts(facts) : [];
+            if (list.length) part('', node('dl', 'gd-ps-facts', list.map(f => [node('dt', 'gd-ps-dt', f.label), f.value])));
+            part('gd-ps-links', [...about.querySelectorAll('a.linkbar')].map(a => {
+              const svg = a.querySelector('svg'), name = say(a);
+              const to = /[?&]u=https?(?::|%3A)(?:\/|%2F){2}(?:www\.)?([^%/&]+)/i.exec(a.getAttribute('href') || '');
+              const c = link('gd-chip', a, svg ? svg.cloneNode(true) : '', name || (!svg && to ? to[1] : ''));
+              c.title = name || (to ? to[1] : '');
+              return c;
+            }).filter(c => c.childNodes.length));
+            told.add(about);
+          }
+
+          // the awards: Steam's by name, and the pictures the developer put there, folded
+          const awards = document.querySelector('#awardsTable');
+          if (awards) {
+            const list = [...awards.querySelectorAll('a[class*=steamawards]')].map(a => {
+              const t = a.querySelector('.award_title');
+              // "Labor of Love <span>Award</span>": the last word is Steam's flourish
+              const name = t ? [...t.childNodes].filter(n => n.nodeName !== 'SPAN').map(n => (n.nodeName === 'BR' ? ' ' : n.textContent)).join('').replace(/\s+/g, ' ').trim() : '';
+              const line = [say(a.querySelector('[class*=_winner]')), [say(a.querySelector('[class*=awardstitle]')), say(a.querySelector('[class*=_year]'))].filter(Boolean).join(' ')].filter(Boolean).join(' · ');
+              const img = a.querySelector('img');
+              return name ? link('gd-ps-award', a, img ? pic('gd-ps-cup', img.src) : '', node('span', '', node('b', 'gd-ps-b', name), line)) : '';
+            }).filter(Boolean);
+            const shots = [...awards.querySelectorAll('img.bb_img')];
+            if (list.length || shots.length) {
+              const s = part('', title(bare(awards.querySelector('.block_title'))), list.length ? node('div', 'gd-ps-awards', list) : '');
+              if (shots.length) {
+                const box = node('div', 'gd-ps-shots', shots.map(i => pic('gd-ps-shot', i.src)));
+                const more = node('button', 'gd-chip', T.all);
+                more.type = 'button';
+                more.addEventListener('click', () => { more.textContent = box.classList.toggle('gd-open') ? T.fold : T.all; });
+                // one or two may fit whole: then there is nothing to unfold
+                const whole = () => box.classList.toggle('gd-whole', !box.classList.contains('gd-open') && box.scrollHeight <= box.clientHeight + 2);
+                for (const i of box.children) i.addEventListener('load', whole);
+                s.append(box, more);
+              }
+              told.add(awards);
+            }
+          }
+
+          // Embed and Report, Steam's own buttons, moved here
+          const tools = [...document.querySelectorAll('#shareEmbedRow > a, .gd-ps-foot > a')];
+          if (tools.length) {
+            next.append(node('div', 'gd-ps-foot', tools));
+            const row = document.querySelector('#shareEmbedRow');
+            if (row) told.add(row);
+          }
+
+          if (!next.childNodes.length) { signed = sign(); return; }
+          if (pass && pass.isConnected) pass.replaceWith(next);
+          else {
+            const first = [...side.children].find(e => told.has(e));
+            if (first) first.before(next); else side.prepend(next);
+          }
+          pass = next;
+          for (const e of document.querySelectorAll('[data-gd-told=pass]')) if (!told.has(e)) e.removeAttribute('data-gd-told');
+          for (const e of told) e.setAttribute('data-gd-told', 'pass');
+          signed = sign();
+        };
+
+        // ── the scoreboard ──
+
+        // The two rows of the glance: the last thirty days, and all time (a game with few recent
+        // reviews has the second alone). Steam writes the numbers in each row's tooltip, in words
+        // and order that change with the language ("97% of the 1,640…", "%98…", "1,640件中97%"):
+        // the percentage is the number by the sign, the count the largest other one.
+        const readScore = doc => {
+          const all = [...doc.querySelectorAll('#userReviews a.user_reviews_summary_row')].map(r => {
+            const tip = (r.getAttribute('data-tooltip-html') || '').replace(/<[^>]*>/g, ' ');
+            const p = /(\d{1,3})\s*%|%\s*(\d{1,3})/.exec(tip);
+            const v = r.querySelector('.game_review_summary');
+            if (!p || !v) return null;
+            const left = numbersIn(tip.replace(p[0], ' | '));
+            const thirty = left.indexOf(30);
+            if (left.length > 1 && thirty >= 0) left.splice(thirty, 1);
+            const n = Math.max(0, ...left);
+            return n ? { pct: Number(p[1] || p[2]), n, verdict: say(v), tone: /negative/.test(v.className) ? 'bad' : /mixed/.test(v.className) ? 'mid' : 'good' } : null;
+          });
+          return { main: all[all.length - 1] || null, recent: all.length > 1 ? all[0] : null };
+        };
+        let board = null, history = null;
+        const meter = (pct, cls) => { const i = node('i', 'gd-rb-fill'); i.style.width = pct + '%'; return node('div', 'gd-rb-meter' + (cls || ''), i); };
+        const drawHistory = data => {
+          const T = words(), all = (data && data.rollups) || [], last = (data && data.recent) || [];
+          const chart = board.querySelector('.gd-rb-chart'), spark = board.querySelector('.gd-rb-spark');
+          const tip = (when, r) => `${when}: ${num(r.recommendations_up)} ${T.up} · ${num(r.recommendations_down)} ${T.down}`;
+          if (chart && all.length > 1) {
+            // the bad ones hang under the line, on the same scale, in a quarter of the height
+            const DOWN = 26;
+            const most = Math.max(1, ...all.map(r => Math.max(r.recommendations_up, r.recommendations_down * 100 / DOWN)));
+            const month = r => day(r.date, { month: 'short', year: 'numeric' });
+            const key = (cls, name) => node('span', '', node('i', 'gd-rb-key ' + cls), name);
+            const bars = node('div', 'gd-rb-bars' + (all.length > 80 ? ' gd-dense' : ''), all.map(r => {
+              const up = node('i', 'gd-rb-up'), down = node('i', 'gd-rb-down');
+              up.style.height = r.recommendations_up / most * 100 + '%';
+              down.style.height = Math.min(100, r.recommendations_down / most * 100 * 100 / DOWN) + '%';
+              const c = node('div', 'gd-rb-bar', up, node('i', 'gd-rb-axis'), down);
+              c.title = tip(data.rollup_type === 'week' ? day(r.date, { day: 'numeric', month: 'short', year: 'numeric' }) : month(r), r);
+              return c;
+            }));
+            chart.replaceChildren(
+              node('div', 'gd-rb-h', data.rollup_type === 'week' ? T.week : T.month, node('span', 'gd-rb-keys', key('gd-rb-up', T.up), key('gd-rb-down', T.down))),
+              bars,
+              node('div', 'gd-rb-ticks', [all[0], all[all.length >> 1], all[all.length - 1]].map(r => node('span', '', month(r)))));
+          } else if (chart) { chart.remove(); board.classList.add('gd-short'); }
+          if (spark && last.length) {
+            const most = Math.max(1, ...last.map(r => r.recommendations_up + r.recommendations_down));
+            spark.replaceChildren(...last.map(r => {
+              const n = r.recommendations_up + r.recommendations_down;
+              const i = node('i', 'gd-rb-day' + (n && r.recommendations_down / n > .3 ? ' gd-bad' : ''));
+              i.style.height = Math.max(2, n / most * 100) + '%';
+              i.title = tip(day(r.date, { day: 'numeric', month: 'short' }), r);
+              return i;
+            }));
+          } else if (spark) spark.remove();
+        };
+        const buildBoard = (row, rv) => {
+          const T = words(), { main, recent } = readScore(document);
+          if (!main) return false;
+          const pct = p => p + '%';
+          // Steam's row of scores says how many reviews there are in every language: the first of
+          // its boxes after the one for the player's own languages
+          const every = [...rv.querySelectorAll('[data-gd-rv-score]')][1];
+          const everyN = every ? Math.max(0, ...numbersIn(say(every))) : 0;
+          const everyV = every && every.querySelector('.Focusable');
+          board = node('div', 'gd-rb',
+            node('div', 'gd-rb-now',
+              node('div', 'gd-rb-big',
+                node('div', 'gd-rb-pct', String(main.pct), node('small', 'gd-rb-sign', '%')),
+                node('div', 'gd-rb-says', node('b', 'gd-rb-verdict gd-tone-' + main.tone, main.verdict),
+                  node('span', 'gd-rb-of', fill(T.good, { n: many(T.reviews, main.n) }) + (everyN > main.n ? ' ' + T.mine : '')))),
+              meter(main.pct),
+              recent && node('div', 'gd-rb-row', T.days + ' · ', node('b', 'gd-rb-b', pct(recent.pct)), ' ' + fill(T.of, { p: '', n: num(recent.n) }).trim() + ' · ',
+                node('span', 'gd-rb-b gd-tone-' + recent.tone, recent.verdict), meter(recent.pct, ' gd-thin'), node('div', 'gd-rb-spark')),
+              everyN > main.n && node('div', 'gd-rb-all', T.allLangs + ' · ', node('b', 'gd-rb-n', many(T.reviews, everyN)), everyV && say(everyV) ? ' · ' + say(everyV) : '')),
+            node('div', 'gd-rb-chart'));
+          board.gdTones = new Map([main, recent].filter(Boolean).map(r => [r.verdict, r.tone]));
+          if (!history) {
+            history = fetch(`/appreviewhistogram/${appOfPage()}?l=english&review_score_preference=0`, { credentials: 'same-origin' })
+              .then(r => r.json()).then(j => (j && j.results) || null).catch(() => null);
+          }
+          const mine = board;
+          history.then(d => { if (board === mine) drawHistory(d); });
+          return true;
+        };
+        const placeBoard = () => {
+          const rv = document.querySelector('[data-gd-appreviews]'), rule = rv && rv.querySelector('[data-gd-rv-rule]');
+          const row = rule && rule.parentElement;
+          if (!row) return;
+          if (!board && !buildBoard(row, rv)) return;
+          if (board.nextElementSibling !== row) row.before(board);
+          if (!row.hasAttribute('data-gd-told')) row.setAttribute('data-gd-told', 'score');
+          // the verdict where the reviews name it again, in its own colour and not Steam's blue
+          for (const e of rv.querySelectorAll('.Focusable > span:only-child:not([data-gd-tone])')) {
+            const tone = board.gdTones.get(say(e));
+            if (tone) e.setAttribute('data-gd-tone', tone);
+          }
+        };
+
+        // ── the system requirements ──
+
+        // One column of Steam's: its heading, the labelled rows, and the lines without a label.
+        const readColumn = c => {
+          const rows = new Map(), notes = [];
+          for (const li of c.querySelectorAll('li')) {
+            const b = li.querySelector('strong');
+            const text = say(li);
+            if (!b) { if (text) notes.push(text); continue; }
+            const value = text.slice(say(b).length).trim();
+            if (value) rows.set(bare(b).replace(/\s*\*$/, ''), { label: bare(b), value });
+          }
+          return { head: bare(c.querySelector('strong')), rows, notes };
+        };
+        const readNeeds = box => {
+          const cols = [...box.querySelectorAll('.game_area_sys_req_leftCol, .game_area_sys_req_rightCol, .game_area_sys_req_full')].map(readColumn).filter(c => c.rows.size);
+          if (!cols.length) return null;
+          const [min, rec] = cols;
+          const keys = [...min.rows.keys()];
+          if (rec) [...rec.rows.keys()].forEach((k, i, all) => { if (!keys.includes(k)) keys.splice(i ? keys.indexOf(all[i - 1]) + 1 : 0, 0, k); });
+          const rows = keys.map(k => { const a = min.rows.get(k), b = rec && rec.rows.get(k); return { label: (a || b).label, min: a ? a.value : '', rec: b ? b.value : '' }; });
+          return { heads: cols.slice(0, 2).map(c => c.head), rows, notes: [...new Set(cols.flatMap(c => c.notes))] };
+        };
+        // An amount in gigabytes, in the unit of any of Steam's languages.
+        const gbOf = s => {
+          const m = /(\d+(?:[.,]\d+)?)\s*(?:([GMTГМТ])\s?[BБ]|([GMT])o(?![a-z]))/.exec(s || '') || /(\d+(?:[.,]\d+)?)\s*([gmt])b/i.exec(s || '');
+          if (!m) return 0;
+          const u = (m[2] || m[3]).toUpperCase();
+          return Number(m[1].replace(',', '.')) * (/[TТ]/.test(u) ? 1024 : /[MМ]/.test(u) ? 1 / 1024 : 1);
+        };
+        // Which row is which. The labels are in Steam's language; their order is not: the system, the
+        // processor, the memory, the graphics, DirectX, then the storage. The memory is the first
+        // amount, the storage the last that opens its row, and a graphics card's own memory is
+        // neither. (Checked against the English labels of fifty games, and across ten languages.)
+        const CARD = /geforce|gtx|rtx|radeon|\brx\s?\d|\bu?hd\s?(?:graphics|\d{3})|\b(?:iris|arc)\b|nvidia|vram|video|graphics|opengl|shader|vulkan|metal|\bgpu\b|\bati\b|directx/i;
+        const CHIP = /[gm]hz|\bcores?\b|intel|\bamd\b|ryzen|athlon|cpu|processor|\bm[1-5]\b/i;
+        const rolesOf = rows => {
+          const at = {}, text = r => r.min || r.rec;
+          const amount = r => gbOf(text(r)) > 0 && !CARD.test(text(r));
+          const place = r => rows.indexOf(r);
+          if (rows[0] && (/windows/i.test(text(rows[0])) || !(CHIP.test(text(rows[0])) || gbOf(text(rows[0]))))) at.os = rows[0];
+          at.dx = rows.find(r => /directx/i.test(r.label));
+          const from = at.os ? 1 : 0, sized = rows.filter((r, i) => i >= from && r !== at.dx && amount(r));
+          const opens = sized.filter(r => /^\d/.test(text(r)));
+          const card = rows.find((r, i) => i > from && r !== at.dx && r !== sized[0] && CARD.test(text(r)));
+          // one amount alone is the memory if the graphics or DirectX come after it; two that end in
+          // the same words ("… available space", a soundtrack's) are both room on the disk
+          const later = card || at.dx, tail = r => text(r).replace(/^.*?\d[\d.,]*\s*[^\d\s]+\s*/, '');
+          const twice = sized.length > 1 && tail(sized[0]) && tail(sized[0]) === tail(sized[sized.length - 1]) && !/ram/i.test(tail(sized[0]));
+          if (!twice && (sized.length > 1 || (sized[0] && later && place(sized[0]) < place(later)))) at.ram = sized[0];
+          const last = list => list.filter(r => r !== at.ram).pop();
+          at.disk = last(opens) || last(sized);
+          const upTo = at.ram ? place(at.ram) : card ? place(card) : at.dx ? place(at.dx) : at.disk ? place(at.disk) : rows.length;
+          if (upTo > from) at.cpu = rows[from];
+          const next = at.ram && rows[place(at.ram) + 1];
+          at.gpu = card && card !== at.cpu ? card : next && next !== at.dx && next !== at.disk ? next : undefined;
+          return at;
+        };
+        // Is a requirement met by this PC? true, false, or null when its text cannot be checked by
+        // numbers. A processor or a graphics card given by name is never judged.
+        const NAMED = /\bi[3579][\s-]|\bcore[\s™®-]*(?:2\s*(?:duo|quad|extreme)|i\d|ultra)|snapdragon|ryzen|threadripper|\bfx[\s-]?\d|phenom|athlon|pentium|celeron|xeon|\bm[1-5]\b/i;
+        const CORES = { single: 1, dual: 2, quad: 4, hexa: 6, six: 6, octa: 8, eight: 8 };
+        const familyOf = os => (/windows/i.test(os) ? 'win' : /mac|os x|darwin/i.test(os) ? 'mac' : 'linux');
+        const winOf = s => { const m = /win(?:dows)?\s*(?:®|\(r\)|™)?\s*(\d+)/i.exec(s); return m ? Number(m[1]) : /windows\s*(?:xp|vista|2000)/i.test(s) ? 5 : 0; };
+        const CHECK = {
+          os: (s, pc) => { const v = winOf(s), own = winOf(pc.os); return v && own && v < 1000 ? own >= v : null; },
+          cpu: (s, pc) => {
+            if (NAMED.test(s)) return null;
+            const c = /(single|dual|quad|hexa|six|octa|eight)[\s-]*core/i.exec(s) || /(\d+)[\s-]*(?:\w+\s)?cores?\b/i.exec(s);
+            const want = c ? CORES[c[1].toLowerCase()] || Number(c[1]) : 0;
+            const hz = /(\d+(?:[.,]\d+)?)\s*ghz/i.exec(s), ghz = hz ? Number(hz[1].replace(',', '.')) : 0;
+            if (want && pc.cores && pc.cores < want) return false;
+            // a newer processor does more at a lower clock: a slower one is not called short
+            if (ghz && !(pc.hz / 1e9 >= ghz - .05)) return null;
+            return want || ghz ? true : null;
+          },
+          ram: (s, pc) => { const g = gbOf(s); return g && pc.ramMB ? pc.ramMB / 1024 >= g - .6 : null; },
+          dx: (s, pc) => { const v = /(\d+)/.exec(s); return v && winOf(pc.os) >= 10 ? Number(v[1]) <= 12 : null; },
+        };
+        // How far this PC goes for one row: 'rec', 'min', 'no', or '' where nothing can be said. A
+        // recommended part that cannot be checked is not called "only at Minimum". `single`: the
+        // game gives one list of requirements.
+        const levelOf = (role, row, pc, single) => {
+          if (!row || !CHECK[role]) return '';
+          const rec = row.rec ? CHECK[role](row.rec, pc) : null, min = row.min ? CHECK[role](row.min, pc) : null;
+          if (rec === true) return 'rec';
+          if (min === false) return 'no';
+          if (!row.rec) return min !== true ? '' : single ? 'min' : 'rec';
+          return rec === false && (min === true || !row.min) ? 'min' : '';
+        };
+        const drawNeeds = needs => node('table', 'gd-rq-table',
+          node('thead', '', node('tr', '', node('th', 'gd-rq-th'), needs.heads.map(h => node('th', 'gd-rq-th', h)))),
+          node('tbody', '', needs.rows.map(r => node('tr', 'gd-rq-row', node('td', 'gd-rq-td', r.label),
+            [r.min, r.rec].slice(0, needs.heads.length).map(v => node('td', 'gd-rq-td', v || '—'))))));
+        const drawPc = (needs, pc, foreign) => {
+          const T = words(), at = rolesOf(needs.rows), single = needs.heads.length < 2;
+          // a game for another system (Proton): its system and DirectX say nothing about this PC
+          const level = role => (foreign && (role === 'os' || role === 'dx') ? '' : levelOf(role, at[role], pc, single));
+          const PARTS = ['os', 'cpu', 'ram', 'gpu', ...(at.dx && !foreign && winOf(pc.os) >= 10 ? ['dx'] : [])];
+          const lv = Object.fromEntries(PARTS.map(p => [p, level(p)]));
+          const got = PARTS.filter(p => lv[p]), to = PARTS.filter(p => at[p]).length;
+          if (!to) return null;               // a soundtrack: room on the disk and nothing else
+          const worst = got.some(p => lv[p] === 'no') ? 'no' : got.some(p => lv[p] === 'min') ? 'min' : got.length ? 'rec' : '';
+          const tone = l => (l === 'no' ? 'bad' : l === 'min' && !single ? 'mid' : 'good');
+          const name = l => (l === 'min' && single ? T.met : T[l]);
+          const short = s => String(s || '').replace(/\((?:R|TM)\)/gi, '').replace(/\s+\d+-Core Processor$|\s+@.*$|\s+with Radeon.*$/i, '').replace(/\s+CPU\b/i, '').replace(/^(?:NVIDIA|AMD|Intel)\s+(?=GeForce|Radeon)/, '').replace(/\s+/g, ' ').trim();
+          const gb = n => `${num(Math.round(n))} ${T.gb}`;
+          const what = {
+            os: [pc.os], ram: [gb(pc.ramMB / 1024)], dx: [fill(T.version, { n: 12 })],
+            cpu: [short(pc.cpu), [pc.cores && many(T.cores, pc.cores), pc.threads && many(T.threads, pc.threads), pc.hz && `${num(pc.hz / 1e9)} ${T.ghz}`].filter(Boolean).join(' · ')],
+            gpu: [short(pc.gpu), pc.vramMB >= 512 ? fill(T.vram, { n: num(Math.round(pc.vramMB / 1024)) }) : ''],
+          };
+          const title = { os: T.os, cpu: T.cpu, ram: T.ram, gpu: T.gpu, dx: 'DirectX' };
+          const parts = PARTS.filter(p => what[p][0]).map(p => {
+            const dot = node('i', 'gd-pc-dot' + (lv[p] ? ' gd-tone-' + tone(lv[p]) : ''));
+            dot.title = lv[p] ? name(lv[p]) : T.eye;
+            return node('li', 'gd-pc-part', node('span', 'gd-pc-name', title[p]), node('b', 'gd-pc-what', what[p][0], what[p][1] && node('small', 'gd-pc-sub', what[p][1])), dot);
+          });
+          const why = !worst ? T.blind : fill(T.checked, { a: got.length, b: to }) + ' · ' + (worst === 'no' ? T.someNo : single ? T.allMet : worst === 'min' ? T.someMin : T.allRec);
+          const card = node('aside', 'gd-pc', node('div', 'gd-pc-side', node('div', 'gd-pc-eye', T.pc),
+            worst && node('div', 'gd-pc-verdict gd-tone-' + tone(worst), name(worst)), node('p', 'gd-pc-why', why), node('ul', 'gd-pc-parts', parts)));
+          const disks = (pc.disks || []).filter(d => d.drive && d.free > 0);
+          if (disks.length) {
+            const GB = 1073741824, need = at.disk ? gbOf(at.disk.rec) || gbOf(at.disk.min) : 0, most = Math.max(...disks.map(d => d.free));
+            card.append(node('div', 'gd-pc-side', node('div', 'gd-pc-eye gd-pc-space', T.space + (need ? ' · ' + fill(T.needs, { n: num(need < 1 ? need : Math.round(need)) }) : '')),
+              node('ul', 'gd-pc-disks', disks.sort((a, b) => b.def - a.def || a.drive.localeCompare(b.drive)).slice(0, 6).map(d => {
+                const room = node('i', 'gd-pc-room'), wants = need && node('i', 'gd-pc-wants');
+                room.style.width = d.free / most * 100 + '%';
+                if (wants) wants.style.width = Math.min(100, need * GB / most * 100) + '%';
+                return node('li', 'gd-pc-disk' + (need && d.free < need * GB ? ' gd-short' : ''), node('span', 'gd-pc-drive', d.drive, d.def && node('small', '', T.def)),
+                  node('div', 'gd-pc-bar', room, wants), node('b', 'gd-pc-free', fill(T.free, { n: num(Math.round(d.free / GB)) })));
+              }))));
+          }
+          card.append(node('p', 'gd-pc-note', T.note));
+          return card;
+        };
+        // The table and the card need more width than Steam's left column has. They take the right
+        // column's too, when it has ended above them. The column itself is as tall as the page, so
+        // what counts is where its last piece ends.
+        let fold = null, sizes = null, seen = new Set(), fitting = 0;
+        const fit = () => {
+          fitting = 0;
+          const side = document.querySelector('.rightcol.game_meta_data');
+          if (!fold || !fold.isConnected || !side) return;
+          const ends = [...side.children].map(e => e.getBoundingClientRect()).filter(b => b.height > 0).map(b => b.bottom);
+          const at = fold.getBoundingClientRect(), col = side.getBoundingClientRect();
+          const wide = Math.max(0, ...ends) + 24 < at.top && col.left > at.left + 300;
+          const w = wide ? Math.round(col.right - at.left) + 'px' : '';
+          if (fold.style.getPropertyValue('--gd-rq-w') === w) return;
+          fold.toggleAttribute('data-gd-wide', wide);
+          if (wide) { fold.style.setProperty('--gd-rq-w', w); fold.style.setProperty('--gd-rq-side', Math.round(col.width) + 'px'); }
+          else { fold.style.removeProperty('--gd-rq-w'); fold.style.removeProperty('--gd-rq-side'); }
+        };
+        const refit = () => { if (!fitting) fitting = requestAnimationFrame(fit); };
+        const watchSizes = () => {
+          if (!sizes) sizes = new ResizeObserver(refit);
+          const side = document.querySelector('.rightcol.game_meta_data');
+          for (const e of [document.querySelector('.leftcol.game_description_column'), side, ...(side ? side.children : [])]) {
+            if (e && !seen.has(e)) { seen.add(e); sizes.observe(e); }
+          }
+        };
+        const buildNeeds = () => {
+          const sys = document.querySelector('.sys_req');
+          const boxes = sys ? [...sys.querySelectorAll('.game_area_sys_req')].filter(b => !b.querySelector('.gd-rq')) : [];
+          if (!boxes.length || sys.hasAttribute('data-gd-rq')) return;
+          sys.setAttribute('data-gd-rq', '');
+          const made = [];
+          for (const box of boxes) {
+            const needs = readNeeds(box);
+            if (!needs || needs.rows.length < 2) continue;      // free text: Steam's own stays
+            const grid = node('div', 'gd-rq-grid', drawNeeds(needs));
+            box.append(node('div', 'gd-rq', needs.notes.length ? node('p', 'gd-rq-notes', needs.notes.join(' · ')) : '', grid));
+            box.setAttribute('data-gd-rq-told', '');
+            made.push({ os: box.getAttribute('data-os') || 'win', needs, grid });
+          }
+          if (!made.length) return;
+          fold = sys.closest('.game_page_autocollapse_ctn') || sys;
+          fold.setAttribute('data-gd-rq-fold', '');
+          fit();
+          askPc().then(pc => {
+            if (!pc || !pc.os) return;
+            const family = familyOf(pc.os);
+            const own = made.find(m => m.os === family) || (family === 'linux' && made.find(m => m.os === 'win'));
+            if (!own) return;
+            const card = drawPc(own.needs, pc, own.os !== family);
+            if (!card) return;
+            own.grid.append(card);
+            own.grid.classList.add('gd-two');
+            refit();
+          });
+        };
+
+        const tick = () => {
+          if (signed !== sign() || (pass && !pass.isConnected)) buildPass();
+          if (ready('reviews')) placeBoard();
+          buildNeeds();
+          watchSizes();
+        };
+        const stop = () => {
+          if (sizes) { sizes.disconnect(); sizes = null; }
+          seen = new Set();
+        };
+        return { tick, stop };
+      })();
       // The wishlist is a virtual list: its height is worked out from a fixed row height. An
       // extension that adds to a row (Allkeyshop's prices) makes the rows taller than that, they
       // run past the end of the list, and the footer, which follows the list, lies over the last
@@ -310,7 +3318,8 @@
       const fitFooter = () => {
         const foot = document.getElementById('footer');
         if (!foot) return;
-        if (page !== 'wishlist') { if (foot.style.marginTop) foot.style.marginTop = ''; return; }
+        // with the shelf on, the list is folded away and the footer follows the shelf
+        if (page !== 'wishlist' || shelf.on()) { if (foot.style.marginTop) foot.style.marginTop = ''; return; }
         const set = parseFloat(foot.style.marginTop) || 0;
         const top = foot.getBoundingClientRect().top - set;
         if (top > innerHeight) return;
@@ -351,11 +3360,7 @@
               col.querySelectorAll('[data-gd-dae-cap]').length > 1) col.setAttribute('data-gd-dae-pair', '');
           }
         }
-        for (const strip of document.querySelectorAll('.Panel:has(> [role=navigation] form[role=search]):not([data-gd-strip])')) {
-          strip.setAttribute('data-gd-strip', '');
-          markStrip(strip);
-          new MutationObserver(() => markStrip(strip)).observe(strip, { childList: true, subtree: true });
-        }
+        takeStrips();
         // the reviews, watched on their own like the strip: what loads in (more reviews, an open
         // filter) is marked before it is painted
         for (const ctn of document.querySelectorAll('.review_ctn:not([data-gd-rv-watched])')) {
@@ -368,15 +3373,28 @@
         for (const e of document.querySelectorAll('.OtherEvents_EventCtn > div:first-child > div:first-child:not([data-gd-evtype]), .OtherEvents_EventCtn > div:last-child > div:last-child > div > div:first-child:not([data-gd-evtype])')) {
           e.setAttribute('data-gd-evtype', '');
         }
+        if (page === 'front') front.early();
+        if (page === 'search') cat.early();
         if (!base) base = findBase();
         if (base) {
           for (const [name, wanted] of PARTS) {
             const want = wanted();
-            if (want && !parts[name]) {
+            if (want && !parts[name] && (tries[name] || 0) < 5) {
               const link = document.createElement('link');
               link.rel = 'stylesheet';
               link.href = base + 'store/' + name + '.css';
               link.setAttribute('data-gd-part', name);
+              link.addEventListener('load', () => { link.setAttribute('data-gd-ready', ''); soon(); }, { once: true });
+              // A sheet refused is asked for again, a few times, later each time. In a page's first
+              // moments in a new tab the page's own security policy still holds and keeps out every
+              // file of the theme's, until Millennium lifts it.
+              link.addEventListener('error', () => {
+                if (parts[name] !== link) return;
+                link.remove();
+                delete parts[name];
+                tries[name] = (tries[name] || 0) + 1;
+                setTimeout(soon, 1000 * tries[name]);
+              }, { once: true });
               (document.head || root).appendChild(link);
               parts[name] = link;
             } else if (!want && parts[name]) {
@@ -385,6 +3403,14 @@
             }
           }
         }
+        if (page !== 'wishlist') shelf.stop();
+        else if (ready('wishlist')) shelf.tick();   // css/store/wishlist.css holds the shelf's look
+        if (page !== 'front') front.stop();
+        else if (ready('front') || !front.wanted()) front.tick();   // css/store/front.css holds its look
+        if (page !== 'search') cat.stop();
+        else if (ready('search') || !cat.wanted()) cat.tick();   // css/store/search.css holds its look
+        if (page === 'app' && ready('app')) { gamePage.tick(); gameParts.tick(); }
+        else { gamePage.stop(); gameParts.stop(); }
         fitFooter();
       };
       // at most four times a second while the page keeps changing, and once more after it settles
@@ -393,7 +3419,10 @@
         queued = setTimeout(mark, Math.max(0, 250 - (performance.now() - last)));
       };
       mark();
-      new MutationObserver(soon).observe(root, { childList: true, subtree: true });
+      // Until the store menu strip is there, it is looked for on every change, at once, and not
+      // with the rest a quarter of a second later: its look waits for its mark, and in between
+      // Steam's blue band and buttons showed (#36).
+      new MutationObserver(() => { if (!stripSeen) takeStrips(); soon(); }).observe(root, { childList: true, subtree: true });
       addEventListener('popstate', soon);
       addEventListener('load', soon);   // webkit.css may be listed only now, and with it the folder
     }
@@ -416,12 +3445,208 @@
     // the last to register (measured: a second takes the first one's place, and taking the second
     // off does not bring the first back; a frame of the page's shares the same seat). The store's
     // own code sits there: controller input, PayPal's answer at checkout and the overlay's pinned
-    // view all reach the page that way. So the theme does not listen.
+    // view all reach the page that way. So the theme does not listen for it (it stands in that
+    // seat on a game's page only, to ask for the logo and this PC's parts: see `seat`).
     const appOfPage = () => (location.pathname.match(/\/app\/(\d+)/) || [])[1] || '';
+    // A game's pictures as the store has them now. Newer games keep each picture in a folder of
+    // its own, named by a hash (…/apps/<id>/<hash>/library_hero.jpg), and what is left at the
+    // plain address is an older picture or nothing (#46). The store's own API lists the current
+    // ones; it is asked once per game and the answer kept for the session. Now and then the
+    // question fails at once, with no answer at all (measured: in 25 ms, and fine half a second
+    // later), so it is asked a second time. If both fail, or the answer takes longer than a second
+    // and a half, the plain addresses stand; an answer that comes later is kept for the next visit.
+    const storeAssets = id => {
+      const dir = `https://shared.steamstatic.com/store_item_assets/steam/apps/${id}/`;
+      const plain = { hero: dir + 'library_hero.jpg', logo: dir + 'logo.png', capsule: dir + 'library_600x900_2x.jpg', header: dir + 'header.jpg' };
+      const key = 'gd-assets-' + id;
+      try {
+        const kept = JSON.parse(sessionStorage.getItem(key) || 'null');
+        if (kept && kept.hero) return Promise.resolve(kept);
+      } catch (e) { /* asked anew */ }
+      const input = { ids: [{ appid: +id }], context: { language: 'english', country_code: 'US' }, data_request: { include_assets: true } };
+      const url = 'https://api.steampowered.com/IStoreBrowseService/GetItems/v1?input_json=' + encodeURIComponent(JSON.stringify(input));
+      const get = () => fetch(url).then(r => { if (!r.ok) throw new Error('GetItems ' + r.status); return r.json(); });
+      const ask = get()
+        .catch(() => new Promise(res => setTimeout(res, 400)).then(get))
+        .then(j => {
+          const a = j.response.store_items[0].assets;
+          const at = n => n ? 'https://shared.steamstatic.com/store_item_assets/' + a.asset_url_format.replace('${FILENAME}', n) : '';
+          const got = {
+            hero: at(a.library_hero) || plain.hero,
+            logo: at(a.library_logo) || plain.logo,
+            capsule: at(a.library_capsule_2x || a.library_capsule) || plain.capsule,
+            header: at(a.header) || plain.header,
+            stamp: a.last_modified || 0,
+          };
+          try { sessionStorage.setItem(key, JSON.stringify(got)); } catch (e) { /* not kept */ }
+          return got;
+        });
+      return Promise.race([ask, new Promise(res => setTimeout(() => res(plain), 1500))]).catch(() => plain);
+    };
+    // A game's logo. The store's answer above has none, and the plain logo.png holds whatever logo
+    // the game had before its pictures moved to hashed folders: an out-of-date one for about half
+    // the games, nothing for others. The client knows the current one, for any game, owned or not:
+    // the page asks the main window (desk there) and waits up to four seconds for its answer.
+    // The answer is kept in localStorage (gd-app-logos, the 400 last games) for as long as the
+    // store's stamp on the game's pictures stays the same, so a game is asked about once.
+    const LOGOS = 'gd-app-logos';
+    const keptLogos = () => { try { const v = JSON.parse(localStorage.getItem(LOGOS) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
+    const keptLogo = (id, stamp) => {
+      const e = keptLogos().find(x => Array.isArray(x) && x[0] === id);
+      return e && (!stamp || !e[2] || e[2] === stamp) ? String(e[1] || '') : '';
+    };
+    const keepLogo = (id, url, stamp) => {
+      try {
+        const list = keptLogos().filter(x => !Array.isArray(x) || x[0] !== id);
+        list.push([id, url, stamp || 0]);
+        localStorage.setItem(LOGOS, JSON.stringify(list.slice(-400)));
+      } catch (e) { /* asked again next time */ }
+    };
+    // A question to the main window, answered there by `desk`. They go one at a time, as the seat
+    // hears for one: the next waits for the answer, or for the end of the wait. `read` takes the
+    // answer out of what the window sends, or gives undefined when it is not the one asked for.
+    const askMain = (() => {
+      const line = [];
+      let busy = false;
+      const next = () => {
+        const q = busy ? null : line.shift();
+        if (!q) return;
+        busy = true;
+        put(q, v => { busy = false; q.done(v); next(); });
+      };
+      const put = ({ topic, args, read }, done) => {
+        let over = false, t = 0, tries = 0;
+        const end = v => {
+          if (over) return;
+          over = true;
+          clearTimeout(t);
+          seat.done();
+          done(v);
+        };
+        const hear = (msg, said) => {
+          if (msg !== topic) return;
+          let a = null;
+          try { a = JSON.parse(said); } catch (e) { return; }
+          const v = a ? read(a) : undefined;
+          if (v !== undefined) end(v);
+        };
+        // The question goes once the theme is seated (tried a quarter of a second apart, for three
+        // seconds), after the page has loaded. A frame's listener reaches the client a moment after
+        // it sits down: asked at once, the answer comes back before it and is lost (measured; half a
+        // second later it arrives). So from a frame the question waits 0.6 s, and goes once more
+        // 1.5 s later if nothing has come. Four seconds without an answer end the wait.
+        const go = () => {
+          if (over) return;
+          const from = seat.listen(hear);
+          if (!from) {
+            if (++tries < 12) t = setTimeout(go, 250); else end(null);
+            return;
+          }
+          const ask = () => {
+            if (over) return;
+            try { seat.post(topic + '?', JSON.stringify(args)); } catch (e) { end(null); }
+          };
+          const first = from === 'frame' ? 600 : 0;
+          t = setTimeout(() => end(null), first + 4000);
+          setTimeout(ask, first);
+          setTimeout(ask, first + 1500);
+        };
+        if (document.readyState === 'complete') go();
+        else {
+          let gone = false;
+          const once = () => { if (!gone) { gone = true; go(); } };
+          addEventListener('load', once, { once: true });
+          setTimeout(once, 8000);
+        }
+      };
+      return (topic, args, read) => new Promise(done => {
+        if (!seat) { done(null); return; }
+        line.push({ topic, args, read, done });
+        next();
+      });
+    })();
+    // the logo's address; '' leaves the plain one
+    const askLogo = id => askMain('GlassDusk.logo', { appid: Number(id) }, a =>
+      (String(a.appid) !== id ? undefined : typeof a.logo === 'string' && /^https:\/\//.test(a.logo) ? a.logo : '')).then(u => u || '');
+    // What this PC is made of, for the requirements on a game's page (gameParts): the client knows,
+    // a page does not. Asked once in ten minutes at most, as the room on the disks changes.
+    const askPc = () => {
+      const KEY = 'gd-pc';
+      try {
+        const kept = JSON.parse(sessionStorage.getItem(KEY) || 'null');
+        if (kept && kept.pc && Date.now() - kept.at < 600000) return Promise.resolve(kept.pc);
+      } catch (e) { /* asked anew */ }
+      return askMain('GlassDusk.pc', {}, a => (typeof a.os === 'string' ? a : undefined)).then(pc => {
+        if (pc) try { sessionStorage.setItem(KEY, JSON.stringify({ at: Date.now(), pc })); } catch (e) { /* not kept */ }
+        return pc;
+      });
+    };
+    // A logo as the poster shows it. Logo files often carry wide clear margins: the picture is
+    // cut to what is drawn in it, so that the logo stands at its full size beside the cover. Some
+    // logos come with a soft glow that runs out to the picture's edge (Hades II's current one
+    // does): over the scene that edge then shows as a line. When an edge of the logo is mostly glow
+    // (neither clear nor solid), the glow is faded out toward every edge; what is solid stays as it
+    // is. The logo comes with CORS, so it can be read; the result is a blob of the page's own, with
+    // its proportions. Anything that fails leaves the logo as it came.
+    const shaped = img => new Promise(done => {
+      try {
+        const w0 = img.naturalWidth, h0 = img.naturalHeight;
+        if (!w0 || !h0 || w0 * h0 > 4e6) { done(null); return; }
+        const c0 = document.createElement('canvas');
+        c0.width = w0; c0.height = h0;
+        const g0 = c0.getContext('2d', { willReadFrequently: true });
+        g0.drawImage(img, 0, 0);
+        const d0 = g0.getImageData(0, 0, w0, h0).data;
+        let top = h0, left = w0, right = -1, bottom = -1;
+        for (let y = 0; y < h0; y++) {
+          for (let x = 0; x < w0; x++) {
+            if (d0[(y * w0 + x) * 4 + 3] > 8) {
+              if (y < top) top = y;
+              if (y > bottom) bottom = y;
+              if (x < left) left = x;
+              if (x > right) right = x;
+            }
+          }
+        }
+        if (right < 0) { done(null); return; }
+        const w = right - left + 1, h = bottom - top + 1;
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        const g = c.getContext('2d', { willReadFrequently: true });
+        g.drawImage(c0, left, top, w, h, 0, 0, w, h);
+        const px = g.getImageData(0, 0, w, h), d = px.data;
+        const alpha = (x, y) => d[(y * w + x) * 4 + 3];
+        const glowy = (n, at) => {
+          let soft = 0;
+          for (let i = 0; i < n; i++) { const a = at(i); if (a > 4 && a < 160) soft++; }
+          return soft / n >= .3;
+        };
+        if (glowy(w, x => alpha(x, 0)) || glowy(w, x => alpha(x, h - 1)) ||
+            glowy(h, y => alpha(0, y)) || glowy(h, y => alpha(w - 1, y))) {
+          const band = Math.max(8, Math.round(Math.min(w, h) * .14));
+          for (let y = 0; y < h; y++) {
+            for (let x = 0; x < w; x++) {
+              const edge = Math.min(x, y, w - 1 - x, h - 1 - y);
+              if (edge >= band) continue;
+              const i = (y * w + x) * 4 + 3, a = d[i];
+              if (!a) continue;
+              let f = edge / band;
+              f = f * f * (3 - 2 * f);
+              const k = Math.min(1, Math.max(0, (a - 110) / 110));
+              d[i] = Math.round(a * (f + (1 - f) * k));
+            }
+          }
+          g.putImageData(px, 0, 0);
+        }
+        c.toBlob(b => done(b ? { url: URL.createObjectURL(b), ratio: w / h } : null), 'image/png');
+      } catch (e) { done(null); }
+    });
     const appid = appOfPage();
     if (appid) {
-      const url = `https://shared.steamstatic.com/store_item_assets/steam/apps/${appid}/library_hero.jpg`;
-      root.style.setProperty('--gd-art', `url("${url}")`);
+      // the plain address at once, for the blurred ground; the current picture, if it differs, a
+      // moment later. The accent is taken once, from the picture that stays.
+      const plainHero = `https://shared.steamstatic.com/store_item_assets/steam/apps/${appid}/library_hero.jpg`;
+      root.style.setProperty('--gd-art', `url("${plainHero}")`);
       const flag = () => document.body && document.body.classList.add('gd-art');
       if (document.body) flag(); else addEventListener('DOMContentLoaded', flag);
       // the colour of a game's art holds only while the address is still that game's, should the
@@ -436,13 +3661,60 @@
           root.style.removeProperty('--gd-accent-ink');
         }
       };
-      const img = new Image();
-      img.crossOrigin = 'anonymous';
-      img.onload = () => {
-        const picked = accentFrom(img);
-        if (picked) { own = [picked.accent, picked.ink]; wear(); }
-      };
-      img.src = url;
+      // asked at once when the game has no logo kept at all, not after the store's answer
+      const early = keptLogo(appid, 0) ? null : askLogo(appid);
+      storeAssets(appid).then(art => {
+        if (art.hero !== plainHero) root.style.setProperty('--gd-art', `url("${art.hero}")`);
+        // css/store/app.css draws the scene and the poster only over art that is there: a game
+        // with none of its own (most DLC) keeps Steam's top. The cover and the logo come in once
+        // they have loaded; a logo that does not load leaves the plain one to try.
+        const hero = new Image();
+        hero.onload = () => root.classList.add('gd-app-art');
+        hero.onerror = () => root.classList.add('gd-app-bare');
+        hero.src = art.hero;
+        const cover = new Image();
+        cover.onload = () => {
+          root.style.setProperty('--gd-app-capsule', `url("${art.capsule}")`);
+          root.classList.add('gd-app-cover');
+        };
+        cover.src = art.capsule;
+        // read with CORS first, to be cut and for the glow (see `shaped`); a picture that will
+        // not come that way is asked for once more as a plain one
+        const showLogo = (url, plain) => {
+          const logo = new Image();
+          if (!plain) logo.crossOrigin = 'anonymous';
+          const wear = (u, ratio) => {
+            root.style.setProperty('--gd-app-logo', `url("${u}")`);
+            if (ratio > 0) root.style.setProperty('--gd-app-logo-ratio', String(Math.round(ratio * 1000) / 1000));
+            root.classList.add('gd-app-logo');
+          };
+          const natural = () => logo.naturalWidth / (logo.naturalHeight || 1);
+          logo.onload = () => {
+            if (plain) wear(url, natural());
+            else shaped(logo).then(s => { if (s) wear(s.url, s.ratio); else wear(url, natural()); });
+          };
+          logo.onerror = () => {
+            if (!plain) showLogo(url, true);
+            else if (url !== art.logo) showLogo(art.logo);
+          };
+          logo.src = url;
+        };
+        const kept = keptLogo(appid, art.stamp);
+        if (kept) showLogo(kept);
+        else {
+          (early || askLogo(appid)).then(url => {
+            if (url) keepLogo(appid, url, art.stamp);
+            showLogo(url || art.logo);
+          });
+        }
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+          const picked = accentFrom(img);
+          if (picked) { own = [picked.accent, picked.ink]; wear(); }
+        };
+        img.src = art.hero;
+      });
       addEventListener('popstate', wear);
       try { window.navigation.addEventListener('navigatesuccess', wear); } catch (e) { /* popstate alone */ }
     }
@@ -790,6 +4062,66 @@
       return m ? m[1] : '';
     } catch (e) { return ''; }
   };
+  // The answers to a game's store page (askMain there). It asks for the game's logo: the client's
+  // details for the game name the current one, and the client fetches them for any game. And it
+  // asks what this PC is made of, for the system requirements: the system, the processor, the
+  // memory, the graphics card and the room on the disks Steam installs to, and nothing that names
+  // the PC or its owner. Only store.steampowered.com's game pages are answered.
+  // The page is in the main window's web view, and that view hears it ('message': its listeners add
+  // up, unlike the page's seat) and carries the answer back. Listened for from the main window
+  // only, on the view it has now; taken off when the window goes.
+  let deskView = null, deskHear = null;
+  const pcParts = async o => {
+    const pc = { os: '', disks: [] };
+    try {
+      const s = await o.SteamClient.System.GetSystemInfo();
+      Object.assign(pc, { os: s.sOSName || '', cpu: (s.sCPUName || '').trim(), hz: s.nCPUHz || 0, cores: s.nCPUPhysicalCores || 0,
+        threads: s.nCPULogicalCores || 0, ramMB: s.nSystemRAMSizeMB || 0, gpu: s.sVideoCardName || '', vramMB: s.nVideoRAMSizeMB || 0 });
+    } catch (e) { /* no such call in this client: no card */ }
+    try {
+      for (const f of await o.SteamClient.InstallFolder.GetInstallFolders()) {
+        const at = String(f.strDriveName || '');
+        const drive = /^[a-z]:/i.test(at) ? at.slice(0, 2).toUpperCase() : (at.split('/').filter(Boolean).pop() || at).slice(0, 10);
+        if (f.bIsMounted === false || !drive || pc.disks.some(d => d.drive === drive)) continue;
+        pc.disks.push({ drive, free: Number(f.nFreeSpace) || 0, def: !!f.bIsDefaultFolder });
+      }
+    } catch (e) { /* the parts without the disks */ }
+    return pc;
+  };
+  const desk = () => {
+    if (!isMain) return;
+    let o = null, view = null;
+    try { o = shared(); view = o && o.MainWindowBrowserManager && o.MainWindowBrowserManager.m_browser; } catch (e) { return; }
+    if (!view || view === deskView || typeof view.on !== 'function') return;
+    if (deskView) { try { deskView.off('message', deskHear); } catch (e) { /* gone with its page */ } }
+    deskView = view;
+    const answer = (topic, what) => { try { view.PostMessage(topic, JSON.stringify(what)); } catch (e) { /* the view has gone */ } };
+    const tellLogo = args => {
+      let id = 0;
+      try { id = Number(JSON.parse(args).appid); } catch (e) { return; }
+      if (!(id > 0)) return;
+      const s = o.appDetailsStore;
+      const send = () => {
+        let file = '';
+        try { file = s.GetAppDetails(id).libraryAssets.strLogoImage || ''; } catch (e) { /* not known */ }
+        answer('GlassDusk.logo', { appid: id, logo: !file ? '' : /^https:\/\//.test(file) ? file : `${CDN(id)}/${file}` });
+      };
+      let ask = null;
+      try { if (!s.GetAppDetails(id)) ask = s.RequestAppDetails(id); } catch (e) { /* no such store: nothing to tell */ }
+      if (!ask) { send(); return; }
+      Promise.race([ask, new Promise(r => setTimeout(r, 3500))]).then(send, send);
+    };
+    deskHear = (msg, args, from) => {
+      if (!/^https:\/\/store\.steampowered\.com\/app\//.test(from || '')) return;
+      if (msg === 'GlassDusk.logo?') tellLogo(args);
+      else if (msg === 'GlassDusk.pc?') pcParts(o).then(pc => answer('GlassDusk.pc', pc));
+    };
+    try { view.on('message', deskHear); } catch (e) { deskView = null; }
+  };
+  addEventListener('pagehide', () => {
+    if (deskView) { try { deskView.off('message', deskHear); } catch (e) { /* already gone */ } }
+    deskView = null;
+  });
   const webPicks = new Map();   // appid → its pair from the store's art (undefined while it loads, null for none)
   const learnWeb = id => {
     if (webPicks.has(id)) return;
@@ -2686,6 +6018,7 @@
     try { friendsPanel(); } catch (e) { /* the plugin keeps its own place */ }
     try { listTuck(); } catch (e) { /* the list stays where it is */ }
     try { pinButton(); } catch (e) { /* the pin is a bonus */ }
+    try { desk(); } catch (e) { /* store pages keep the plain logo */ }
     try { rememberGamesForSignIn(); } catch (e) { /* the sign-in screen falls back to dusk */ }
     rememberHeroesForSignIn().catch(() => { /* the sign-in screen falls back to dusk */ });
     const want = wantedArt();

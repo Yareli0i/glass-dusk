@@ -1,0 +1,2 @@
+/* Store: front page → Steam: Steam's own front page in the theme's colours. js/dusk.js reads the variable there. */
+:root { --gd-front: steam; }

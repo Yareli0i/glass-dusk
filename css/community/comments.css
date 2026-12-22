@@ -1,0 +1,38 @@
+/* Glass Dusk — a thread of comments: the profile's, a topic's, an item's. */
+
+html.DesktopUI {
+
+/* all the comments of a profile, a page of their own */
+#BG_bottom.maincontent:has(> div > .profile_leftcol > .commentthread_area, > .profile_leftcol > .commentthread_area) { box-sizing: border-box; width: min(960px, 100% - 48px); max-width: none; margin: 0 auto; padding: 22px 26px; border-radius: 22px; background: var(--gd-com-glass); box-shadow: var(--gd-com-line); > div, .profile_leftcol { float: none; width: auto; margin: 0; padding: 0; } }
+
+.commentthread_area { font: 14px/1.5 "Motiva Sans", Arial, sans-serif; }
+.commentthread_header { padding: 0 0 12px; background: none; }
+.commentthread_header_and_count { display: flex; align-items: center; justify-content: space-between; margin: 0; line-height: 30px; }
+.commentthread_header_label { color: var(--gd-ink); font: 500 16px/30px "Motiva Sans", Arial, sans-serif; text-transform: none; }
+.commentthread_count, .commentthread_count_label, .commentthread_paging { float: none; color: var(--gd-ink-soft); }
+.commentthread_paging { display: flex; align-items: center; margin: 0; padding: 0; background: none; .commentthread_pagelinks_ctn { float: none; margin-inline-start: auto; } }
+.commentthread_allcommentslink { float: none; font: 13px/1.5 "Motiva Sans", Arial, sans-serif; color: var(--gd-ink-soft); &:hover { color: var(--gd-ink); } }
+.commentthread_pagelink { padding: 0 4px; color: var(--gd-ink-soft); &.active { color: var(--gd-ink); font-weight: 600; } }
+
+/* the field */
+.commentthread_entry { margin: 0 0 14px; padding: 0; background: none; }
+.commentthread_user_avatar { margin: 0 12px 0 0; }
+:is(.commentthread_user_avatar, .commentthread_comment_avatar) { box-sizing: border-box; padding: 0; border: 0; background: none; box-shadow: none; > a img, > img { border-radius: 10px; } }
+.commentthread_entry_quotebox { min-height: 38px; box-sizing: border-box; padding: 9px 14px; border: 0; border-radius: 14px; background: var(--gd-field); box-shadow: none; transition: box-shadow .16s ease; &:focus-within { box-shadow: 0 0 0 2px var(--gd-accent); } }
+textarea.commentthread_textarea { display: block; width: 100%; margin: 0; padding: 0; border: 0; outline: 0; background: none !important; box-shadow: none; color: var(--gd-ink); font: 14px/1.45 "Motiva Sans", Arial, sans-serif; }
+.commentthread_entry_submitlink { margin: 10px 0 0; }
+.commentthread_entry_error { color: #ff9d8a; &:empty { display: none; } }
+
+/* one comment */
+.commentthread_comment_container { background: none; }
+.commentthread_comments { margin: 0; }
+.commentthread_comment { box-sizing: border-box; margin: 0; padding: 14px 0; border: 0; border-top: 1px solid rgba(255, 255, 255, .07); background: none; }
+.commentthread_comment_content { font-size: 14px; }
+.commentthread_comment_text { padding: 4px 0 0; padding-inline-start: 52px; color: var(--gd-ink); font: 14px/1.55 "Motiva Sans", Arial, sans-serif; a { color: var(--gd-ink); text-decoration: underline; text-decoration-color: rgba(255, 255, 255, .35); text-underline-offset: 3px; } }
+.commentthread_author_link, .commentthread_author_link bdi { color: var(--gd-ink); font-weight: 500; }
+.commentthread_comment_timestamp { color: var(--gd-ink-faint); font-size: 12.5px; }
+.commentthread_comment_actions .actionlink { opacity: .75; &:hover { opacity: 1; background: none; } }
+.commentthread_comment blockquote.bb_blockquote { margin: 8px 0; padding: 10px 14px; border: 0; border-radius: 12px; background: rgba(255, 255, 255, .06); }
+.commentthread_allcommentslink { font-family: "Motiva Sans", Arial, sans-serif; }
+
+}

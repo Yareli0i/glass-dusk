@@ -1,0 +1,230 @@
+/* Glass Dusk — what the community's pages share: the ground, the bar, buttons, fields, tabs,
+   menus, dialogs, comments, the small header of the profile's pages, the footer.
+   html.DesktopUI is the desktop client: Big Picture's browser gets nothing from here. The
+   workshop's home is an old page that carries no such class: it is told by its body. */
+
+:root {
+  --gd-community: theme;
+  --gd-com-glass: rgba(26, 29, 43, .86);
+  --gd-com-pop: rgba(24, 27, 40, .98);
+  --gd-com-line: inset 0 0 0 1px rgba(255, 255, 255, .06);
+  --gd-com-gold: #e3b655;
+  --gd-com-wide: min(1520px, 100% - 48px);
+}
+
+html:is(.DesktopUI, :has(> body.chromeless)) {
+
+/* ═══════════════ the ground ═══════════════ */
+
+& { background: var(--gd-night); }
+:is(body, .responsive_page_frame, .responsive_page_content, .responsive_page_template_content) { background: none; }
+/* the store's ground: the dusk of the Colors tab, darker to its edges */
+body {
+  color: var(--gd-ink-soft);
+  font-family: "Motiva Sans", Arial, Helvetica, sans-serif;
+}
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 80% at 50% 0%, rgba(0, 0, 0, .4), transparent 72%),
+    linear-gradient(180deg, rgba(0, 0, 0, .4), rgba(0, 0, 0, .14) 40%, rgba(0, 0, 0, .58));
+}
+:is(a, button, input, textarea, select, [tabindex]):focus-visible { outline: 2px solid var(--gd-accent); outline-offset: 2px; }
+
+/* ═══════════════ the bar (js/dusk.js, `community`) ═══════════════ */
+
+.gd-cb {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  box-sizing: border-box;
+  width: var(--gd-com-wide);
+  height: 50px;
+  margin: 14px auto 0;
+  padding: 0 8px 0 10px;
+  border-radius: 999px;
+  background: rgba(24, 27, 40, .72);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07);
+  font: 500 14px/1.35 "Motiva Sans", Arial, Helvetica, sans-serif;
+  text-align: left;
+  white-space: nowrap;
+}
+/* its place is kept until the script has put it in */
+&:not(.gd-com) :is(#responsive_page_template_content, #ig_bottom) { padding-top: 64px; }
+.gd-cb a { color: var(--gd-ink-soft); text-decoration: none; transition: color .16s ease; }
+.gd-cb a:first-child { margin-left: 10px; }
+.gd-cb a:hover { color: var(--gd-ink); }
+.gd-cb a[aria-current=page] { margin: 0 -4px; padding: 7px 16px; border-radius: 999px; background: var(--gd-accent); color: var(--gd-accent-ink); }
+.gd-cb a[aria-current=page]:first-child { margin-left: 0; }
+.gd-cb form {
+  display: flex;
+  flex: 0 1 300px;
+  align-items: center;
+  gap: 9px;
+  box-sizing: border-box;
+  min-width: 150px;
+  height: 34px;
+  margin: 0 0 0 auto;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .08);
+  color: var(--gd-ink-faint);
+}
+.gd-cb form:focus-within { box-shadow: 0 0 0 2px var(--gd-accent); }
+.gd-cb form svg { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.gd-cb input { all: unset; flex: 1; min-width: 0; color: var(--gd-ink); font-weight: 400; }
+.gd-cb input::placeholder { color: var(--gd-ink-faint); font-style: normal; }
+
+/* ═══════════════ whose page it is ═══════════════ */
+
+/* The picture, the name and under it the page's own name. Steam has three markups for it: the
+   friends' pages, the small header (badges, inventory, reviews) and the header of the content. */
+:is(.profile_small_header_bg, .friends_header_bg) { width: var(--gd-com-wide); max-width: none; height: auto; margin: 26px auto 22px; background: none; }
+.profile_small_header_texture { display: flex; align-items: center; gap: 18px; max-width: none; height: auto; min-height: 68px; margin: 0; background: none; }
+.profile_small_header_avatar { position: static; }
+.profile_small_header_text { position: static; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; max-height: none; overflow: visible; color: var(--gd-ink); }
+.profile_small_header_name { flex: 1 0 100%; font-size: 15px; line-height: 1.4; a { color: var(--gd-ink-soft) !important; &:hover { color: var(--gd-ink) !important; } } }
+.profile_small_header_name + .profile_small_header_arrow { display: none; }
+.profile_small_header_arrow { color: var(--gd-ink-faint); font-size: 24px; }
+.profile_small_header_location { color: var(--gd-ink); font: 300 32px/1.2 "Motiva Sans", Arial, sans-serif; }
+.profile_small_header_additional { position: static; margin-inline-start: auto; }
+.friends_header_container { margin: 0; }
+.friends_header_ctn { align-items: center; margin: 0; overflow: visible; }
+.friends_header_name { padding: 0; margin-inline-start: 18px; font: 300 32px/1.2 "Motiva Sans", Arial, sans-serif; a { color: var(--gd-ink); } }
+.friends_header_avatar img, .profile_small_header_avatar .playerAvatar > :is(img, picture) img { border-radius: 14px; box-shadow: none; }
+.profile_small_header_avatar .playerAvatar { box-sizing: border-box; padding: 0; border: 0; background: none; box-shadow: none; }
+
+/* ═══════════════ buttons ═══════════════ */
+
+/* Steam's button is a coloured edge around a coloured span; both are one pill here. Sizes stay
+   Steam's: its rows are measured by them. */
+:is([class*="btn_green_"], [class*="btn_darkblue_"], [class*="btn_blue_"], [class*="btn_grey_"], [class*="btnv6_"], [class*="btn_darkred_"], .btn_black, .btn_profile_action):is(a, button, div, span, input) {
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .1);
+  color: var(--gd-ink) !important;
+  text-shadow: none;
+  text-transform: none;
+  box-shadow: none;
+  transition: background .16s ease, filter .16s ease, color .16s ease;
+  > span { border-radius: 999px; background: none; color: inherit; box-shadow: none; text-shadow: none; text-transform: none; font-family: "Motiva Sans", Arial, Helvetica, sans-serif; }
+  /* Steam leaves the small ones 5 px at the sides, too little for a round end */
+  &:is([class*="btn_small_thin"], [class*="btn_small_tall"]) > span { padding: 0 12px; }
+  &:not(.btn_disabled, :disabled, .btn_active, .active):hover { background: rgba(255, 255, 255, .2); color: #fff !important; > span { background: none; box-shadow: none; } }
+}
+:is([class*="btn_green_"], [class*="btn_darkblue_"], [class*="btn_blue_"], [class*="btnv6_green_"], .btn_active):is(a, button, div, span, input) {
+  background: var(--gd-accent) !important;
+  color: var(--gd-accent-ink) !important;
+  > span { background: none !important; color: inherit !important; }
+  &:not(.btn_disabled, :disabled):hover { background: var(--gd-accent) !important; filter: brightness(1.12); color: var(--gd-accent-ink) !important; }
+}
+[class*="btn_darkred_"]:is(a, button, div, span) { background: rgba(214, 73, 73, .34); }
+:is(.btn_disabled, :disabled)[class*="btn"] { opacity: .45; }
+/* the buttons and fields of Steam's newer pages */
+.DialogButton {
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .1);
+  color: var(--gd-ink);
+  text-transform: none;
+  letter-spacing: 0;
+  &:not(.Disabled, :disabled):hover { background: rgba(255, 255, 255, .2); color: #fff; }
+  &.Primary { background: var(--gd-accent); color: var(--gd-accent-ink); }
+  &.Primary:not(.Disabled, :disabled):hover { background: var(--gd-accent); color: var(--gd-accent-ink); filter: brightness(1.12); }
+}
+.DialogInput { border-radius: 12px; background: var(--gd-field); box-shadow: none; color: var(--gd-ink); }
+.ico_hover:hover .ico16 { background-position-y: revert; }
+.pagebtn {
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .1);
+  color: var(--gd-ink);
+  &:not(.disabled):hover { background: rgba(255, 255, 255, .2); color: #fff; }
+  &.disabled { opacity: .4; }
+}
+
+/* ═══════════════ the kinds: content, reviews, workshop, forums ═══════════════ */
+
+.sectionTabs { display: flex; flex-wrap: wrap; gap: 8px; height: auto; margin: 0; padding: 0; border: 0; }
+:is(.sectionTab, .group_tab), :is(.sectionTab, .group_tab).active {
+  float: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .07);
+  > span { display: block; padding: 0 18px; border: 0; background: none; color: var(--gd-ink-soft); font: 500 14px/36px "Motiva Sans", Arial, sans-serif; letter-spacing: 0; text-transform: none; }
+  &:hover { background: rgba(255, 255, 255, .14); > span { color: var(--gd-ink); } }
+}
+:is(.sectionTab, .group_tab).active { background: var(--gd-accent); > span { color: var(--gd-accent-ink); } &:hover { background: var(--gd-accent); > span { color: var(--gd-accent-ink); } } }
+
+/* ═══════════════ fields and menus ═══════════════ */
+
+:is(input[type=text], input[type=search], input:not([type]), textarea, select):not(.gd-cb *) {
+  border: 0;
+  border-radius: 10px;
+  background-color: var(--gd-field);
+  box-shadow: none;
+  color: var(--gd-ink);
+  font-family: "Motiva Sans", Arial, Helvetica, sans-serif;
+  font-style: normal;
+}
+:is(input, textarea)::placeholder { color: var(--gd-ink-faint) !important; font-style: normal !important; }
+/* Steam's own drop-down (inventory, reviews): a button and a list under it */
+:is(.dselect_container button.trigger.trigger, button#inventory_more_trigger.trigger) { box-sizing: border-box; min-height: 32px; padding: 0 32px 0 16px; border: 0; border-radius: 999px; background: rgba(255, 255, 255, .1) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23a7aec0' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5'/%3E%3C/svg%3E") no-repeat right 14px center / 11px; box-shadow: none; color: var(--gd-ink); font: 500 13.5px/32px "Motiva Sans", Arial, sans-serif; &:hover, &.activetrigger { background-color: rgba(255, 255, 255, .2); color: #fff; } }
+.dropcontainer ul { border: 0; border-radius: 14px; background: var(--gd-com-pop); box-shadow: 0 18px 44px rgba(0, 0, 0, .55), inset 0 0 0 1px rgba(255, 255, 255, .08); li, a { background: none; } a { color: var(--gd-ink-soft); } :is(a:hover, .highlighted_selection) { background: rgba(255, 255, 255, .1); color: var(--gd-ink); } }
+select option { background: #181b28; color: #eef1f8; }
+:is(.popup_block, .popup_block_new, .filterselect_options, .statsselect_options, .sharedfiles_filterselect_options, [id*="_options"].popup_block) {
+  overflow: hidden;
+  border: 0;
+  border-radius: 14px;
+  background: var(--gd-com-pop) !important;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, .55), inset 0 0 0 1px rgba(255, 255, 255, .08) !important;
+  color: var(--gd-ink);
+}
+.popup_body, .popup_menu { border: 0; background: none; box-shadow: none; }
+:is(.popup_menu_item, .popup_menu a.popup_menu_item) { border-radius: 9px; color: var(--gd-ink-soft); &:hover { background: rgba(255, 255, 255, .1); color: var(--gd-ink); } }
+
+/* ═══════════════ hovers and dialogs ═══════════════ */
+
+.community_tooltip {
+  border-radius: 10px;
+  background: var(--gd-com-pop);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .5), inset 0 0 0 1px rgba(255, 255, 255, .08);
+  color: var(--gd-ink);
+}
+.newmodal {
+  border-radius: 20px;
+  overflow: hidden;
+  background: var(--gd-com-pop);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .65), inset 0 0 0 1px rgba(255, 255, 255, .08);
+  :is(.modal_top_bar) { height: 0; background: none; }
+  :is(.newmodal_header_border, .newmodal_header, .newmodal_content_border, .newmodal_content) { border: 0; background: none; box-shadow: none; }
+  .newmodal_header { padding: 20px 26px 6px; }
+  .title_text { color: var(--gd-ink); font: 300 24px/1.25 "Motiva Sans", Arial, sans-serif; letter-spacing: 0; text-transform: none; text-shadow: none; }
+  .newmodal_content { padding: 12px 26px 24px; color: var(--gd-ink-soft); }
+}
+.newmodal_background { background: #06080e !important; }
+/* a picture, a guide or a review opened over the page */
+#modalContent.modal_frame { overflow: hidden; border-radius: 20px; background: #0c101d; box-shadow: 0 30px 80px rgba(0, 0, 0, .65), inset 0 0 0 1px rgba(255, 255, 255, .08); }
+#modalContentTitleBar { background: none; color: var(--gd-ink-soft); }
+
+/* ═══════════════ the footer ═══════════════ */
+
+#footer {
+  position: static;
+  box-sizing: border-box;
+  width: auto;
+  margin: 60px auto 26px;
+  padding: 0 24px;
+  background: none;
+  text-align: center;
+  &, a, .link_ssa, .copyright { color: var(--gd-ink-faint); font: 12.5px/1.7 "Motiva Sans", Arial, sans-serif; }
+  a:hover { color: var(--gd-ink); }
+  :is(.btn_medium, .responsive_optin_link, .rule, #footerLogo, .footer_content > img) { display: none; }
+}
+
+}

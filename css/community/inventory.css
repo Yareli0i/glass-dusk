@@ -1,0 +1,96 @@
+/* Glass Dusk — the inventory: the games at the side, the items in the middle, the chosen item on
+   the right. The grid keeps Steam's 104 px step and its 520 px page: its script turns pages by
+   that measure. Trade offers and the inventory's history are below. */
+
+html.DesktopUI:has(body.inventory_page) {
+
+.pagecontent { padding-bottom: 40px; }
+#BG_bottom { width: var(--gd-com-wide); background: none; }
+#mainContents { position: relative; display: grid; grid-template-columns: 264px minmax(0, 1fr); gap: 0 26px; align-items: start; max-width: none; padding: 0; }
+#mainContents > :not(.tabitems_ctn, #tabcontent_inventory, #tabcontent_pendinggifts) { grid-column: 1 / -1; }
+/* Trade offers and More: beside the page's name */
+.inventory_links { position: absolute; top: -72px; right: 0; z-index: 3; margin: 0; padding: 0; }
+.inventory_rightnav { display: flex; align-items: center; gap: 8px; float: none; margin: 0; }
+
+/* ═══════════════ the games ═══════════════ */
+
+.tabitems_ctn { position: sticky; top: 20px; box-sizing: border-box; max-height: calc(100vh - 40px); margin: 0; padding: 10px; overflow-y: auto; border-radius: 20px; background: var(--gd-com-glass); box-shadow: var(--gd-com-line); scrollbar-width: none; }
+.games_list_separator { margin: 0; padding: 8px 12px 7px; border: 0; background: none; color: var(--gd-ink-faint); font: 500 13px/1.3 "Motiva Sans", Arial, sans-serif; letter-spacing: 0; text-transform: none; text-align: start; }
+.games_list_separator.actionable { border-radius: 12px; &:hover { background: rgba(255, 255, 255, .07); color: var(--gd-ink); } }
+.games_list_separator .arrow { border-width: 6px 5px 0; border-color: currentColor transparent transparent; }
+.games_list_tabs_ctn { margin: 0 0 6px; padding: 0; background: none; }
+.games_list_tabs { width: auto; padding: 0; > :is(.games_list_tab_separator, .games_list_tab_row_separator, div[style]) { display: none; } }
+.games_list_tab, a.games_list_tab, a.games_list_tab:is(.first_tab, .fourth_tab) {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  float: none;
+  width: auto;
+  margin: 1px 0;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--gd-ink-soft);
+  font-size: 14px;
+  line-height: 20px;
+  transition: background .16s ease, color .16s ease;
+  &:hover { background: rgba(255, 255, 255, .07); color: var(--gd-ink); }
+  &.active { background: var(--gd-accent); box-shadow: none; color: var(--gd-accent-ink); }
+}
+.games_list_tab_icon { flex: none; float: none; width: 26px; padding: 0; line-height: 0; img { width: 26px; height: 26px; border-radius: 7px; } }
+.games_list_tab_name { flex: 1; float: none; max-width: none; min-width: 0; }
+.games_list_tab_number { flex: none; padding: 0; font-size: 12.5px; opacity: .75; font-variant-numeric: tabular-nums; }
+.games_list_tab_failed { order: 3; float: none; width: 18px; padding: 0; line-height: 0; img { width: 18px; height: 18px; } }
+
+/* ═══════════════ the game's items ═══════════════ */
+
+#tabcontent_inventory { min-width: 0; margin: 0; padding: 22px 24px 24px; border: 0; border-radius: 22px; background: var(--gd-com-glass); box-shadow: var(--gd-com-line); }
+.view_inventory_logo { width: auto; height: auto; max-height: 69px; margin: 0 0 16px; padding: 0; img { display: block; max-height: 69px; } }
+#context_selector { margin-bottom: 14px; padding: 0; }
+:is(#context_selector, .filter_ctn, .view_inventory_page) { width: auto; }
+.filter_ctn { gap: 12px; margin: 0 0 14px; padding: 0; overflow: visible; }
+.filter_label { flex: none; color: var(--gd-ink-faint); font-size: 13.5px; }
+.filter_control_ctn { flex: 0 1 420px; }
+input.filter_search_box { height: 36px; padding: 0 16px; border: 0 !important; border-radius: 999px; background: var(--gd-field); box-shadow: none; color: var(--gd-ink); font-size: 14px; }
+#filter_clear_btn { top: 10px; right: 12px; }
+.filter_tag_button { > span { line-height: 34px; padding: 0 16px; font-size: 13.5px; } }
+.filter_tag_options { margin: 0 0 14px; padding: 16px 18px 6px; border: 0 !important; border-radius: 16px; background: rgba(255, 255, 255, .05); }
+.econ_tag_filter_category_label { margin-bottom: 4px; color: var(--gd-ink); font-size: 14px; }
+.econ_tag_filter_container { color: var(--gd-ink-soft); input { accent-color: var(--gd-accent); } }
+.econ_tag_count { color: var(--gd-ink-faint); font-size: 12px; }
+
+.view_inventory_page { display: flex; flex-flow: row-reverse wrap; justify-content: flex-end; gap: 24px; padding: 0; &[style*="none"] { display: none; } }
+.view_inventory_page .inventory_page_left { flex: none; width: 528px; }
+.view_inventory_page .inventory_page_right { flex: 1 1 340px; float: none; width: auto; min-width: 0; min-height: 540px; > div { width: 100%; } }
+.view_inventory_page.inventory_msg_ctn { justify-content: center; height: 420px; color: var(--gd-ink-soft); font: 300 22px/1.5 "Motiva Sans", Arial, sans-serif; }
+.trade_item_box { border: 0 !important; background: none; padding: 0; }
+.view_inventory_page #inventories { box-sizing: content-box; margin: 0 0 12px; }
+.itemHolder { width: 96px; height: 96px; margin: 0 8px 8px 0; border-radius: 14px; background: rgba(255, 255, 255, .045); &.disabled { background: rgba(255, 255, 255, .02); } }
+/* the item's quality is Steam's own colour, in the edge */
+.view_inventory_page .item, .view_inventory_page .item:is(.activeInfo, :hover) { box-sizing: border-box; width: 96px; height: 96px; border-width: 1.5px; border-radius: 14px; background-image: none; background-color: rgba(255, 255, 255, .07); transition: background .14s ease; img:not(.item_throbber) { width: 93px; border-radius: 12px; } }
+.view_inventory_page .item:not([style*="border-color"]) { border-color: transparent; }
+.view_inventory_page .item:hover { background-color: rgba(255, 255, 255, .16); }
+.view_inventory_page .item.activeInfo { background-color: rgba(255, 255, 255, .16); box-shadow: 0 0 0 2px var(--gd-accent); }
+#inventory_pagecontrols { display: flex; flex-direction: row-reverse; align-items: center; gap: 6px; float: none; margin-inline-end: 8px; color: var(--gd-ink-soft); font-size: 14px; .pagecontrol_element { float: none; } > div[style] { display: none; } .inventory_loading_indicator { order: 9; margin-inline-end: auto; } }
+#inventory_pagecontrols .pagebtn { min-width: 40px; height: 32px; padding: 0 14px; border: 0; line-height: 32px; }
+
+/* ═══════════════ the chosen item (Steam's newer panel, its classes are hashes) ═══════════════ */
+
+.inventory_page_right > div > div > div { --border: 0 !important; border: 0; border-radius: 20px; background: rgba(255, 255, 255, .045); > div { background: none; padding: 20px; } }
+/* a word inside the card (what it is worth in gems, where a gift can be opened): a quiet panel */
+.inventory_page_right > div > div > div > div > div[style*="--background"] { padding: 14px 16px; border: 0; border-radius: 14px; background: rgba(255, 255, 255, .055); }
+/* the stickers and charms on an item, each a link */
+.inventory_page_right a > div[style*="--background"] { border-radius: 14px; background: rgba(255, 255, 255, .055); &:hover { background: rgba(255, 255, 255, .11); } }
+/* "On Market", over the picture's corner */
+.inventory_page_right div[style*="absolute"][style*="bottom: 0"] > div > div { border-color: transparent; border-radius: 999px; background-color: var(--gd-accent); color: var(--gd-accent-ink); }
+.inventory_page_right h1 > span { --text-color: var(--gd-ink) !important; font-weight: 500; }
+.inventory_page_right img { border-radius: 12px; }
+.inventory_page_right :is(a, button)[style*="fit-content"] { height: 32px; padding: 0 16px; border-radius: 999px; background: rgba(255, 255, 255, .1); color: var(--gd-ink); line-height: 32px; &:hover { background: rgba(255, 255, 255, .2); } }
+
+.inventory_load_error { border: 0; border-radius: 16px; background: rgba(214, 73, 73, .16); color: var(--gd-ink); }
+.listed_item_help_link_ctn, .provisional_item_help_link_ctn, .provisional_trades_hl, .missing_items_in_escrow { border-radius: 16px; background: rgba(227, 182, 85, .16); color: var(--gd-ink); }
+.pending_gift { border: 0; border-radius: 18px; background-color: rgba(255, 255, 255, .06); .content { background: none; box-shadow: none; } }
+#tabcontent_pendinggifts.no_pending_gifts { border: 0; border-radius: 22px; background: var(--gd-com-glass); }
+
+}

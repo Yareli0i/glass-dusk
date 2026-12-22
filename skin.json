@@ -2,7 +2,7 @@
   "name": "Glass Dusk",
   "description": "Smoked glass over the art of the game you have open: the client takes its accent colour from that art. Styles the library, store, menus, Big Picture and the in-game overlay.",
   "author": "Yareli",
-  "version": "2.0.17",
+  "version": "2.1.0",
   "tags": [
     "Dark",
     "Glass",
@@ -705,6 +705,111 @@
               "^Steam$"
             ],
             "src": "css/options/storelist-rail.css"
+          }
+        }
+      }
+    },
+    "Store: front page": {
+      "description": "The store's front page as the theme lays it out: a scene with one game's art, sections of covers under it, your deals and a mosaic of lists, with the rest of Steam's page a button away. Steam is Steam's own page in the theme's colours. Restart Steam after changing it.",
+      "tab": "Library",
+      "default": "Theme",
+      "values": {
+        "Theme": {},
+        "Steam": {
+          "TargetCss": {
+            "affects": [
+              ".*"
+            ],
+            "src": "css/options/front-steam.css"
+          }
+        }
+      }
+    },
+    "Store: search": {
+      "description": "The store's search as a catalogue: a table with the share of good reviews, which its heads sort, and the game under the pointer beside it, or a wall of covers. Steam's filters are a button away. Steam is Steam's own page in the theme's colours. Restart Steam after changing it.",
+      "tab": "Library",
+      "default": "Theme",
+      "values": {
+        "Theme": {},
+        "Steam": {
+          "TargetCss": {
+            "affects": [
+              ".*"
+            ],
+            "src": "css/options/search-steam.css"
+          }
+        }
+      }
+    },
+    "Community: activity": {
+      "description": "The community's Activity page as the theme lays it out: a scene with the game most active among your friends this week, who is playing now, and the feed as mosaics by day, by game or by friend. Steam is Steam's own page. Restart Steam after changing it.",
+      "tab": "Library",
+      "default": "Theme",
+      "values": {
+        "Theme": {},
+        "Steam": {
+          "TargetCss": {
+            "affects": [
+              ".*"
+            ],
+            "src": "css/options/activity-steam.css"
+          }
+        }
+      }
+    },
+    "Community: pages": {
+      "description": "The community's and the profile's pages in the theme's style: home, discussions, Workshop, market, broadcasts, profile, friends, groups, content, badges and inventory. Steam leaves them as Steam draws them. Restart Steam after changing it.",
+      "tab": "Library",
+      "default": "Theme",
+      "values": {
+        "Theme": {
+          "TargetCss": {
+            "affects": [
+              "^https://steamcommunity\\.com/?([?#].*)?$",
+              "^https://steamcommunity\\.com/discussions/?([?#].*)?$",
+              "^https://steamcommunity\\.com/workshop/?([?#].*)?$",
+              "^https://steamcommunity\\.com/market(/[^?#]*)?([?#].*)?$",
+              "^https://steamcommunity\\.com/(id|profiles)/[^/?#]+/?([?#].*)?$",
+              "^https://steamcommunity\\.com/(id|profiles)/[^/?#]+/(friends|following|followingallfriends|groups)(/[^?#]*)?([?#].*)?$",
+              "^https://steamcommunity\\.com/(id|profiles)/[^/?#]+/(screenshots|images|videos|myworkshopfiles|guides)/?([?#].*)?$",
+              "^https://steamcommunity\\.com/(id|profiles)/[^/?#]+/(badges|gamecards)(/[^?#]*)?([?#].*)?$",
+              "^https://steamcommunity\\.com/(id|profiles)/[^/?#]+/(inventory|tradeoffers|inventoryhistory|tradehistory|allcomments)(/[^?#]*)?([?#].*)?$",
+              "^https://steamcommunity\\.com/(id|profiles)/[^/?#]+/(games|recommended|reviews|achievements|stats)(/[^?#]*)?([?#].*)?$"
+            ],
+            "src": "css/community/pages.css"
+          }
+        },
+        "Steam": {}
+      }
+    },
+    "Store: wishlist": {
+      "description": "A switch over the wishlist between Steam's list and a shelf of covers. Last used opens it the way you left it; List and Shelf always open it that way; Off keeps Steam's list with no switch. Restart Steam after changing it.",
+      "tab": "Library",
+      "default": "Last used",
+      "values": {
+        "Last used": {},
+        "List": {
+          "TargetCss": {
+            "affects": [
+              ".*"
+            ],
+            "src": "css/options/wishlist-list.css"
+          }
+        },
+        "Shelf": {
+          "TargetCss": {
+            "affects": [
+              ".*"
+            ],
+            "src": "css/options/wishlist-shelf.css"
+          }
+        },
+        "Off": {
+          "TargetCss": {
+            "affects": [
+              ".*"
+            ],
+            "src": "css/options/wishlist-off.css"
           }
         }
       }

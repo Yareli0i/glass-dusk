@@ -1,0 +1,181 @@
+/* Glass Dusk — friends and groups: the lists, invites, blocked people, followed players and
+   games, people from recent matches, "add a friend". Steam's markup and its own script: only
+   the look and the grid are ours. */
+
+html.DesktopUI:has(.friends_container) {
+
+.pagecontent { max-width: none; }
+.friends_container { display: grid; grid-template-columns: 264px minmax(0, 1fr); gap: 28px; align-items: start; width: var(--gd-com-wide); margin: 0 auto; font-weight: 400; }
+
+/* ═══════════════ the menu at the side ═══════════════ */
+
+.friends_nav {
+  position: sticky;
+  top: 20px;
+  min-width: 0;
+  margin: 0;
+  padding: 10px;
+  border-radius: 20px;
+  background: var(--gd-com-glass);
+  box-shadow: var(--gd-com-line);
+  h4 { padding: 12px 12px 7px; color: var(--gd-ink-faint); font: 500 13px/1.3 "Motiva Sans", Arial, sans-serif; letter-spacing: 0; text-transform: none; }
+  h4:first-child { padding-top: 6px; }
+  .hr { margin: 10px 12px 4px; border-color: rgba(255, 255, 255, .08); }
+  a { display: flex; align-items: center; gap: 8px; margin: 1px 0; padding: 9px 12px; border-radius: 12px; color: var(--gd-ink-soft); font-size: 14px; transition: background .16s ease, color .16s ease; }
+  a:hover { background: rgba(255, 255, 255, .07); color: var(--gd-ink); }
+  a.active { background: var(--gd-accent); color: var(--gd-accent-ink); }
+  a .title { flex: 1; min-width: 0; padding-inline-start: 30px; line-height: 18px; }
+  /* Steam's arrow for a menu that opens over the row on a phone */
+  a svg { display: none; }
+  .count, .em_count { float: none; order: 2; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+  .count { color: inherit; opacity: .75; }
+  .em_count { min-width: 12px; padding: 2px 6px; border-radius: 999px; background: var(--gd-accent); color: var(--gd-accent-ink); text-align: center; }
+  a.active .em_count { background: rgba(0, 0, 0, .28); }
+}
+
+/* ═══════════════ the title, the buttons, the search ═══════════════ */
+
+.friends_content { min-width: 0; margin: 0; }
+:is(.profile_friends, .profile_groups).title_bar { gap: 10px; min-height: 40px; margin: 0; padding: 0; background: none; &.pending_sent_invites { margin-top: 34px; } }
+:is(.profile_friends, .profile_groups).title { min-width: 0; margin-inline-end: auto; color: var(--gd-ink); font: 300 27px/1.3 "Motiva Sans", Arial, sans-serif; letter-spacing: 0; text-transform: none; }
+.friends_count { margin-inline-start: 4px; color: var(--gd-ink-soft); font-weight: 300; }
+.friends_limit { color: var(--gd-ink-faint); font-size: 15px; }
+.profile_friends.manage_link { margin: 0; &.active { background: var(--gd-accent); color: var(--gd-accent-ink) !important; } }
+#add_friends_button { margin: 0; }
+.searchBarContainer { margin: 14px 0 0; }
+.friend_invite_settings_link { margin: 0 0 12px; color: var(--gd-ink-faint); font-size: 13.5px; a { color: var(--gd-ink); } }
+:is(.friends_search_text_box, .groups_search_text_box, #search_players_form input[type=text]) {
+  box-sizing: border-box;
+  float: none;
+  width: min(100%, 460px);
+  height: 40px;
+  margin: 0;
+  padding: 0 16px 0 40px;
+  border-radius: 999px;
+  background: var(--gd-field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a91a6' stroke-width='1.9' stroke-linecap='round'%3E%3Cpath d='M10.5 4a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13zM15.4 15.4 20 20'/%3E%3C/svg%3E") no-repeat 15px center / 17px;
+  font-size: 14px;
+}
+.groups_search_text_box { flex: 0 1 340px; }
+
+/* managing: what is chosen and what can be done with it */
+.manage_friends_panel {
+  min-height: 0;
+  box-sizing: border-box;
+  margin-top: 14px;
+  padding: 4px 6px 14px;
+  border-radius: 18px;
+  background: var(--gd-com-glass);
+  box-shadow: var(--gd-com-line);
+  .row { margin-top: 12px; color: var(--gd-ink-soft); font-size: 13.5px; }
+  .row > .selection_type { padding: 5px 12px; border-radius: 999px; background: rgba(255, 255, 255, .08); color: var(--gd-ink); font-size: 13px; text-transform: none; &:hover { background: rgba(255, 255, 255, .16); } }
+  .dimmed { color: var(--gd-ink-faint); }
+}
+
+/* ═══════════════ people ═══════════════ */
+
+.profile_friends.search_results, .profile_friends.responsive_friendblocks { display: grid; grid-template-columns: repeat(auto-fill, minmax(262px, 1fr)); gap: 10px; margin: 4px 0 0; padding: 0; background: none; }
+/* what stands across the whole list: headings, notes, forms, invites */
+:is(.profile_friends.search_results, .profile_friends.responsive_friendblocks) > :not(.friend_block_v2) { grid-column: 1 / -1; }
+.profile_friends .state_block { display: flex; align-items: center; gap: 14px; padding: 20px 0 4px; color: var(--gd-ink-soft); font: 500 15px/1.3 "Motiva Sans", Arial, sans-serif; letter-spacing: 0; text-transform: none; &::after { content: ''; flex: 1; height: 1px; background: rgba(255, 255, 255, .08); } }
+
+.friend_block_v2 {
+  --gd-state: #767e93;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: 66px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--gd-com-glass);
+  box-shadow: var(--gd-com-line);
+  transition: background .16s ease;
+  &.online { --gd-state: #62c2ea; }
+  &.in-game { --gd-state: #8ed07a; }
+  .profile_friends & { width: auto; }
+  &:is(:hover, .in-game:hover) { background: rgba(44, 48, 70, .92); box-shadow: var(--gd-com-line); }
+  .player_avatar { flex: none; float: none; width: 46px; height: 46px; margin: 0 13px 0 10px; border: 0; }
+  .player_avatar img { display: block; width: 46px; height: 46px; border-radius: 12px; }
+  &.offline .player_avatar img { opacity: .62; }
+  /* on line, in a game or away: a dot at the picture's corner */
+  .player_avatar::after { content: ''; position: absolute; right: -3px; bottom: -3px; width: 11px; height: 11px; border: 2.5px solid #191c2a; border-radius: 50%; background: var(--gd-state); }
+  .friend_block_content { flex: 1; min-width: 0; margin: 0 12px 0 0; padding: 0; color: var(--gd-ink); font-size: 14.5px; font-weight: 500; line-height: 20px; }
+  &.offline .friend_block_content { color: var(--gd-ink-soft); }
+  :is(.friend_small_text, .friend_last_online_text, .friend_game_link) { font-size: 12.5px; font-weight: 400; line-height: 17px; }
+  .friend_last_online_text { color: var(--gd-ink-faint); }
+  :is(.friend_small_text, .friend_game_link) { color: var(--gd-state); }
+  .indicator { width: 40px; background: rgba(255, 255, 255, .08); line-height: 64px; }
+  .indicator input { accent-color: var(--gd-accent); }
+}
+.selectable.selected .indicator { background: var(--gd-accent); }
+.selectable.manage.selected { border: 0; background: rgba(70, 76, 108, .9); box-shadow: inset 0 0 0 2px var(--gd-accent); }
+.selectable_overlay { border-radius: 16px; }
+
+/* ═══════════════ groups and invites ═══════════════ */
+
+.profile_groups.search_results { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr)); gap: 12px; margin: 16px 0 0; }
+.invite_row {
+  flex-wrap: nowrap;
+  align-items: center;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 8px 14px 8px 8px;
+  border-radius: 18px;
+  background: var(--gd-com-glass);
+  box-shadow: var(--gd-com-line);
+  .invite_row_left { min-width: 0; }
+  .invite_row_content { min-width: 0; align-items: center; }
+  .invite_row_left { align-items: center; }
+  .playerAvatar { box-sizing: content-box; padding: 0; border: 0; background: none; box-shadow: none; img { display: block; border-radius: 10px; } }
+  .actions { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; text-align: end; br { display: none; } }
+  .actions a { margin: 0; font-size: 13px; }
+  .indicator { width: 48px; border-radius: 0 18px 18px 0; background: rgba(255, 255, 255, .08); line-height: 80px; }
+}
+.invite_block_name .linkTitle { color: var(--gd-ink); &:hover { color: #fff; text-decoration: none; } }
+.invite_block_details { color: var(--gd-ink-faint); font-size: 13px; }
+/* accept, ignore, block: in a row, the first of them in the accent */
+.invite_row:not(.group_block) .actions { flex-direction: row; align-items: center; > a:first-child { background: var(--gd-accent); color: var(--gd-accent-ink) !important; } }
+span.invite_action_txt { padding: 0 16px; }
+#primaryGroupBreak { display: none; }
+.group_block_medium { margin-inline-end: 14px; > div, .avatarMedium, a { display: block; height: 64px; } img { display: block; border-radius: 14px; } }
+.group_block_details { min-width: 0; }
+.group_block .groupTitle { margin: 0; font-size: 17px; line-height: 1.4; }
+.group_block .linkTitle { color: var(--gd-ink); font-weight: 500; &:hover { color: #fff; text-decoration: none; } }
+.pubGroup { margin-inline-start: 4px; color: var(--gd-ink-faint); font-size: 13px; }
+.memberRow { margin-top: 3px; color: var(--gd-ink-faint); font-size: 13px; }
+.memberRow :is(.groupMemberStat, a) { color: var(--gd-ink-soft); }
+.memberRow .membersInGame { color: #8ed07a; }
+.memberRow .membersOnline { color: #62c2ea; }
+.memberRow .infoBreak { margin: 0 3px; opacity: .5; }
+
+/* the newer "Add a friend": its classes are hashes, so its parts are told by their place */
+.friends_content > div:not(.friends_list_ctn, .groups_list_ctn, .groups_pending_ctn) > div > div {
+  > div:first-child { margin-bottom: 14px; padding: 0; background: none; color: var(--gd-ink); font: 300 27px/1.3 "Motiva Sans", Arial, sans-serif; letter-spacing: 0; text-transform: none; }
+  > div:nth-child(n + 2) { box-sizing: border-box; margin-bottom: 14px; padding: 22px 24px 24px; border-radius: 20px; background: var(--gd-com-glass); box-shadow: var(--gd-com-line); }
+  > div > h1 { color: var(--gd-ink); font-size: 17px; font-weight: 500; }
+  > div > p { color: var(--gd-ink-soft); }
+  div:has(> button.DialogButton):not(:has(> h1 ~ p)) { border-radius: 14px; background: rgba(255, 255, 255, .06); }
+}
+
+/* ═══════════════ "add a friend", notes ═══════════════ */
+
+#friends_add .title_bar { margin-bottom: 18px; }
+.invite_section_ctn {
+  margin-bottom: 16px;
+  border-radius: 20px;
+  overflow: hidden;
+  background: var(--gd-com-glass);
+  box-shadow: var(--gd-com-line);
+  color: var(--gd-ink-soft);
+  .header_row { padding: 20px 22px 0; color: var(--gd-ink); font-size: 17px; font-weight: 500; }
+  .content { padding: 10px 22px 22px; line-height: 1.5; }
+  .quickinvite_img_ctn { background-color: rgba(255, 255, 255, .04); }
+  .table_header { color: var(--gd-ink-faint); font-size: 12.5px; text-transform: none; }
+  .table { border-spacing: 0 6px; color: var(--gd-ink); }
+  .table .tr { background: rgba(255, 255, 255, .06); box-shadow: none; }
+  .table :is(.date_cell, .copy_cell, .url_cell) { border-color: rgba(255, 255, 255, .1); text-transform: none; font-size: 13px; }
+}
+.description_note { color: var(--gd-ink-faint); }
+.copy_button { background: none; }
+:is(.search_results_none, .noCoplayHistory, #search_results_sentinvites_empty) { box-sizing: border-box; margin-top: 12px; padding: 40px 24px; border: 0; border-radius: 20px; background: var(--gd-com-glass); box-shadow: var(--gd-com-line); color: var(--gd-ink-soft); font-size: 15px; text-align: center; }
+
+}

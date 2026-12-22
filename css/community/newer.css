@@ -1,0 +1,134 @@
+/* Glass Dusk — Steam's newer pages and panels (the market, the games, the inventory's item).
+   Their classes are hashes that change with every build, but their colours, corners and text all
+   come from one set of variables, so the theme speaks to them through those. */
+
+html.DesktopUI {
+  /* grounds and lines, from the page's own to the brightest */
+  --color-greyneutral-1: rgba(9, 11, 19, .62);
+  --color-greyneutral-2: rgba(13, 16, 26, .72);
+  --color-greyneutral-3: rgba(20, 23, 35, .82);
+  --color-greyneutral-4: rgba(26, 29, 43, .86);
+  --color-greyneutral-5: rgba(29, 33, 49, .9);
+  --color-greyneutral-6: #262a3d;
+  --color-greyneutral-7: #30354b;
+  --color-greyneutral-8: #3d435d;
+  --color-greyneutral-9: #4b5270;
+  --color-greyneutral-10: #6a7189;
+  --color-greyneutral-11: #98a0b5;
+  --color-greyneutral-12: #c6cbda;
+  /* Steam's blue is the accent */
+  --color-blue-1: color-mix(in srgb, var(--gd-accent) 12%, #0c1020);
+  --color-blue-2: color-mix(in srgb, var(--gd-accent) 18%, #0c1020);
+  --color-blue-3: color-mix(in srgb, var(--gd-accent) 26%, #0c1020);
+  --color-blue-4: color-mix(in srgb, var(--gd-accent) 36%, #0c1020);
+  --color-blue-5: color-mix(in srgb, var(--gd-accent) 48%, #0c1020);
+  --color-blue-6: color-mix(in srgb, var(--gd-accent) 62%, #0c1020);
+  --color-blue-7: color-mix(in srgb, var(--gd-accent) 80%, #0c1020);
+  --color-blue-8: var(--gd-accent);
+  --color-blue-9: var(--gd-accent);
+  --color-blue-10: color-mix(in srgb, var(--gd-accent) 84%, #fff);
+  --color-blue-11: color-mix(in srgb, var(--gd-accent) 52%, #fff);
+  --color-blue-12: color-mix(in srgb, var(--gd-accent) 26%, #fff);
+  /* and so is its second one: the inventory's word about gems */
+  --color-sky-1: var(--color-blue-1);
+  --color-sky-2: var(--color-blue-2);
+  --color-sky-3: var(--color-blue-3);
+  --color-sky-4: var(--color-blue-4);
+  --color-sky-5: var(--color-blue-5);
+  --color-sky-6: var(--color-blue-6);
+  --color-sky-7: var(--color-blue-7);
+  --color-sky-8: var(--color-blue-8);
+  --color-sky-9: var(--color-blue-9);
+  --color-sky-10: var(--color-blue-10);
+  --color-sky-11: var(--color-blue-11);
+  --color-sky-12: var(--color-blue-12);
+  /* the green of "sell", "buy", "add": the main button of a page, so the accent too */
+  --color-green-7: color-mix(in srgb, var(--gd-accent) 84%, #0c1020);
+  --color-green-8: var(--gd-accent);
+  --color-green-9: color-mix(in srgb, var(--gd-accent) 88%, #fff);
+  --color-text-light-title: var(--gd-ink);
+  --color-text-light-subtitle: color-mix(in srgb, var(--gd-ink) 88%, transparent);
+  --color-text-light-body: var(--gd-ink-soft);
+  --color-text-light-description: var(--gd-ink-soft);
+  --color-text-light-note: var(--gd-ink-faint);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+
+/* ═══════════════ the parts js/dusk.js marks (`newer`) ═══════════════ */
+
+[data-gd-part=page] > div:first-child { display: none; }
+[data-gd-part=plain] { background: none !important; }
+[data-gd-part=band], :is([data-gd-part=plain], [data-gd-flat])::before, :is([data-gd-part=plain], [data-gd-flat])::after { display: none; }
+[data-gd-part=box] { border-radius: 14px; }
+[data-gd-part=panel] { border: 0; border-radius: 20px; background: var(--gd-com-glass); box-shadow: var(--gd-com-line); }
+/* rows stand right on each other and are placed by their height: the gap is cut, not added */
+[data-gd-part=bar] { background: var(--gd-com-glass); clip-path: inset(3px 0 round 16px); }
+[data-gd-wide] { width: var(--gd-com-wide); max-width: none; margin-inline: auto; padding-inline: 0; }
+[data-gd-wide=in] { width: 100%; margin-inline: 0; }
+/* the market's drifting pixels and the picture they belong to */
+#CommunityTemplate[data-gd-market] [style*="--origin-x"], #CommunityTemplate[data-gd-market] div:has(> [style*="--origin-x"] + a[href$="/market/"]) { display: none; }
+:is(#CommunityTemplate button, [data-gd-btn]) { border-radius: 999px; font-family: "Motiva Sans", Arial, sans-serif; text-transform: none; }
+#CommunityTemplate form input { background: none; box-shadow: none; }
+#CommunityTemplate :is(form, form + div) span { font-style: normal; }
+/* the order of the games: names without a ground, Steam's are blue */
+[data-gd-part=page] button[data-gd-bare] { color: var(--gd-ink-soft); &:hover { color: var(--gd-ink); } }
+/* an item in a list: Steam lays an empty link over the whole row */
+#CommunityTemplate[data-gd-market] div:has(> a[href*="/market/"]:empty) { border-radius: 14px; background: rgba(255, 255, 255, .045); overflow: hidden; > div:has(+ a:empty) { border: 0; background: none; } &:hover { background: rgba(255, 255, 255, .09); } }
+/* an item as a card: its quality is the colour of the edge and of the glow above */
+#CommunityTemplate[data-gd-market] a[href*="/market/listings/"] > div { border-radius: 18px; overflow: hidden; background-color: var(--gd-com-glass); > div > div:first-child { border-radius: 18px; } }
+
+/* ── the market's head ── */
+#CommunityTemplate h1 { font-weight: 300; font-size: 32px; line-height: 1.25; letter-spacing: 0; }
+#CommunityTemplate[data-gd-market] div:has(> a > h1) > div span { color: var(--gd-ink-soft); font-size: 14.5px; }
+#CommunityTemplate[data-gd-market] form > div { border-radius: 999px; background: var(--gd-field); }
+
+/* ── a profile's games ── */
+[data-gd-part=page] > div:nth-child(2):has(> div > a.Focusable) {
+  height: auto;
+  margin-block: 26px 20px;
+  > div { background: none; box-shadow: none; padding: 0; > a:first-child { margin: 0; } }
+  > div > div:last-child { display: flex; flex-direction: column; align-items: flex-start; gap: 0; }
+  > div > div:last-child > span a { color: var(--gd-ink-soft); font-size: 15px; font-weight: 400; line-height: 1.4; }
+  > div > div:last-child > div > div:first-child { display: none; }
+  > div > div:last-child > div a { color: var(--gd-ink); font: 300 32px/1.2 "Motiva Sans", Arial, sans-serif; }
+  img { border-radius: 14px; }
+  > div > a div { background: none; box-shadow: none; }
+}
+[data-gd-part=head] {
+  margin: 26px 0 20px;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  gap: 16px;
+  > a :is(div, img) { border-radius: 14px; }
+  > a div:not(:has(img)) { background: none; }
+  > div { flex-wrap: wrap; > span:first-child { flex: 1 0 100%; line-height: 1.4; } }
+  > div > span a { color: var(--gd-ink-soft); font-size: 15px; font-weight: 400; line-height: 1.4; }
+  > div > div :is(a, div) { color: var(--gd-ink); font: 300 28px/1.2 "Motiva Sans", Arial, sans-serif; }
+  > div > div > div:first-child { color: var(--gd-ink-faint); }
+}
+[data-gd-part=tabs] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  height: auto;
+  > a { margin: 0; padding: 0 18px; border: 0; border-radius: 999px; background: rgba(255, 255, 255, .07); color: var(--gd-ink-soft); font: 500 14px/36px "Motiva Sans", Arial, sans-serif; text-decoration: none; transition: background .16s ease; span { color: inherit; } }
+  > a:hover { background: rgba(255, 255, 255, .14); color: var(--gd-ink); }
+  > a[data-gd-on] { background: var(--gd-accent); color: var(--gd-accent-ink); }
+  ~ #tabs_baseline { visibility: hidden; }
+}
+/* a row of the list; Steam's script places the rows by their height, so it is kept */
+#CommunityTemplate .Panel[style*="height"] > div[style*="top"] > .Panel {
+  border-radius: 18px;
+  background: var(--gd-com-glass);
+  box-shadow: var(--gd-com-line);
+  > a img { border-radius: 12px; }
+  span, a { text-transform: none; }
+  button.Focusable { border-radius: 999px; background: rgba(255, 255, 255, .1); font-family: "Motiva Sans", Arial, sans-serif; &:hover { background: rgba(255, 255, 255, .2); } }
+}
+/* the same list on a game's achievements: low rows, one right on the other */
+[data-gd-feats] .Panel[style*="height"] > div[style*="top"] > .Panel { box-shadow: none; clip-path: inset(3px 0 round 16px); > div { background: none; } }
+[data-gd-part=title] { background: none !important; box-shadow: none !important; clip-path: none !important; }
+
+}

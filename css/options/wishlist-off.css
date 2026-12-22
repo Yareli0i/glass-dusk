@@ -1,0 +1,2 @@
+/* Store: wishlist → Off: Steam's list, no switch, no shelf. js/dusk.js reads the variable on the wishlist. */
+:root { --gd-wishlist: off; }

@@ -1,0 +1,71 @@
+/* Glass Dusk — the workshop's home. Steam's page is an old one: fixed widths, pictures for frames.
+   The games' stacks become covers in a grid; the script that turns their pages stays Steam's. */
+
+html:has(> body.chromeless #workshop_appsTable) {
+
+body.chromeless { background: none; }
+#BG_top_workshop { display: none; }
+#ig_bottom, #ig_bottom.smallheader { width: var(--gd-com-wide); max-width: none; margin: 0 auto; padding: 0; background: none; text-align: start; }
+#ig_bottom > .gd-cb { width: 100%; }
+#mainContents { position: relative; width: auto; max-width: none; padding: 0; background: none; font: 14px/1.5 "Motiva Sans", Arial, sans-serif; color: var(--gd-ink-soft); }
+#mainContents > .title, #mainContents > div > .title:first-child { padding: 28px 0 0; color: var(--gd-ink); font: 300 34px/1.25 "Motiva Sans", Arial, sans-serif; }
+.subtitle { margin: 4px 0 20px; color: var(--gd-ink-soft); font-size: 14.5px; a { color: var(--gd-ink); } }
+.homeTabSpacer { position: absolute; top: 32px; right: 0; width: auto; height: auto; padding: 0; > div { height: auto !important; margin: 0 !important; padding: 0 !important; } }
+.sharedfiles_tabs_ctn { width: auto; margin: 0; }
+
+/* ═══════════════ the games ═══════════════ */
+
+.browseApps { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px 20px; align-items: center; width: auto; margin: 0 0 30px; background: none; box-shadow: none; > div[style] { display: none; } }
+.browseAppsTitleContainer { display: contents; > div[style] { display: none; } }
+.browseAppsTitle { grid-column: 1; grid-row: 1; color: var(--gd-ink); font: 300 25px/1.3 "Motiva Sans", Arial, sans-serif; .highlight { color: inherit; } }
+.searchApps { grid-column: 2; grid-row: 1; float: none; box-sizing: border-box; width: 300px; height: 38px; padding: 0 14px; border-radius: 999px; background: var(--gd-field); form { display: flex; align-items: center; height: 38px; } }
+input.searchAppsInput { position: static; flex: 1; width: auto; min-width: 0; height: auto; background: none !important; color: var(--gd-ink-soft); font: 400 14px/1.3 "Motiva Sans", Arial, sans-serif !important; }
+.searchAppImage { position: static; flex: none; opacity: .75; }
+.workshopAppsSort { grid-column: 1 / -1; grid-row: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; float: none; width: auto; }
+.workshopAppsSortTitle { padding: 0 6px 0 0; color: var(--gd-ink-faint); font: 13.5px/1.4 "Motiva Sans", Arial, sans-serif; text-transform: none; }
+.workshopAppsSort .browseOption {
+  box-sizing: border-box;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .07);
+  .rightbox_list_selection_background { display: none; }
+  .rightbox_list_option_content { width: auto; height: auto; margin: 0; padding: 0; line-height: 34px; }
+  a { display: block; padding: 0 17px; color: var(--gd-ink-soft); font: 500 14px/34px "Motiva Sans", Arial, sans-serif; text-decoration: none; }
+  &.notSelected:hover { background: rgba(255, 255, 255, .14); a { color: var(--gd-ink); } }
+  &.selected { background: var(--gd-accent); a { color: var(--gd-accent-ink); } }
+}
+.workshopApps { grid-column: 1 / -1; width: auto; padding: 0; }
+#publicBrowseHighlightedApps { display: grid; grid-template-columns: repeat(auto-fill, minmax(204px, 1fr)); gap: 16px; > div[style] { display: none; } }
+.workshopAppsRow { display: contents; > div[style] { display: none; } }
+.app { position: relative; float: none; width: auto; height: auto; margin: 0; padding: 0; overflow: hidden; border-radius: 18px; background: var(--gd-com-glass); box-shadow: var(--gd-com-line); transition: background .16s ease; &:hover { background: rgba(44, 48, 70, .94); } }
+.appItem { position: static; }
+.itemPreviewHolder { display: block; width: auto; height: auto; aspect-ratio: 16 / 11; background-color: rgba(255, 255, 255, .04); }
+.appCover, .app:hover .appCover { position: static; visibility: visible; width: auto; height: auto; background: none; }
+.appCoverHover, .app:hover .appCoverHover { display: none; }
+.appInfo, .app:hover .appInfo { position: static; display: flex; align-items: center; gap: 12px; width: auto; margin: 0; padding: 12px 14px; text-align: start; }
+.appLogo { flex: none; width: 92px; padding: 0; border-radius: 7px; }
+.appTitle { min-width: 0; padding: 0; color: var(--gd-ink); font-size: 15px; font-weight: 500; text-shadow: none; }
+.appNumItems { min-width: 0; padding: 0; color: var(--gd-ink-soft); font-size: 13px; line-height: 1.35; }
+.appNew { top: 0; inset-inline-start: 0; }
+.workshop_apps_paging { grid-column: 1 / -1; display: flex; flex-direction: row-reverse; align-items: center; width: auto; height: auto; padding: 0; line-height: 32px; > div[style] { display: none; } }
+.workshop_apps_paging_summary { flex: 1; float: none; color: var(--gd-ink-faint); font-size: 13.5px; }
+.workshop_apps_paging_controls { float: none; display: flex; align-items: center; gap: 8px; .pagebtn { box-sizing: border-box; height: 32px; min-width: 40px; padding: 0 14px; border: 0; line-height: 32px; text-align: center; } }
+.workshop_apps_paging_pagelink { padding: 0 5px; color: var(--gd-ink-soft); &.active { color: var(--gd-ink); font-weight: 600; } }
+
+/* ═══════════════ below: the news and your own ═══════════════ */
+
+.primary_panel_border, .primary_panel, .panel { box-sizing: border-box; border: 0; background: none; box-shadow: none; }
+.primary_panel_border { border-radius: 20px; background: var(--gd-com-glass); box-shadow: var(--gd-com-line); overflow: hidden; }
+.detailBox { border: 0; background: none; box-shadow: none; }
+.headline a { color: var(--gd-ink); font: 500 23px/1.3 "Motiva Sans", Arial, sans-serif; }
+.byline { color: var(--gd-ink-faint); font: 13.5px/1.6 "Motiva Sans", Arial, sans-serif; }
+.current_player_workshop_title a { color: var(--gd-ink); font: 500 16px/1.4 "Motiva Sans", Arial, sans-serif; }
+.bodytext .bb_h2 { color: var(--gd-ink); font: 500 18px/1.5 "Motiva Sans", Arial, sans-serif; }
+.rightSectionTopTitle { color: var(--gd-ink); font: 500 15px/1.4 "Motiva Sans", Arial, sans-serif; text-transform: none; }
+.bodytext { color: var(--gd-ink-soft); font: 14.5px/1.6 "Motiva Sans", Arial, sans-serif; img { border-radius: 14px; } }
+
+}

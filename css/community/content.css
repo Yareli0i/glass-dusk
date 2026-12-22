@@ -1,0 +1,120 @@
+/* Glass Dusk — what a person has made: screenshots, artwork, videos, workshop items, guides.
+   Steam's script lays the picture wall out by its width, so the wall is simply wider here. */
+
+html.DesktopUI:has(#mainContents_sharedfiles) {
+
+.sharedfiles_header_ctn { width: var(--gd-com-wide); max-width: none; margin: 26px auto 18px; }
+#BG_top_sharedfiles { align-items: center; gap: 18px; height: auto; min-height: 68px; padding: 0; background: none; }
+#HeaderUserAvatar { flex: none; margin: 0; }
+#HeaderUserInfo { flex: 1; min-width: 0; }
+#HeaderUserBreadcrumbs { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; padding: 0; border: 0; color: var(--gd-ink); font: 300 32px/1.2 "Motiva Sans", Arial, sans-serif; a { color: var(--gd-ink); } }
+.separatorArrows { margin: 0; color: var(--gd-ink-faint); font-size: 22px; }
+.HeaderUserInfoSection { font-size: inherit; }
+#HeaderUserAvatar .playerAvatar { box-sizing: border-box; padding: 0; border: 0; background: none; box-shadow: none; > :is(img, picture) img { border-radius: 14px; } }
+.favoritesRadio { accent-color: var(--gd-accent); }
+.favoritesRadioText { color: var(--gd-ink-soft); font-size: 13.5px; }
+.followStatsBlock { color: var(--gd-ink-soft); font-size: 15px; }
+
+/* ═══════════════ the kinds ═══════════════ */
+
+.sharedfiles_tabs_ctn { width: var(--gd-com-wide); max-width: none; margin: 0 auto 16px; }
+
+/* ═══════════════ what to show, and what can be done ═══════════════ */
+
+:is(#tabs_basebg, #tabs_basebg_workshop) { width: var(--gd-com-wide); max-width: none; min-height: 300px; }
+#FilterContainer { box-sizing: border-box; gap: 10px 22px; padding: 0 0 12px; color: var(--gd-ink-faint); }
+.sharedfiles_usercontrols_label, .ScreenshotManagementLabel { margin: 0; color: var(--gd-ink-faint); font-size: 13.5px; text-transform: none; }
+div.sharedfiles_filterselect, #sharedfiles_view {
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .08);
+  color: var(--gd-ink);
+  font-size: 13.5px;
+  &:hover { border: 0; background: rgba(255, 255, 255, .15); }
+  &.focus { border: 0; background: rgba(255, 255, 255, .18); }
+}
+div.sharedfiles_filterselect div.sharedfiles_filterselect_activeoption { box-sizing: border-box; height: auto; padding: 0 32px 0 15px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23a7aec0' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5'/%3E%3C/svg%3E") no-repeat right 13px center / 11px !important; line-height: 32px; }
+div.sharedfiles_filterselect_options, div#sharedfiles_filterselect_app_filterable { border: 0; background: none; color: var(--gd-ink-soft); font-size: 13.5px; }
+div.sharedfiles_filterselect_options div.option { padding: 6px 14px; &:hover { background: rgba(255, 255, 255, .1) !important; color: var(--gd-ink); } }
+:is(.shadow_left, .shadow_right, .shadow_bl, .shadow_br, .shadow_bottom) { display: none; }
+#ScreenshotManagementControlsTop { gap: 12px; padding: 0 0 12px; background: none; }
+.AdditionalSharedFilesControls { gap: 8px; margin: 0; }
+:is(#ScreenshotManagementToggle, #ScreenshotUploadLink, #VideoUploadLink, .ScreenshotManagementButton) {
+  box-sizing: border-box;
+  height: 32px;
+  margin: 0;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .1);
+  color: var(--gd-ink);
+  font: 500 13.5px/32px "Motiva Sans", Arial, sans-serif;
+  text-transform: none;
+  &:hover { background: rgba(255, 255, 255, .2); color: #fff; }
+}
+:is(#ScreenshotUploadLink, #VideoUploadLink) { background: var(--gd-accent); color: var(--gd-accent-ink); &:hover { background: var(--gd-accent); color: var(--gd-accent-ink); filter: brightness(1.12); } }
+#ScreenshotManagementControls { margin: 0 0 14px; padding: 14px 18px; border-radius: 18px; background: var(--gd-com-glass); box-shadow: var(--gd-com-line); color: var(--gd-ink-soft); }
+#ScreenshotManagementInstructions { color: var(--gd-ink-soft); font-size: 14px; }
+#ScreenshotManagementControlsBottom { margin: 0; padding: 0; }
+
+/* no screenshots yet: Steam tells how they are taken */
+#instructions_main_container { box-sizing: border-box; width: auto; max-width: 780px; margin: 0 auto; padding: 34px 50px; border: 0; border-radius: 22px; background: var(--gd-com-glass); box-shadow: var(--gd-com-line); h2 { color: var(--gd-ink); font-weight: 300; } p { color: var(--gd-ink-soft); } img { max-width: 100%; border-radius: 14px; } }
+#instructions_main { width: auto; margin: 0; padding: 0; background: none; .instructions_subtext { width: auto; margin-inline: 0; } }
+
+/* ═══════════════ workshop items, collections, guides ═══════════════ */
+
+#tabs_basebg_workshop { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 28px; align-items: start; > div[style] { display: none; } }
+#profileBlock { grid-column: 1; grid-row: 1; float: none; width: auto; }
+#leftContents { width: auto; margin: 0; padding: 0; }
+#rightContents { grid-column: 2; grid-row: 1; float: none; width: auto; padding: 0; gap: 14px; }
+.workshopBrowsePaging { display: flex; align-items: center; justify-content: space-between; height: auto; margin: 0 0 12px; padding: 0; background: none; color: var(--gd-ink-faint); font: 13.5px/28px "Motiva Sans", Arial, sans-serif; > div { padding: 0; } }
+.workshopBrowsePagingInfo { padding: 0; }
+.workshopBrowseItems { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 18px; margin: 0 0 16px; }
+.workshopItem { float: none; box-sizing: border-box; width: auto; height: auto; margin: 0; padding: 0 0 12px; border-radius: 18px; background: var(--gd-com-glass); box-shadow: var(--gd-com-line); overflow: hidden; > :not(a.ugc) { margin-inline: 14px; } }
+.workshopItem > a.ugc { display: block; width: auto; height: auto; margin: 0; }
+.workshopItemPreviewHolder, .workshopItemPreviewHolder[class*="aspectratio"] { box-sizing: border-box; width: 100%; height: auto; aspect-ratio: 1; border: 0; box-shadow: none; overflow: hidden; img.workshopItemPreviewImage { display: block; width: 100%; max-width: none; height: 100%; max-height: none; object-fit: cover; } }
+.workshopItem .fileRating { margin-block: 12px 4px; }
+.workshopItem .item_link { display: block; }
+.workshopItemTitle { width: auto; color: var(--gd-ink); font: 500 15px/1.45 "Motiva Sans", Arial, sans-serif; }
+.workshopItemApp { width: auto; color: var(--gd-ink-faint); font: 13px/1.5 "Motiva Sans", Arial, sans-serif; }
+.inventory_msg_ctn { box-sizing: border-box; width: auto; height: auto; min-height: 0; padding: 60px 20px; border: 0; border-radius: 20px; background: var(--gd-com-glass); box-shadow: var(--gd-com-line); }
+.inventory_msg_content { width: auto; height: auto; padding: 0; color: var(--gd-ink-soft); font: 15px/1.5 "Motiva Sans", Arial, sans-serif; }
+/* the column beside them */
+.rightSectionHolder, .primary_panel_border { box-sizing: border-box; padding: 12px; border: 0; border-radius: 20px; background: var(--gd-com-glass); box-shadow: var(--gd-com-line); overflow: hidden; }
+.primary_panel_border { padding: 0; .rightSectionHolder { padding: 6px 12px 12px; border-radius: 0; background: none; box-shadow: none; } }
+.primary_panel { border: 0; background: none; }
+.current_player_files_ctn { display: flex; align-items: center; gap: 14px; padding: 14px 16px 6px; }
+.current_player_files_ctn :is(.avatar_ctn, .playerAvatar.workshop, .playerAvatar.workshop a, .playerAvatar.workshop img) { width: 56px; height: 56px; margin: 0; border-radius: 14px; }
+.avatar_workshop_overlay { display: none; }
+.current_player_workshop_title { min-width: 0; padding: 0; color: var(--gd-ink); font: 500 16px/1.4 "Motiva Sans", Arial, sans-serif; a { color: var(--gd-ink); } .follower_tt * { color: var(--gd-ink-soft); font-size: 13px; } }
+.rightDetailsBlock { padding: 0; color: var(--gd-ink-soft); font: 14px/1.5 "Motiva Sans", Arial, sans-serif; a { color: var(--gd-ink); } }
+.rightSectionTopTitle { padding: 0 8px 6px; color: var(--gd-ink); font: 500 15px/1.4 "Motiva Sans", Arial, sans-serif; text-transform: none; }
+.browseOption { box-sizing: border-box; width: auto; height: auto; margin: 0; padding: 0; border: 0; border-radius: 12px; background: none; .rightbox_list_selection_background { display: none; } .rightbox_list_option_content { width: auto; height: auto; padding: 0; line-height: 38px; } a { display: block; padding: 0 12px; color: var(--gd-ink-soft); font: 500 14px/38px "Motiva Sans", Arial, sans-serif; text-decoration: none; } &.notSelected:hover { background: rgba(255, 255, 255, .07); a { color: var(--gd-ink); } } &.selected { background: rgba(255, 255, 255, .12); a { color: var(--gd-ink); } } }
+
+/* ═══════════════ the wall ═══════════════ */
+
+.imgWallItem { inset: 5px; border: 0; border-radius: 14px; background-color: rgba(255, 255, 255, .05); &:hover { border: 0; } }
+a.profile_media_item.auto_height .imgWallItem { margin: 5px; }
+a.profile_media_item .imgWallItem { transition: filter .16s ease; }
+a.profile_media_item:hover .imgWallItem { filter: brightness(1.1); }
+#image_wall form { margin: 0 -5px; }
+.imgWallItemChecked { box-shadow: inset 0 0 0 3px var(--gd-accent); }
+.imgWallHover { overflow: hidden; border-radius: 14px; }
+.imgWallHoverBottom { opacity: 1; }
+a.profile_media_item.auto_height .imgWallHoverBottom { inset-inline: 5px; bottom: 5px; border-radius: 0 0 14px 14px; overflow: hidden; }
+.imgWallHoverDescription { box-sizing: border-box; height: auto; min-height: 36px; padding: 16px 16px 11px; background: linear-gradient(transparent, rgba(6, 8, 14, .86)); color: #fff; font-size: 13.5px; font-style: normal; q { padding: 0; quotes: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } }
+.imgWallHoverCommentCount { height: 100%; background-color: transparent; background-position: 5px 60%; color: #fff; line-height: 46px; }
+.image_grid_title { color: var(--gd-ink); font-size: 15px; }
+.image_grid_rule { border-color: rgba(255, 255, 255, .08); }
+.image_grid_dates { width: auto; }
+:is(.imgWall_GetMoreContent, .imgWall_GetMoreContentWait) { width: auto; max-width: none; border: 0; border-radius: 18px; background: var(--gd-com-glass); color: var(--gd-ink-soft); font-size: 15px; }
+.imgWall_BackToTop { inset-inline: auto 28px; bottom: 26px; overflow: hidden; border-radius: 999px; background: var(--gd-com-pop); box-shadow: 0 12px 30px rgba(0, 0, 0, .5), inset 0 0 0 1px rgba(255, 255, 255, .08); > a { height: auto; } }
+.imgWall_BackToTopButton, .imgWall_BackToTop:hover .imgWall_BackToTopButton { height: auto; background: none; line-height: 40px; }
+.imgWall_BackToTopButton.middle { margin: 0; padding: 0 20px; color: var(--gd-ink); font-size: 13.5px; font-weight: 500; }
+#NoItemsContainer, #NoItemsContainer * { border-color: transparent; }
+#NoItemsContainer { box-sizing: border-box; min-height: 0; margin: 0 0 30px; padding: 90px 40px; border-radius: 22px; background: var(--gd-com-glass); box-shadow: var(--gd-com-line); color: var(--gd-ink-soft); font-size: 16px; }
+
+}

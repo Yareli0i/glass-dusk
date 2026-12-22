@@ -1,0 +1,53 @@
+/* Glass Dusk — trade offers and the inventory's history. */
+
+html.DesktopUI:has(.rightcol_controls, .tradeoffer, .inventory_history_pagingrow, .tradehistoryrow) {
+
+.maincontent, #BG_bottom.maincontent { box-sizing: border-box; width: var(--gd-com-wide); max-width: none; margin: 0 auto; border: 0; background: none; box-shadow: none; }
+.maincontent:has(> .profile_leftcol) { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 28px; align-items: start; padding: 0; > div[style] { display: none; } }
+.profile_leftcol { float: none; width: auto; padding: 0; color: var(--gd-ink-soft); font: 14px/1.5 "Motiva Sans", Arial, sans-serif; }
+.profile_rightcol { float: none; box-sizing: border-box; width: auto; padding: 18px 14px; border-radius: 20px; background: var(--gd-com-glass); box-shadow: var(--gd-com-line); br { display: none; } }
+
+/* ═══════════════ what to look at ═══════════════ */
+
+.rightcol_controls { background: none; border: 0; }
+.rightcol_controls_content { padding: 8px 8px; background: none; }
+.rightcol_controls_rule { height: 1px; margin: 4px 8px; border: 0; background: rgba(255, 255, 255, .07); }
+.new_trade_offer_btn > span { padding: 0; text-align: center; }
+a.right_controls_large_block { margin-bottom: 4px; padding: 9px 12px; border-radius: 12px; &:hover { background: rgba(255, 255, 255, .07); text-decoration: none; } &:has(.right_controls_large_block_active_bg) { background: rgba(255, 255, 255, .1); } }
+:is(.right_controls_large_block_active_bg, .right_controls_secondary_active_bg) { display: none; }
+.right_controls_large_block div.title { color: var(--gd-ink); font: 500 15px/1.4 "Motiva Sans", Arial, sans-serif; }
+.right_controls_large_block div.secondary { color: var(--gd-ink-soft); font-size: 13px; }
+.rightcol_controls_secondary_link_ctn, .rightcol_controls_content > a.whiteLink { padding: 0 12px; }
+.right_controls_secondary_link, .rightcol_controls a.whiteLink { color: var(--gd-ink-soft); font: 14px/1.7 "Motiva Sans", Arial, sans-serif; &:hover, &.active { color: var(--gd-ink); } }
+
+/* ═══════════════ the offers ═══════════════ */
+
+.tradeoffer_welcome_ctn { padding: 90px 10%; border-radius: 22px; background: var(--gd-com-glass); box-shadow: var(--gd-com-line); color: var(--gd-ink-soft); font: 15px/1.6 "Motiva Sans", Arial, sans-serif; h2 { margin: 0 0 8px; color: var(--gd-ink); font: 300 25px/1.35 "Motiva Sans", Arial, sans-serif; } }
+.tradeoffer { padding: 24px 0 0 58px; }
+.tradeoffer_header { color: var(--gd-ink); font: 500 16px/1.4 "Motiva Sans", Arial, sans-serif; }
+.tradeoffer_items_ctn, .tradeoffer_items_ctn.active { padding: 16px 18px; border: 0; border-radius: 20px; background: var(--gd-com-glass); box-shadow: var(--gd-com-line); }
+.tradeoffer_items_header { color: var(--gd-ink-soft); font-size: 13.5px; }
+.tradeoffer_items_rule, .tradeoffer_rule { height: 1px; margin: 12px 0; border: 0; background: rgba(255, 255, 255, .08); }
+.tradeoffer_item_list .trade_item { box-sizing: border-box; border-radius: 12px; background-color: rgba(255, 255, 255, .05); overflow: hidden; }
+.tradeoffer_items_banner { margin: -16px -18px 14px; padding-block: 10px; border-radius: 20px 20px 0 0; box-shadow: none; }
+.tradeoffer_footer { color: var(--gd-ink-faint); font-size: 13px; }
+.tradeoffer_privacy_box { border-radius: 20px; background: var(--gd-com-glass); box-shadow: var(--gd-com-line); color: var(--gd-ink-soft); h2 { color: var(--gd-ink); font-weight: 500; } }
+.trade_offers_escrow_explanation { border-radius: 20px; overflow: hidden; background: var(--gd-com-glass); }
+.quote { border: 0; border-radius: 14px; background: rgba(255, 255, 255, .06); color: var(--gd-ink); font-style: normal; }
+.quote_arrow { display: none; }
+
+/* ═══════════════ the history ═══════════════ */
+
+#mainContents { box-sizing: border-box; width: 100%; max-width: none; margin: 0; padding: 0; background: none; }
+.inventory_history_pagingrow { margin: 0 0 12px; padding: 0; background: none; color: var(--gd-ink-soft); font: 14px/32px "Motiva Sans", Arial, sans-serif; }
+.tradehistoryrow, .tradehistoryrow:nth-child(even) { margin: 0 0 10px; padding: 16px 20px 6px; border-radius: 16px; background: var(--gd-com-glass); box-shadow: var(--gd-com-line); color: var(--gd-ink); font: 14px/1.5 "Motiva Sans", Arial, sans-serif; }
+.tradehistory_date { width: 130px; margin: 0 24px 0 0; color: var(--gd-ink-soft); font: 13px/1.5 "Motiva Sans", Arial, sans-serif; text-align: start; }
+.tradehistory_timestamp { color: var(--gd-ink-faint); }
+.tradehistory_items img { border: 0; border-radius: 8px; background: rgba(255, 255, 255, .06); }
+.history_item, a.history_item, a.history_item:hover { color: var(--gd-ink-soft); }
+.inventory_history_active_filter { border: 0; border-radius: 999px; padding: 6px 12px; background: var(--gd-accent); color: var(--gd-accent-ink); }
+.inventory_history_message, .inventory_history_message.inventory_history_message_blue, .inventory_history_unsettled { padding: 14px 18px; border-radius: 16px; background: color-mix(in srgb, var(--gd-com-gold) 20%, rgba(26, 29, 43, .86)); color: var(--gd-ink); }
+.inventory_history_unsettled { height: auto; margin-inline-end: 0; }
+#load_more_button { min-width: 220px; padding: 10px 22px; border-radius: 999px; text-transform: none; }
+
+}

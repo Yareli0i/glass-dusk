@@ -1,11 +1,12 @@
 /* ╔═══════════════════════════════════════════════════════════════════════════╗
    ║  Glass Dusk — the store inside the client (store.steampowered.com only)    ║
    ║                                                                           ║
-   ║  Community and profile pages stay as Steam draws them: profiles carry      ║
-   ║  their owners' own backgrounds and themes, and a half-restyled community   ║
-   ║  read worse than an untouched one. Millennium loads this file into every   ║
-   ║  web page; its rules wait for html.gd-store, set by js/dusk.js, and until  ║
-   ║  the script has run, for the store's own page markers (#36).              ║
+   ║  The community has sheets of its own (css/community), brought in by the    ║
+   ║  switches "Community: activity" and "Community: pages"; here is only what  ║
+   ║  folds Steam's Activity page away (html.gd-feed, below :root). Millennium  ║
+   ║  loads this file into every web page; its rules wait for html.gd-store,    ║
+   ║  set by js/dusk.js, and until the script has run, for the store's own      ║
+   ║  page markers (#36).                                                       ║
    ║                                                                           ║
    ║  Deliberately small. Steam's store pages are a fixed-height, absolutely     ║
    ║  positioned layout in a font it measures itself: boxing their blocks or     ║
@@ -24,6 +25,23 @@
   --gd-night: #0b0f18;
   --gd-field: rgba(255, 255, 255, .08);
   --gd-r-md: 12px;
+}
+
+/* The community's Activity page (css/community/activity.css, js/dusk.js). Steam's page stands folded
+   away under the theme's, not taken out: its blocks and their scripts are still used, and keep the
+   width they measure themselves by. gd-feed-wait: the theme's page is being put together. */
+html:is(.gd-feed, .gd-feed-wait) {
+  /* not :is(&, body): with the & inside, the rule is no longer held under html.gd-feed and paints every page */
+  &, :is(body, .responsive_page_frame, .responsive_page_content, .responsive_page_template_content) { background: var(--gd-night) !important; }
+  #ModalContentContainer {
+    height: 0 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    visibility: hidden !important;
+  }
+  :is(#global_header, #footer_spacer, #footer) { display: none !important; }
 }
 
 /* store.steampowered.com only. js/dusk.js adds the class, but Millennium runs it only once the
@@ -269,6 +287,18 @@ header#global_header { display: none !important; }
 .tab_item:hover,
 .tab_row_item:hover,
 .tab_row_item.focus { background: rgba(255, 255, 255, .09) !important; }
+/* The theme's own front page (css/store/front.css, js/dusk.js): Steam's stands folded away under
+   it, not taken out, so that its carousels keep the width they measure themselves by. Here and
+   not in that sheet, as the fold comes first. */
+&:is(.gd-front, .gd-front-wait):not(.gd-front-all) .home_page_body_ctn {
+  height: 0 !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  visibility: hidden !important;
+}
+&:is(.gd-front, .gd-front-wait) .menu_takeover_background { display: none !important; }
+/* and the search as a catalogue (css/store/search.css): not seen until it is one */
+&.gd-cat-wait :is(.page_header_ctn.search, #advsearchform) { visibility: hidden !important; }
 /* the preview of the row under the pointer, to the right of the list; the dark band behind both */
 .tab_preview { background: rgba(255, 255, 255, .06) !important; }
 .tab_preview_details { background: none !important; }
@@ -807,8 +837,8 @@ body:has(> #StoreTemplate) { background: transparent !important; }
 :is(#top_sellers_f2p_check, #top_sellers_library_check) { accent-color: var(--gd-accent) !important; color-scheme: dark; }
 
 /* ═══════════════ pages with a sheet of their own ═══════════════
-   The front page's React blocks, the personal calendar, the charts, the recommender, your
-   account, a game's reviews, the Points Shop, the News Hub and parts of the hubs are in
+   The front page's React blocks, the wishlist, the personal calendar, the charts, the recommender,
+   your account, a game's reviews, the Points Shop, the News Hub and parts of the hubs are in
    css/store/*.css, loaded by js/dusk.js on those pages only. Rules cost time on every page
    they are loaded in, whether they match or not, and the long wishlist stuttered under
    them. Avoided here for the same reason: `:has()` with plain tags inside, a sibling
@@ -816,46 +846,8 @@ body:has(> #StoreTemplate) { background: transparent !important; }
 
 /* ═══════════════ the wishlist ═══════════════ */
 
-/* a game is one card: a navy gradient with a hairline */
-&.gd-p-wishlist [data-rfd-draggable-id^="WishlistItem-"] > .Panel[role=button] {
-  background: rgba(255, 255, 255, .04) !important;
-  border-color: transparent !important;
-  border-radius: var(--gd-r-md) !important;
-  box-shadow: none !important;
-}
-&.gd-p-wishlist [data-rfd-draggable-id^="WishlistItem-"] > .Panel[role=button] > a[href*="/app/"] img { border-radius: 6px; }
-&.gd-p-wishlist [data-rfd-draggable-id^="WishlistItem-"] > .Panel[role=button] > div:nth-last-child(2) > div:last-child { background: none !important; }
-/* its buttons: "Add to Cart" is the action; the "+" of categories and "remove" are quiet */
-&.gd-p-wishlist [data-rfd-draggable-id^="WishlistItem-"] > .Panel[role=button] button[type=button] { border-radius: 999px !important; }
-&.gd-p-wishlist [data-rfd-draggable-id^="WishlistItem-"] > .Panel[role=button] button[type=button] > span {
-  background: var(--gd-accent) !important;
-  border-radius: 999px !important;
-  color: var(--gd-accent-ink) !important;
-}
-/* "In Cart" in place of the button: a state, not an action */
-&.gd-p-wishlist [data-rfd-draggable-id^="WishlistItem-"] > .Panel[role=button] a[href*="/cart"] > span {
-  background: var(--gd-field) !important;
-  border-radius: 999px !important;
-  color: var(--gd-ink) !important;
-}
-&.gd-p-wishlist [data-rfd-draggable-id^="WishlistItem-"] > .Panel[role=button] button.Focusable:not([type]) {
-  background: var(--gd-field) !important;
-  border-color: transparent !important;
-  border-radius: 999px !important;
-}
-&.gd-p-wishlist [data-rfd-draggable-id^="WishlistItem-"] > .Panel[role=button] button.Focusable:not([type]):hover { background: rgba(255, 255, 255, .16) !important; }
-/* the expanded view adds a row of tags (navy squares) and a green "Demo Available" */
-&.gd-p-wishlist [data-rfd-draggable-id^="WishlistItem-"] > .Panel[role=button] button:not([type]):not(.Focusable) {
-  background: var(--gd-field) !important;
-  border-radius: 999px !important;
-  color: var(--gd-ink-soft) !important;
-}
-&.gd-p-wishlist [data-rfd-draggable-id^="WishlistItem-"] > .Panel[role=button] button:not([type]):not(.Focusable):hover { background: rgba(255, 255, 255, .16) !important; color: var(--gd-ink) !important; }
-&.gd-p-wishlist [data-rfd-draggable-id^="WishlistItem-"] > .Panel[role=button] a[role=button][href="#"] {
-  background: color-mix(in srgb, var(--gd-accent) 30%, transparent) !important;
-  border-radius: 999px !important;
-  color: var(--gd-ink) !important;
-}
+/* its cards, the art under the pointer and the shelf: css/store/wishlist.css */
+
 /* the search field over the list and the rank box of a row */
 #StoreTemplate section input[type=text],
 #StoreTemplate section input.Focusable {
@@ -1113,9 +1105,37 @@ form:has(> div > input[type=text]) button { background: var(--gd-accent) !import
 /* An open flyout shares the strip's ground, and through it the page's banner read under
    the lists. The ground thickens while one is open. */
 .Panel[data-gd-strip]:has(> [role=navigation] button[aria-expanded=true]) { --gd-nav-top: .97; --gd-nav-bottom: .96; }
+/* On the pages that open on a game's art from the window's top (the front page and the search, as
+   the theme draws them) the menu's bar across the page is a pill of glass as wide as the content. */
+&:is(.gd-front, .gd-front-wait, .gd-cat, .gd-cat-wait) .responsive_page_content .Panel[data-gd-strip] {
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+/* an open menu hangs in the same panel, so then the bar is back behind both */
+&:is(.gd-front, .gd-front-wait, .gd-cat, .gd-cat-wait) .responsive_page_content .Panel[data-gd-strip]:not(:has(> [role=navigation] button[aria-expanded=true])) {
+  background: none !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+&:is(.gd-front, .gd-front-wait, .gd-cat, .gd-cat-wait) .responsive_page_content .Panel[data-gd-strip] > [role=navigation] {
+  box-sizing: border-box;
+  width: calc(100% - 2 * max(24px, (100% - 1520px) / 2)) !important;
+  max-width: none !important;
+  height: 52px;
+  margin: 12px auto 0 !important;
+  padding: 0 10px 0 12px !important;
+  border-radius: 999px;
+  background: rgba(12, 14, 22, .58);
+  -webkit-backdrop-filter: blur(24px) saturate(1.35);
+  backdrop-filter: blur(24px) saturate(1.35);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, .32), inset 0 1px 0 rgba(255, 255, 255, .12);
+}
 /* the open item: Steam's blue word and line */
 .Panel[data-gd-strip] button[aria-expanded=true] > div { color: var(--gd-accent) !important; }
-.Panel[data-gd-strip] button[aria-expanded=true] > div > div { background: var(--gd-accent) !important; }
+/* the line under the word: Steam put it a level deeper in December */
+.Panel[data-gd-strip] button[aria-expanded=true] > div > div:empty,
+.Panel[data-gd-strip] button[aria-expanded=true] > div > div > div { background: var(--gd-accent) !important; }
+.Panel[data-gd-strip] button[aria-expanded=true] > svg { color: var(--gd-accent) !important; }
 
 /* picture tiles (Top Sellers, Discounts & Events, the top categories): a white name plate */
 .Panel[data-gd-strip] [role=navigation] ~ div a.Focusable:not([role=button])[data-gd-imgtile],
@@ -1124,7 +1144,8 @@ form:has(> div > input[type=text]) button { background: var(--gd-accent) !import
 .Panel[data-gd-strip] [role=navigation] ~ div a.Focusable:not([role=button]) > div:last-child > div:only-child,
 .Panel[data-gd-strip] form[role=search] + div a:not(.Focusable) > div:last-child[data-gd-oc] {
   background: rgba(12, 15, 24, .76) !important;
-  border-radius: 999px !important;
+  border-radius: 18px !important;
+  line-height: 1.12 !important;   /* a name of four lines ("Massively Multiplayer…") ran out of its tile */
   box-shadow: none !important;
   color: var(--gd-ink) !important;
 }
@@ -1197,7 +1218,20 @@ form:has(> div > input[type=text]) button { background: var(--gd-accent) !import
 /* ═══════════════ a game's page: "already in your library" and the review form ═══════════════ */
 
 .game_background_lighten { background-image: none !important; }          /* Steam's blue glow under the queue bar */
-.queue_menu_arrow { background: var(--gd-field) !important; }
+/* The row under the gallery: the arrows beside "On Wishlist" and "Ignore" are quiet chips (the
+   wishlist's took the accent of "On Wishlist", and Steam's blue arrow on it all but went), their
+   arrows in the ink; on an accent pill an icon takes the pill's dark ink, as its words do. */
+.queue_menu_arrow,
+.queue_menu_arrow.btn_medium.queue_btn_active { background: var(--gd-field) !important; }
+.queue_menu_arrow img { filter: brightness(0) invert(1); opacity: .7; }
+.queue_menu_arrow:hover img { opacity: 1; }
+#queueActionsCtn :is(.btnv6_blue_hoverfade, .queue_btn_active):not(.queue_btn_inactive, .queue_menu_arrow) :is(img, .ico16) { filter: brightness(0); opacity: .75; }
+/* A bundle's own discount, struck out above the sale's, stands on the sale's accent square:
+   Steam's lime there was all but gone, so it takes the square's dark ink. */
+.game_purchase_discount:not(.no_discount) .bundle_base_discount {
+  color: color-mix(in srgb, var(--gd-accent-ink) 62%, transparent) !important;
+  text-decoration: line-through;
+}
 .btnv6_border_2px { border-color: transparent !important; }
 .game_area_already_owned .ds_owned_flag {
   background-color: var(--gd-accent) !important;
@@ -1278,13 +1312,89 @@ form:has(> div > input[type=text]) button { background: var(--gd-accent) !import
   color: var(--gd-ink-soft) !important;
 }
 .sysreq_tab.active { background: var(--gd-accent) !important; color: var(--gd-accent-ink) !important; }
-/* "Read more" under a long block, and the fade above it */
-.game_page_autocollapse_readmore {
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .07) 33%, rgba(255, 255, 255, .07) 66%, transparent) !important;
-  color: var(--gd-ink-soft) !important;
+/* "Read more" under a long block (About This Game, the awards). Steam darkens the foot of the
+   block with a band of its own colour, which over the art read as a slab across a picture; here
+   the block itself fades out, so the art shows through, and "Read more" is a quiet chip under it. */
+.game_page_autocollapse_ctn.collapsed > .game_page_autocollapse {
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 120px), transparent);
+  mask-image: linear-gradient(180deg, #000 calc(100% - 120px), transparent);
 }
-.game_page_autocollapse_readmore:hover { color: var(--gd-ink) !important; }
-.game_page_autocollapse_fade { background-image: linear-gradient(180deg, rgba(10, 13, 22, 0), rgba(10, 13, 22, .82)) !important; }
+.game_page_autocollapse_fade { background: none !important; pointer-events: none; }
+.game_page_autocollapse_readmore {
+  left: 50% !important;
+  right: auto !important;
+  width: auto !important;
+  height: 28px !important;
+  padding: 0 16px !important;
+  transform: translateX(-50%);
+  background: var(--gd-field) !important;
+  border-radius: 999px;
+  color: var(--gd-ink) !important;
+  line-height: 28px !important;
+  letter-spacing: .04em;
+  white-space: nowrap;
+  pointer-events: auto;
+}
+.game_page_autocollapse_readmore:hover { background: rgba(255, 255, 255, .16) !important; }
+
+/* The headings over a game's parts (Content For This Game, About This Game, System
+   Requirements…) stand on Steam's blue rule, a picture; here a hairline that starts in the accent. */
+:is(h2.gradientbg, .game_area_description > h2:not(.bb_tag), .sys_req > h2, .early_access_announcements h2, .steam_curators_block .block_header h2, .game_purchase_options_editions_header) {
+  background-image: linear-gradient(90deg, color-mix(in srgb, var(--gd-accent) 60%, transparent), rgba(255, 255, 255, .08) 35%, transparent) !important;
+  background-size: 100% 1px !important;
+  background-position: 0 100% !important;
+  background-repeat: no-repeat !important;
+}
+/* the band under the page's columns (the event, More from…, More like this, the curators) had a
+   pale glow of Steam's own, which ended in a hard edge above the reviews */
+.related_items_ctn { background-image: none !important; }
+
+/* the small outlined buttons: View All over the events, See all updates under them, View all over
+   the curators; all of them are links to more, so the quiet chip */
+[data-gd-events-row] h2 > a,
+[data-gd-events-row] .early_access_announcements > div:last-child > .Focusable,
+.steam_curators_block .block_header .right a {
+  background: var(--gd-field) !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  color: var(--gd-ink) !important;
+}
+.steam_curators_block .block_header .right a { padding: 3px 12px !important; }
+:is([data-gd-events-row] h2 > a, [data-gd-events-row] .early_access_announcements > div:last-child > .Focusable, .steam_curators_block .block_header .right a):hover { background: rgba(255, 255, 255, .16) !important; }
+
+/* "… is part of an event": Steam's slate panel under the event's art, and its "Explore event" */
+[data-gd-store-sale-crosspromo] .SaleSectionForCustomCSS {
+  background-color: rgba(10, 12, 20, .55) !important;
+  border-radius: var(--gd-r-md) !important;
+  overflow: hidden;
+}
+[data-gd-store-sale-crosspromo] .SaleSectionForCustomCSS > div:first-child { border-radius: var(--gd-r-md) !important; }
+[data-gd-store-sale-crosspromo] .SaleSectionForCustomCSS > div > a.Focusable:not(:has(img)) {
+  background: var(--gd-field) !important;
+  border-radius: 999px !important;
+  color: var(--gd-ink) !important;
+}
+[data-gd-store-sale-crosspromo] .SaleSectionForCustomCSS > div > a.Focusable:not(:has(img)):hover { background: rgba(255, 255, 255, .16) !important; }
+
+/* a game with editions: "Compare Editions" over them is an outlined box; under each edition's
+   name its items stand on a black band */
+.game_purchase_options_editions_header_compare_button {
+  background: var(--gd-field) !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  color: var(--gd-ink) !important;
+}
+.game_purchase_options_editions_header_compare_button:hover { background: rgba(255, 255, 255, .16) !important; }
+.package_contents_capsules_ctn {
+  background: rgba(255, 255, 255, .03) !important;
+  border-radius: 8px;
+}
+/* "New" on a DLC in the list: a chip of Steam's blue */
+.dlc_highlight_reason {
+  background: var(--gd-accent) !important;
+  color: var(--gd-accent-ink) !important;
+  border-radius: 6px !important;
+}
 /* the award cards */
 .game_page_autocollapse > a[href*=steamawards] {
   border-color: rgba(255, 255, 255, .1) !important;
@@ -1307,15 +1417,38 @@ form:has(> div > input[type=text]) button { background: var(--gd-accent) !import
 :is([data-gd-creatorhome-carousel], [data-gd-storeitems-carousel]) > div > .Panel { border-bottom: 0 !important; border-radius: var(--gd-r-md) !important; box-shadow: none !important; }
 :is([data-gd-creatorhome-carousel], [data-gd-storeitems-carousel]) > div > .Panel > div:first-child:empty { border-radius: var(--gd-r-md) !important; }
 .FollowButton,
-:is([data-gd-creatorhome-carousel], [data-gd-storeitems-carousel]) a.btn_medium {
+:is([data-gd-creatorhome-carousel], [data-gd-storeitems-carousel]) a.btn_medium,
+:is([data-gd-creatorhome-carousel], [data-gd-storeitems-carousel]) a[class*=" "]:not(.carousel a, :has(img)) {
   background: var(--gd-field) !important;
   border-radius: 999px !important;
   box-shadow: none !important;
 }
 .FollowButton:hover,
-:is([data-gd-creatorhome-carousel], [data-gd-storeitems-carousel]) a.btn_medium:hover { background: rgba(255, 255, 255, .16) !important; }
+:is([data-gd-creatorhome-carousel], [data-gd-storeitems-carousel]) a.btn_medium:hover,
+:is([data-gd-creatorhome-carousel], [data-gd-storeitems-carousel]) a[class*=" "]:not(.carousel a, :has(img)):hover { background: rgba(255, 255, 255, .16) !important; }
 .FollowButton .FollowBtnText,
-:is([data-gd-creatorhome-carousel], [data-gd-storeitems-carousel]) a.btn_medium > span { color: var(--gd-ink) !important; }
+:is([data-gd-creatorhome-carousel], [data-gd-storeitems-carousel]) a.btn_medium > span,
+:is([data-gd-creatorhome-carousel], [data-gd-storeitems-carousel]) a[class*=" "]:not(.carousel a, :has(img)) { color: var(--gd-ink) !important; }
+/* (See All lost .btn_medium: it is a link with hashed classes now, the only one beside the
+   carousel without a picture) */
+/* their arrows, bare white chevrons as tall as the capsules beside them, are the gallery's small
+   glass buttons; the button stays as tall, only the round is drawn (the scroll bar under the
+   capsules has arrows too, without a picture) */
+:is([data-gd-creatorhome-carousel], [data-gd-storeitems-carousel]) :is(.carousel__back-button, .carousel__next-button) > svg {
+  box-sizing: border-box;
+  width: 38px !important;
+  height: 38px !important;
+  padding: 11px;
+  border-radius: 50%;
+  background: rgba(10, 12, 20, .62);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .14), 0 6px 16px -6px rgba(0, 0, 0, .8);
+  opacity: .85 !important;
+  transition: opacity .2s, background-color .2s;
+}
+:is([data-gd-creatorhome-carousel], [data-gd-storeitems-carousel]) :is(.carousel__back-button, .carousel__next-button):hover > svg { opacity: 1 !important; background: rgba(255, 255, 255, .16); }
+:is([data-gd-creatorhome-carousel], [data-gd-storeitems-carousel]) :is(.carousel__back-button, .carousel__next-button):disabled > svg { opacity: .3 !important; }
 
 /* Augmented Steam's "select DLC" chips over the list of DLC */
 .es_dlc_option {
@@ -1344,6 +1477,24 @@ form:has(> div > input[type=text]) button { background: var(--gd-accent) !import
   background: rgba(255, 255, 255, .045) !important;
   border-radius: var(--gd-r-md) !important;
 }
+/* the age rating (PEGI, ESRB…) sits one level deeper than the other cards, on a black gradient */
+[data-gd-game-rating-block] .block {
+  background: rgba(255, 255, 255, .045) !important;
+  background-image: none !important;
+  border-radius: var(--gd-r-md) !important;
+}
+/* "Requires agreement to a 3rd-party EULA" and the other notices about the game: a khaki plate */
+.DRM_notice {
+  background: color-mix(in srgb, var(--gd-accent) 12%, rgba(255, 255, 255, .04)) !important;
+  background-image: none !important;
+  border-radius: 8px !important;
+  color: var(--gd-ink-soft) !important;
+}
+.DRM_notice div { color: var(--gd-ink-soft) !important; }
+.DRM_notice a { color: var(--gd-link) !important; }
+/* the links under the details (View update history, Read related news…): rows of Steam's blue */
+a.linkbar { background: rgba(255, 255, 255, .05) !important; border-radius: 6px !important; }
+a.linkbar:hover { background: rgba(255, 255, 255, .1) !important; }
 /* Embed and Report are small tools, not calls to action */
 #shareEmbedRow a.btnv6_blue_hoverfade {
   background: var(--gd-field) !important;
@@ -1351,11 +1502,25 @@ form:has(> div > input[type=text]) button { background: var(--gd-accent) !import
 }
 #shareEmbedRow a.btnv6_blue_hoverfade:hover { background: rgba(255, 255, 255, .16) !important; filter: none; }
 
+/* Steam's notices over a game's purchase boxes ("Coming 4 Feb", "Downloadable Soundtrack" and the
+   like) come in its own blue, pink or green; here they are a pane tinted with the page's accent */
+.game_area_bubble {
+  background: color-mix(in srgb, var(--gd-accent) 14%, rgba(10, 12, 20, .55)) !important;
+  background-image: none !important;
+  border-radius: var(--gd-r-md) !important;
+  box-shadow: inset 1px 1px 0 color-mix(in srgb, var(--gd-accent) 45%, transparent);
+}
+.game_area_bubble h1 { color: var(--gd-ink) !important; text-shadow: none !important; }
+.game_area_bubble p,
+.game_area_bubble .content { color: var(--gd-ink-soft) !important; }
+.game_area_bubble a { color: var(--gd-accent) !important; }
+
 /* ═══════════════ plugins that add to a store page ═══════════════ */
 
 /* HLTB for Steam: its block in the right column of a game's page */
 #hltb-store-data {
   background: rgba(255, 255, 255, .045) !important;
+  border-color: rgba(255, 255, 255, .08) !important;
   border-radius: var(--gd-r-md) !important;
 }
 #hltb-store-data .hltb-store-title { color: var(--gd-ink-soft) !important; }

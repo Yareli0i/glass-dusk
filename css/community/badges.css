@@ -1,0 +1,139 @@
+/* Glass Dusk — the badges: the level, the sets being gathered, a set's own page (gamecards).
+   js/dusk.js puts the game's art behind each row (--gd-art). */
+
+html.DesktopUI:has(.profile_xp_block, .badge_gamecard_page, .badge_row) {
+
+.pagecontent { padding-bottom: 60px; }
+.maincontent { width: var(--gd-com-wide); font-size: 14px; color: var(--gd-ink-soft); }
+.whiteLink { color: var(--gd-ink); }
+
+/* ═══════════════ the level ═══════════════ */
+
+.profile_xp_block {
+  display: grid;
+  grid-template-columns: auto minmax(200px, 1fr) minmax(0, 300px);
+  gap: 10px 34px;
+  align-items: center;
+  box-sizing: border-box;
+  height: auto;
+  margin: 0 0 18px;
+  padding: 20px 26px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--gd-com-glass);
+  box-shadow: var(--gd-com-line);
+  > div:not([class]) { display: none; }
+}
+.profile_xp_block_left, .profile_xp_block_right, .profile_xp_block_mid { float: none; width: auto; margin: 0; padding: 0; }
+.profile_xp_block_left { order: 0; display: flex; align-items: center; gap: 22px; }
+.profile_xp_block_mid { order: 1; }
+.profile_xp_block_right { order: 2; text-align: end; color: var(--gd-ink-faint); font-size: 13px; line-height: 1.5; }
+.profile_xp_block_level { display: flex; align-items: center; gap: 12px; color: var(--gd-ink); font: 300 24px/1.2 "Motiva Sans", Arial, sans-serif; }
+.profile_xp_block_xp { margin: 0; color: var(--gd-ink-soft); font-size: 15px; }
+.profile_xp_block_remaining { width: auto; text-align: start; margin: 0 0 8px; color: var(--gd-ink-soft); font-size: 13.5px; }
+.profile_xp_block_remaining_bar { box-sizing: border-box; width: auto; height: 8px; margin: 0; border: 0; border-radius: 999px; background: rgba(255, 255, 255, .1); box-shadow: none; overflow: hidden; }
+.profile_xp_block_remaining_bar_progress { height: 100%; margin: 0; border: 0; border-radius: 999px; background: var(--gd-accent); box-shadow: none; }
+
+.badge_details_set_favorite { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; height: auto; margin: 0 0 18px; > :is(.btn_grey_black, a) { float: none; margin: 0; } }
+
+/* the title and the order of the list */
+.profile_badges_header { display: flex; align-items: center; gap: 16px; height: auto; margin: 0 0 14px; }
+.profile_badges_header_title { order: -1; margin-inline-end: auto; color: var(--gd-ink); font: 300 27px/1.3 "Motiva Sans", Arial, sans-serif; }
+.profile_badges_sortoptions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; float: none; color: var(--gd-ink-faint); font-size: 13.5px; > span { margin-inline-end: 6px; } }
+.badge_sort_option { margin: 0; padding: 0 14px; border-radius: 999px; color: var(--gd-ink-soft); line-height: 30px; &:hover { background: rgba(255, 255, 255, .08); color: var(--gd-ink); text-decoration: none; } &.active { background: rgba(255, 255, 255, .14); color: var(--gd-ink); text-decoration: none; } }
+
+/* ═══════════════ the sets ═══════════════ */
+
+.badges_sheet { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 640px), 1fr)); gap: 16px; }
+.badge_row {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
+  background: var(--gd-com-glass);
+  box-shadow: var(--gd-com-line);
+  color: var(--gd-ink-soft);
+  transition: background .16s ease;
+  &.is_link:hover, &.depressed { border: 0; background: rgba(40, 44, 65, .94); box-shadow: var(--gd-com-line); }
+}
+/* the game's art, faded into the card */
+.badge_row::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--gd-art, none) center 22% / cover no-repeat;
+  opacity: .36;
+  mask-image: linear-gradient(100deg, transparent 12%, #000 85%);
+  transition: opacity .16s ease;
+}
+.badge_row.is_link:hover::before { opacity: .55; }
+.badge_row_inner, .badge_row.is_link:hover .badge_row_inner { display: flex; flex-direction: column; height: 100%; border-radius: 0; background: none; }
+.badge_title_row { display: flex; flex-flow: row-reverse; align-items: flex-start; gap: 16px; height: auto; padding: 16px 18px 0; white-space: normal; }
+.badge_title { flex: 1; min-width: 0; color: var(--gd-ink); font: 500 18px/1.35 "Motiva Sans", Arial, sans-serif; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
+.badge_view_details { display: none; }
+.badge_title_stats { display: flex; flex: none; flex-direction: row-reverse; align-items: center; gap: 12px; float: none; max-width: 62%; color: var(--gd-ink-soft); font-size: 12.5px; line-height: 1.45; text-align: end; .progress_info_bold { color: var(--gd-ink); } }
+.badge_title_stats_content { overflow: visible; }
+.badge_title_playgame { float: none; height: auto; margin: 0; padding: 0; }
+.how_to_get_card_drops { color: var(--gd-ink-faint); &:hover { color: var(--gd-ink); } }
+.badge_title_rule { display: none; }
+.badge_content { display: flex; flex: 1; flex-wrap: wrap; align-items: center; gap: 12px 18px; padding: 14px 18px 18px; > div[style*="clear"] { display: none; } }
+.badge_current { flex: 1 1 210px; float: none; width: auto; min-width: 0; }
+.badge_info { display: flex; align-items: center; gap: 14px; }
+.badge_info_image { flex: none; float: none; width: 64px; height: 64px; margin: 0; img { width: 64px; height: 64px; } }
+.badge_info_description { min-width: 0; padding: 0; color: var(--gd-ink-soft); font-size: 13px; line-height: 1.5; > div { height: auto; } }
+.badge_info_title { overflow: hidden; color: var(--gd-ink); font-size: 14px; text-overflow: ellipsis; }
+.badge_info_unlocked { color: var(--gd-ink-faint); }
+.badge_empty { display: flex; align-items: center; gap: 14px; border: 0; }
+.badge_empty_circle { box-sizing: border-box; flex: none; float: none; width: 52px; height: 52px; margin: 0; border: 2px dashed rgba(255, 255, 255, .22); border-radius: 50%; }
+.badge_filled { float: none; margin: 0; }
+.badge_empty_right { flex: 1; min-width: 0; margin: 0; }
+.badge_empty_name { color: var(--gd-ink-faint); font-size: 13px; line-height: 1.45; }
+.badge_upgradable_name { color: var(--gd-ink); }
+/* the cards of the set: the ones you have, then the empty places */
+.badge_progress_tasks { flex: 0 1 auto; order: 2; min-width: 0; overflow: visible; }
+.badge_progress_card_ctn { display: contents; }
+.badge_cards { display: flex; flex-wrap: wrap; gap: 6px; }
+.badge_progress_card, .badge_progress_card:first-child { box-sizing: border-box; float: none; width: 50px; height: 58px; margin: 0; border: 0; border-radius: 7px; overflow: hidden; img { display: block; width: 100%; height: 100%; } }
+.badge_progress_card.unowned { border: 1.5px dashed rgba(255, 255, 255, .17); background: rgba(0, 0, 0, .22); img { opacity: .16; } }
+.badge_progress_info { order: 3; flex: 1 0 100%; float: none; width: auto; margin: 0; padding: 0; color: var(--gd-ink-soft); font-size: 13px; text-align: start; .progress_info_bold { color: var(--gd-ink); } }
+.badge_craft_button { order: 3; border: 0; border-radius: 999px; background: var(--gd-accent); color: var(--gd-accent-ink); font-size: 14px; font-weight: 500; text-shadow: none; &:hover { background: var(--gd-accent); filter: brightness(1.12); } }
+.badge_progress_info .badge_craft_button { display: inline-block; height: 36px; padding: 0 18px; line-height: 36px; }
+.badge_progress_task { float: none; margin: 0; }
+
+.pageLinks, .profile_paging { color: var(--gd-ink-soft); }
+
+.badge_description { flex: 1 0 100%; color: var(--gd-ink-soft); }
+
+/* ═══════════════ one set, its own page ═══════════════ */
+
+.badge_row.badge_gamecard_page { background: var(--gd-com-glass); &::before { inset: 0 0 auto; height: 420px; opacity: .42; mask-image: linear-gradient(180deg, #000 10%, transparent); } }
+.badge_gamecard_page .badge_title_row { padding: 24px 28px 0; }
+.badge_gamecard_page .badge_title { font-size: 25px; font-weight: 300; }
+.badge_gamecard_page .badge_content { padding: 18px 28px 10px; }
+.gamecard_details .badge_info { max-width: none; padding: 0; border: 0; background: none; }
+.gamecard_badge_progress { position: static; .badge_info { width: auto; min-height: 0; } }
+.gamecard_badge_progress_label, .gamecard_badge_progress_label.bold { color: var(--gd-ink-soft); }
+.badge_detail_tasks, .badge_gamecard_page .badge_detail_tasks { margin: 0; padding: 16px 28px 0; background: none; &.footer { height: 0; padding: 0; } }
+.badge_detail_tasks_rule { display: none; }
+.gamecards_inventorylink { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; padding: 0; }
+.badge_card_set_cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 20px 18px; > div[style] { display: none; } }
+.badge_card_set_card { width: auto; margin: 0; }
+.game_card_ctn { height: auto; border-radius: 12px; overflow: hidden; }
+img.gamecard { display: block; }
+.game_card_unowned_border { box-sizing: border-box; border: 1.5px dashed rgba(255, 255, 255, .2); border-radius: 12px; background: rgba(9, 11, 19, .55); }
+.badge_card_set_card.unowned img.gamecard { opacity: .18; }
+.badge_card_set_text { padding: 0; color: var(--gd-ink-faint); font-size: 13.5px; &.badge_card_set_title { margin-top: 8px; color: var(--gd-ink-soft); } }
+.badge_card_set_card.owned .badge_card_set_title { color: var(--gd-ink); }
+.badge_friends_have_earned { padding: 8px 0 16px; img { border-radius: 8px; } }
+.badge_cards_to_collect { box-sizing: border-box; padding: 4px 28px 20px; }
+.badge_card_to_collect_header { margin: 0 0 12px; color: var(--gd-ink); font-size: 16px; }
+.badge_card_to_collect { min-height: 0; box-sizing: border-box; margin: 0 0 10px; padding: 14px 16px; border: 0; border-radius: 16px; background: rgba(255, 255, 255, .05); }
+.badge_card_set_unowned.small { inset-inline-start: 16px; top: 14px; border-radius: 8px; overflow: hidden; }
+.badge_card_to_collect_info { min-height: 110px; padding-inline-start: 118px; }
+.badge_gamecard_seasonalnotice { border: 0; border-radius: 14px; background: color-mix(in srgb, var(--gd-com-gold) 20%, transparent); color: var(--gd-ink); }
+
+}

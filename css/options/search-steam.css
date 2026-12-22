@@ -1,0 +1,2 @@
+/* Store: search → Steam: Steam's own page of results in the theme's colours. js/dusk.js reads the variable there. */
+:root { --gd-search: steam; }

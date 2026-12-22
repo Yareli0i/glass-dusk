@@ -1,0 +1,2 @@
+/* Store: wishlist → List: the list each time, the switch still there. js/dusk.js reads the variable on the wishlist. */
+:root { --gd-wishlist: list; }

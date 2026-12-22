@@ -1,0 +1,105 @@
+/* Glass Dusk — a profile. The page belongs to its owner: the background, the art, the columns it
+   was cut for (652 and 288 pixels) and every showcase stay exactly where they are. The theme only
+   changes what the panels are made of; the owner's profile colour stays in them as a tint. */
+
+html.DesktopUI:has(body.profile_page) {
+
+--gd-pr-glass: color-mix(in srgb, var(--gd-pr-tint, transparent) 14%, rgba(16, 18, 29, .74));
+
+body.profile_page { font: 14px/1.5 "Motiva Sans", Arial, sans-serif; color: var(--gd-ink-soft); }
+/* without a background of its own the page stands on the theme's ground, like the others */
+body.profile_page:not(.has_profile_background) { --gd-pr-glass: var(--gd-com-glass); background: none; }
+div.profile_page:not(.has_profile_background) { background: none; }
+div.profile_page { padding-bottom: 90px; }
+.profile_page { --gd-pr-tint: var(--gradient-showcase-header-left, transparent); }
+
+/* The two sheets of colour behind the page give way: every panel carries its own glass. The
+   heights add up to Steam's 224 pixels, because people cut the art of the first showcase to
+   continue the background behind it. */
+.profile_header_bg_texture, .profile_content, .profile_content.has_profile_background { background: none; box-shadow: none; overflow: visible; }
+.profile_header_bg_texture { min-height: 0; }
+.profile_header_bg { min-height: 224px; box-sizing: border-box; padding: 24px 0 0; }
+/* the background starts under the bar: its upper edge melts into the page's ground */
+div.profile_page.has_profile_background::before { content: ''; position: absolute; inset: 0 0 auto; height: 110px; pointer-events: none; background: linear-gradient(180deg, color-mix(in srgb, var(--gd-night) 62%, #000), transparent); }
+
+/* ═══════════════ who it is ═══════════════ */
+
+.profile_header { box-sizing: border-box; width: 952px; min-height: 200px; padding: 16px; border-radius: 24px; background: var(--gd-pr-glass); box-shadow: var(--gd-com-line); backdrop-filter: blur(22px); }
+.profile_header_content { padding: 0; grid-template-columns: auto minmax(0, 1fr) 264px; color: var(--gd-ink-soft); font-size: 14px; }
+.playerAvatar.profile_header_size { border: 0; padding: 0; background: none; box-shadow: none; .playerAvatarAutoSizeInner { inset: 0; } .playerAvatarAutoSizeInner > img, .playerAvatarAutoSizeInner > picture img { border-radius: 18px; } }
+.profile_header_centered_col { padding: 0 24px 0 30px; }
+.profile_header .persona_name { height: auto; color: var(--gd-ink); font: 300 34px/1.25 "Motiva Sans", Arial, sans-serif !important; }
+.profile_header .profile_header_centered_persona { padding-bottom: 12px; }
+.header_real_name, .header_location { color: var(--gd-ink-soft); font-size: 14px; line-height: 1.5; }
+.profile_header .profile_summary { height: 63px; line-height: 21px; color: var(--gd-ink-soft); &.noexpand { height: 84px; } a { color: var(--gd-ink); } }
+.profile_summary_footer .whiteLink { color: var(--gd-ink-soft); }
+.profile_header_badgeinfo .persona_level { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; font-size: 21px !important; line-height: 36px !important; }
+.profile_header_badge { height: auto; margin: 0 0 12px; border-radius: 16px; background: rgba(255, 255, 255, .07); }
+.favorite_badge { padding: 9px 12px; gap: 12px; border-radius: 16px; &:hover { background: rgba(255, 255, 255, .06); text-decoration: none; } }
+.favorite_badge_description { font-size: 13px; line-height: 1.45; .name { color: var(--gd-ink); font-weight: 500; } .xp { color: var(--gd-ink-soft); } }
+.profile_header_actions { gap: 8px; }
+/* a word of Valve's about its people: as tall as Steam has it */
+.profile_header_valve_employee { box-sizing: border-box; height: 63px; overflow: hidden; border-radius: 14px; .profile_header_valve_employee_desc { padding-block: 6px; font-size: 12px; line-height: 16px; } }
+.btn_profile_action { height: 36px; border: 0; border-radius: 999px; background: rgba(255, 255, 255, .1) !important; color: var(--gd-ink) !important; > span { height: 36px; padding: 0 17px; border: 0; background: none !important; font: 500 14px/36px "Motiva Sans", Arial, sans-serif; } &:hover { background: rgba(255, 255, 255, .18) !important; } }
+
+/* ═══════════════ the panels ═══════════════ */
+
+.profile_customization, .profile_rightcol:has(.profile_in_game, .profile_count_link), .profile_comment_area { border: 0; border-top: 1px solid transparent; border-radius: 22px; background: var(--gd-pr-glass); box-shadow: var(--gd-com-line); backdrop-filter: blur(22px); }
+.profile_rightcol:not(:has(.profile_in_game, .profile_count_link)) { background: none; backdrop-filter: none; }
+.profile_private_info { padding: 0; color: var(--gd-ink-soft); font: 15px/1.5 "Motiva Sans", Arial, sans-serif; }
+.profile_customization { margin-bottom: 16px; }
+.profile_customization_header { box-sizing: border-box; height: auto; padding: 15px 20px 0; background: none; color: var(--gd-ink); font: 500 16px/1.4 "Motiva Sans", Arial, sans-serif; }
+.profile_customization_block { padding: 14px 10px 12px; border-radius: 0; font-size: 14px; }
+.profile_customization_block a:not([class]), .profile_customization_block .whiteLink { color: var(--gd-ink); }
+.showcase_content_bg { border-radius: 14px; background: rgba(255, 255, 255, .055); }
+.showcase_stat .value { color: var(--gd-ink); font-weight: 300; }
+.showcase_stat .label, .showcase_bodylabel, .favorite_game_playtime, .favoritegroup_showcase_group .favoritegroup_namerow { color: var(--gd-ink-soft); }
+.showcase_item_detail_title { color: var(--gd-ink); font-weight: 300; }
+.item_showcase_item { border-color: rgba(255, 255, 255, .12); border-radius: 12px; overflow: hidden; }
+.showcase_gamecollector_game img.game_capsule, .favorite_game_cap img, .favoritegroup_avatar img, .showcase_achievement img { border-radius: 8px; }
+.screenshot_showcase_itemname { color: var(--gd-ink); font-size: 14px; }
+.screenshot_showcase_stats { color: var(--gd-ink-soft); }
+.customization_edit { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1); .customization_edit_instructions { padding: 4px 8px 12px; border: 0; } }
+.customization_edit_instructions_text { padding: 4px 12px 0; color: var(--gd-ink-soft); font-size: 14px; }
+.profile_customization_editlink { padding: 8px 14px !important; color: var(--gd-ink); }
+
+/* ═══════════════ what was played ═══════════════ */
+
+.profile_recentgame_header { display: flex; align-items: baseline; justify-content: space-between; .recentgame_recentplaytime { color: var(--gd-ink-soft); font-size: 14px; h2 { font: inherit; } } }
+.recent_games { display: grid; gap: 10px; }
+.recent_game { margin: 0; padding: 0; border-radius: 16px; background: rgba(255, 255, 255, .055); overflow: hidden; }
+.recent_game_content { background: none; }
+.game_info { height: auto; min-height: 69px; padding: 10px 14px 10px 10px; }
+.game_info_cap { width: 184px; height: 69px; margin-inline-end: 14px; img { display: block; border-radius: 10px; } }
+.game_name { color: var(--gd-ink); font: 500 15.5px/1.4 "Motiva Sans", Arial, sans-serif; .whiteLink { color: var(--gd-ink); } }
+.game_info_details { color: var(--gd-ink-soft); font: 13px/1.5 "Motiva Sans", Arial, sans-serif; }
+.game_info_stats { margin: 0; padding: 12px 14px; border-top: 1px solid rgba(255, 255, 255, .06); background: none; }
+.game_info_achievements_only_ctn, .game_info_achievements, .game_info_stats_rule { padding: 0; border: 0; background: none; }
+.game_info_achievement_summary { color: var(--gd-ink-soft); font-size: 13px; .ellipsis { color: inherit; } }
+.game_info_achievement img, .game_info_achievement.plus_more { border: 0; border-radius: 8px; }
+.game_info_achievement.plus_more { background: rgba(255, 255, 255, .08); color: var(--gd-ink-soft); }
+.achievement_progress_bar_ctn { box-sizing: border-box; height: 6px; padding: 0; border: 0; border-radius: 6px; background: rgba(255, 255, 255, .12); overflow: hidden; }
+.achievement_segmented_bar { height: 6px; gap: 0; .segment { height: 6px; border-radius: 0; } .segment.base { background: var(--gd-accent); } .segment_locked { background: none; } }
+.recentgame_quicklinks { margin: 12px 4px 0; padding: 0; border: 0; background: none; color: var(--gd-ink-soft); h2 { font-size: 14px; } a { color: var(--gd-ink-soft); &:hover { color: var(--gd-ink); } } }
+
+/* ═══════════════ the right column ═══════════════ */
+
+.profile_rightcol { box-sizing: border-box; width: 288px; padding: 16px 10px; }
+.profile_in_game { font: 14px/1.5 "Motiva Sans", Arial, sans-serif; }
+.profile_in_game_header { font: 300 21px/1.35 "Motiva Sans", Arial, sans-serif; }
+.profile_count_link { padding: 0; line-height: 34px; border-radius: 10px; a { display: flex; align-items: center; gap: 8px; text-decoration: none; } }
+.count_link_label { color: var(--gd-ink); font: 500 15px/34px "Motiva Sans", Arial, sans-serif; }
+.profile_count_link_total { color: var(--gd-ink-faint); font: 15px/34px "Motiva Sans", Arial, sans-serif; }
+.profile_count_link a:hover .count_link_label { text-decoration: underline; text-underline-offset: 4px; }
+.profile_count_link_preview { margin-bottom: 10px; }
+.profile_group_avatar img { border-radius: 10px; }
+.profile_group_membercount { color: var(--gd-ink-faint); font-size: 13px; }
+.profile_topfriends .friendBlock { box-sizing: border-box; border: 0; border-radius: 12px; background: rgba(255, 255, 255, .05); &:hover { background: rgba(255, 255, 255, .1); } }
+.friendBlockLinkOverlay:hover { background: none; }
+.friendBlockContent { font-size: 12.5px; line-height: 1.35; .friendSmallText { font-size: 12px; } }
+
+/* ═══════════════ comments ═══════════════ */
+
+.profile_comment_area { box-sizing: border-box; margin-top: 0; padding: 16px 20px 10px; }
+
+}

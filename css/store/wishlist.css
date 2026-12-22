@@ -1,0 +1,214 @@
+/* Glass Dusk — the wishlist (/wishlist/).
+   Part of css/webkit.css that only this kind of page needs. js/dusk.js loads it there and
+   nowhere else, and builds the shelf only once it has loaded. Like webkit.css, its rules wait
+   for html.gd-store. */
+
+:where(html.gd-store) {
+
+/* ═══════════════ the wishlist ═══════════════ */
+
+/* a game is one card: a navy gradient with a hairline */
+&.gd-p-wishlist [data-rfd-draggable-id^="WishlistItem-"] > .Panel[role=button] {
+  background: rgba(255, 255, 255, .04) !important;
+  border-color: transparent !important;
+  border-radius: var(--gd-r-md) !important;
+  box-shadow: none !important;
+}
+/* under the pointer the card takes on its game's art, faintly, from the right: js/dusk.js hands
+   it the picture (--gd-wl-art) as the pointer comes in. The art is spread past the card and
+   clipped back to it, so the blur has no dim edge. */
+&.gd-p-wishlist [data-rfd-draggable-id^="WishlistItem-"] > .Panel[role=button] { position: relative; isolation: isolate; }
+&.gd-p-wishlist [data-rfd-draggable-id^="WishlistItem-"] > .Panel[role=button]::before {
+  content: '';
+  position: absolute;
+  inset: -40px;
+  z-index: -1;
+  background: var(--gd-wl-art, none) 70% center / cover no-repeat;
+  filter: blur(26px) saturate(1.4) brightness(.7);
+  clip-path: inset(40px round var(--gd-r-md));
+  -webkit-mask-image: linear-gradient(90deg, transparent 38%, #000 78%);
+  opacity: 0;
+  transition: opacity .25s;
+  pointer-events: none;
+}
+&.gd-p-wishlist [data-rfd-draggable-id^="WishlistItem-"] > .Panel[role=button]:hover::before { opacity: .38; }
+&.gd-p-wishlist [data-rfd-draggable-id^="WishlistItem-"] > .Panel[role=button] > a[href*="/app/"] img { border-radius: 6px; }
+&.gd-p-wishlist [data-rfd-draggable-id^="WishlistItem-"] > .Panel[role=button] > div:nth-last-child(2) > div:last-child { background: none !important; }
+/* its buttons: "Add to Cart" is the action; the "+" of categories and "remove" are quiet */
+&.gd-p-wishlist [data-rfd-draggable-id^="WishlistItem-"] > .Panel[role=button] button[type=button] { border-radius: 999px !important; }
+&.gd-p-wishlist [data-rfd-draggable-id^="WishlistItem-"] > .Panel[role=button] button[type=button] > span {
+  background: var(--gd-accent) !important;
+  border-radius: 999px !important;
+  color: var(--gd-accent-ink) !important;
+}
+/* "In Cart" in place of the button: a state, not an action */
+&.gd-p-wishlist [data-rfd-draggable-id^="WishlistItem-"] > .Panel[role=button] a[href*="/cart"] > span {
+  background: var(--gd-field) !important;
+  border-radius: 999px !important;
+  color: var(--gd-ink) !important;
+}
+&.gd-p-wishlist [data-rfd-draggable-id^="WishlistItem-"] > .Panel[role=button] button.Focusable:not([type]) {
+  background: var(--gd-field) !important;
+  border-color: transparent !important;
+  border-radius: 999px !important;
+}
+&.gd-p-wishlist [data-rfd-draggable-id^="WishlistItem-"] > .Panel[role=button] button.Focusable:not([type]):hover { background: rgba(255, 255, 255, .16) !important; }
+/* the expanded view adds a row of tags (navy squares) and a green "Demo Available" */
+&.gd-p-wishlist [data-rfd-draggable-id^="WishlistItem-"] > .Panel[role=button] button:not([type]):not(.Focusable) {
+  background: var(--gd-field) !important;
+  border-radius: 999px !important;
+  color: var(--gd-ink-soft) !important;
+}
+&.gd-p-wishlist [data-rfd-draggable-id^="WishlistItem-"] > .Panel[role=button] button:not([type]):not(.Focusable):hover { background: rgba(255, 255, 255, .16) !important; color: var(--gd-ink) !important; }
+&.gd-p-wishlist [data-rfd-draggable-id^="WishlistItem-"] > .Panel[role=button] a[role=button][href="#"] {
+  background: color-mix(in srgb, var(--gd-accent) 30%, transparent) !important;
+  border-radius: 999px !important;
+  color: var(--gd-ink) !important;
+}
+
+/* The shelf: the wishlist as a wall of covers, built by js/dusk.js (switch «Store: wishlist»).
+   With it on, Steam's list stays in the page, folded to nothing: the shelf reads its order
+   from it and presses its buttons. Its names are the theme's own and match nothing of Steam's. */
+&.gd-wl-shelf [data-gd-wl-list] { height: 0 !important; overflow: hidden !important; visibility: hidden !important; }
+/* List | Shelf: first among Steam's buttons over the list, as tall as they are (38px) */
+.gd-shelf-switch {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 38px;
+  box-sizing: border-box;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--gd-field);
+}
+/* with no row of Steam's buttons to stand in: alone, at the right over the shelf */
+.gd-shelf-switch.gd-loose { display: flex; width: max-content; margin: 0 0 12px auto; }
+.gd-shelf-switch > button {
+  all: unset;
+  cursor: pointer;
+  box-sizing: border-box;
+  height: 100%;
+  display: inline-flex;
+  align-items: center;
+  /* Motiva sits high in its line: pushed down 1px, as in Steam's own buttons (10px over, 8px under) */
+  padding: 2px 14px 0;
+  border-radius: 999px;
+  font-size: 13px;
+  color: var(--gd-ink-soft);
+}
+.gd-shelf-switch > button:hover { color: var(--gd-ink); }
+.gd-shelf-switch > button[aria-pressed=true] { background: var(--gd-accent); color: var(--gd-accent-ink); }
+.gd-shelf-switch > button:focus-visible,
+.gd-shelf-acts > :focus-visible { outline: 2px solid var(--gd-accent); outline-offset: 2px; }
+.gd-shelf { display: none; }
+&.gd-wl-shelf .gd-shelf {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 30px 20px;
+  margin: 14px 0 60px;
+}
+.gd-shelf-tile { position: relative; isolation: isolate; display: flex; flex-direction: column; gap: 9px; min-width: 0; }
+/* the cover's own colours, blurred, glowing from under it */
+.gd-shelf-glow {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 6%;
+  z-index: -1;
+  aspect-ratio: 2 / 3;
+  background: var(--gd-c, none) center / cover no-repeat;
+  filter: blur(22px) saturate(1.7);
+  opacity: .55;
+  transform: translateY(14px);
+  transition: opacity .2s, transform .2s;
+  pointer-events: none;
+}
+.gd-shelf-art {
+  position: relative;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #141826;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .07);
+  transition: transform .2s;
+}
+.gd-shelf-cover { position: absolute; inset: 0; display: block; }
+.gd-shelf-cover > img { position: relative; display: block; width: 100%; height: 100%; object-fit: cover; }
+/* a game with no upright cover: its wide one, whole, on a blur of itself */
+.gd-shelf-art.gd-wide .gd-shelf-cover::before {
+  content: '';
+  position: absolute;
+  inset: -24px;
+  background: var(--gd-c, none) center / cover no-repeat;
+  filter: blur(18px) brightness(.55) saturate(1.3);
+}
+.gd-shelf-art.gd-wide .gd-shelf-cover > img { object-fit: contain; }
+/* what the list says of the game, rising over the cover under the pointer */
+.gd-shelf-info {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 12px;
+  background: rgba(9, 11, 19, .74);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  border-top: 1px solid rgba(255, 255, 255, .08);
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--gd-ink-soft);
+  transform: translateY(101%);
+  transition: transform .2s;
+  pointer-events: none;
+}
+.gd-shelf-info b { font-weight: 500; color: var(--gd-ink); }
+.gd-shelf-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.gd-shelf-tags > span { padding: 2px 8px; border-radius: 999px; background: var(--gd-field); font-size: 11px; }
+/* Steam's own Add to Cart / In Cart / remove of that game */
+.gd-shelf-acts { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 2px; pointer-events: auto; }
+.gd-shelf-acts:empty { display: none; }
+.gd-shelf-acts > * {
+  all: unset;
+  cursor: pointer;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--gd-field);
+  font-size: 12px;
+  white-space: nowrap;
+  color: var(--gd-ink);
+}
+.gd-shelf-acts > :hover { background: rgba(255, 255, 255, .16); }
+.gd-shelf-acts > .gd-buy { background: var(--gd-accent); color: var(--gd-accent-ink); }
+.gd-shelf-acts > .gd-buy:hover { filter: brightness(1.12); }
+.gd-shelf-tile:is(:hover, :focus-within) .gd-shelf-art { transform: translateY(-6px) scale(1.03); }
+.gd-shelf-tile:is(:hover, :focus-within) .gd-shelf-glow { opacity: .9; transform: translateY(4px); }
+.gd-shelf-tile:is(:hover, :focus-within) .gd-shelf-info { transform: none; }
+.gd-shelf-price { display: flex; align-items: center; gap: 8px; min-height: 20px; font-size: 14px; color: var(--gd-ink); }
+.gd-shelf-price > s { font-size: 12px; color: var(--gd-ink-faint); }
+.gd-shelf-pct {
+  padding: 1px 7px;
+  border-radius: 7px;
+  background: var(--gd-accent);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--gd-accent-ink);
+}
+.gd-shelf-note { font-size: 13px; color: var(--gd-ink-soft); }
+.gd-shelf-name {
+  margin-top: -4px;
+  overflow: hidden;
+  font-size: 13px;
+  color: var(--gd-ink-soft) !important;
+  text-decoration: none !important;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gd-shelf-name:hover { color: var(--gd-ink) !important; }
+@media (prefers-reduced-motion: reduce) {
+  .gd-shelf-art, .gd-shelf-glow, .gd-shelf-info { transition: none; }
+}
+
+}   /* :where(html.gd-store) */

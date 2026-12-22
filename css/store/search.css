@@ -1,0 +1,303 @@
+/* Glass Dusk — the store's search (/search/), as a catalogue (switch «Store: search»).
+   Part of css/webkit.css that only this page needs. js/dusk.js loads it there and nowhere else,
+   and once it has loaded puts html.gd-cat on the page with the few pieces that are the theme's:
+     .gd-cat-top    the art and the name of what is looked for, the table | covers switch
+     .gd-cat-bar    the common filters, and the button for the rest of them
+     .gd-cat-cols   the heads of the table, which sort it
+     .gd-cat-see    the game under the pointer
+   Everything else is Steam's own, where its scripts keep it; the grid below only places it.
+   html.gd-cat-covers: covers, not a table; html.gd-cat-filters: Steam's filters in the place of
+   the game. Like webkit.css, the rules wait for html.gd-store. */
+
+:where(html.gd-store) {
+
+/* ═══════════════ the top ═══════════════ */
+
+.gd-cat-top { position: relative; z-index: 0; margin-top: -48px; padding: 118px max(24px, (100% - 1520px) / 2) 20px; }
+.gd-cat-art {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 430px;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: .8;
+  -webkit-mask-image: linear-gradient(#000 25%, transparent);
+  mask-image: linear-gradient(#000 25%, transparent);
+}
+.gd-cat-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; }
+.gd-cat-art::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(6, 8, 14, .85), rgba(6, 8, 14, .2) 70%); }
+.gd-cat-title { position: relative; display: flex; align-items: flex-end; gap: 24px; }
+.gd-cat-title h1 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 300 50px/1.15 "Motiva Sans", Arial, Helvetica, sans-serif;
+  color: #fff;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.gd-cat-views { flex: none; display: flex; padding: 4px; border-radius: 999px; background: rgba(12, 14, 22, .6); }
+:is(.gd-cat-views, .gd-cat-bar, .gd-cat-cols) button { all: unset; box-sizing: border-box; cursor: pointer; }
+:is(.gd-cat-views, .gd-cat-bar, .gd-cat-cols) button:focus-visible, .gd-cat-see a:focus-visible { outline: 2px solid var(--gd-accent); outline-offset: 2px; }
+.gd-cat-views button { padding: 7px 18px; border-radius: 999px; font: 14px/18px "Motiva Sans", Arial, sans-serif; color: var(--gd-ink-soft); transition: background .16s ease, color .16s ease; }
+.gd-cat-views button:hover { color: var(--gd-ink); }
+.gd-cat-views button[aria-pressed=true] { background: rgba(255, 255, 255, .16); color: var(--gd-ink); }
+@keyframes gd-cat-in { from { opacity: 0; } }
+.gd-cat-art img.gd-in { animation: gd-cat-in .45s ease both; }
+.gd-calm, .gd-calm * { animation: none !important; transition: none !important; }
+
+/* ═══════════════ the page as a grid ═══════════════ */
+
+&.gd-cat {
+  .page_header_ctn.search { display: none !important; }
+  #advsearchform { position: relative; z-index: 1; container-type: inline-size; }
+  #advsearchform .page_content_ctn { background: none !important; padding: 0 !important; margin: 0 !important; }
+  #advsearchform .page_content {
+    display: grid;
+    grid-template-areas: "quick find" "note side" "cols side" "rows side";
+    grid-template-columns: minmax(0, 1fr) 440px;
+    grid-template-rows: auto auto auto 1fr;
+    column-gap: 20px;
+    width: auto !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 max(24px, (100cqw - 1520px) / 2) 40px !important;
+  }
+  #advsearchform .page_content::before, #advsearchform .page_content::after { content: none; }
+  #advsearchform .leftcol { display: contents; }
+  .gd-cat-bar { grid-area: quick; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 16px; }
+  .gd-cat-bar button {
+    padding: 9px 18px;
+    border-radius: 999px;
+    background: rgba(52, 56, 72, .62);
+    color: var(--gd-ink-soft);
+    font: 14px/18px "Motiva Sans", Arial, sans-serif;
+    white-space: nowrap;
+    transition: background .16s ease, color .16s ease;
+  }
+  .gd-cat-bar button[hidden] { display: none; }
+  .gd-cat-bar button:hover { background: rgba(84, 89, 108, .8); color: var(--gd-ink); }
+  .gd-cat-bar button[aria-pressed=true] { background: var(--gd-accent); color: var(--gd-accent-ink); font-weight: 600; }
+  .gd-cat-bar [data-filters] { margin-left: auto; }
+
+  /* Steam's field and its sort, in one line over the side column */
+  .searchbar { grid-area: find; display: flex; align-items: center; gap: 8px; height: 36px; margin: 0 0 16px !important; padding: 0 !important; background: none !important; border: 0 !important; }
+  .searchbar_left { flex: 1; min-width: 0; margin: 0 !important; padding: 0 !important; float: none; width: auto; }
+  .searchbar_left input.text { box-sizing: border-box; width: 100% !important; max-width: none !important; height: 36px !important; margin: 0 !important; float: none; background: rgba(52, 56, 72, .62) !important; font-size: 14px; }
+  .searchbar_left button[type=submit] { display: none; }
+  .sortbox { order: 1; flex: none; display: flex; align-items: center; float: none; margin: 0 !important; padding: 0 !important; background: none !important; }
+  .sortbox > .label { display: none; }
+  .sortbox .trigger { max-width: 190px; height: 36px !important; line-height: 36px !important; padding: 0 34px 0 16px !important; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background-color: rgba(52, 56, 72, .62) !important; font-size: 14px !important; }
+  .sortbox .dropcontainer { left: auto; right: 0; }
+
+  /* how many there are and what was kept out: a quiet line */
+  .search_results_filtered_warning { grid-area: note; display: flex; align-items: center; gap: 12px; height: auto !important; min-height: 0; margin: 0 0 12px !important; padding: 0 4px !important; background: none !important; border: 0 !important; font: 12px/1.4 "Motiva Sans", Arial, sans-serif !important; color: var(--gd-ink-faint) !important; }
+  .search_results_filtered_warning.collapsed { display: none; }
+  .search_results_filtered_warning > div { padding: 0 !important; background: none !important; color: inherit !important; }
+
+  .gd-cat-cols { grid-area: cols; height: 38px; padding: 0 14px; border-radius: 18px 18px 0 0; background: rgba(12, 14, 24, .6); box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .08); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); }
+  .gd-cat-cols button { position: relative; color: var(--gd-ink-faint); font: 600 12px/38px "Motiva Sans", Arial, sans-serif; white-space: nowrap; transition: color .16s ease; }
+  .gd-cat-cols button:hover, .gd-cat-cols button[data-gd-sort] { color: var(--gd-ink); }
+  .gd-cat-cols button[data-gd-sort]::after { content: ''; display: inline-block; width: 5px; height: 5px; margin: 0 0 3px 7px; border: solid var(--gd-accent); border-width: 0 1.8px 1.8px 0; transform: rotate(45deg); }
+  .gd-cat-cols button[data-gd-sort=up]::after { margin-bottom: 0; transform: rotate(-135deg); }
+  #search_results { grid-area: rows; min-width: 0; min-height: 60vh; margin: 0 !important; padding: 0 0 10px; border-radius: 0 0 18px 18px; background: rgba(12, 14, 24, .6); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); }
+  #search_result_container { width: auto !important; max-width: none !important; margin: 0 !important; padding: 0 !important; background: none !important; }
+  #search_resultsRows { counter-reset: gd-row; }
+  #search_results_loading, .search_pagination { padding: 14px 18px; }
+
+  /* the side: the game, or Steam's filters */
+  .gd-cat-see { grid-area: side; align-self: start; position: sticky; top: 82px; box-sizing: border-box; max-height: calc(100vh - 98px); overflow: hidden auto; scrollbar-width: none; border-radius: 18px; background: rgba(12, 14, 24, .74); box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .08); }
+  .gd-cat-see:empty { display: none; }
+  #additional_search_options { display: none; grid-area: side; align-self: start; position: sticky; top: 82px; float: none; width: auto !important; max-height: calc(100vh - 98px); margin: 0 !important; padding: 0 8px 0 0 !important; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .2) transparent; }
+  &.gd-cat-filters #additional_search_options { display: block; }
+  &.gd-cat-filters .gd-cat-see { display: none; }
+}
+
+/* ═══════════════ the table ═══════════════ */
+
+&.gd-cat:not(.gd-cat-covers) {
+  .gd-cat-cols, .search_result_row {
+    display: grid;
+    grid-template-columns: 30px 122px minmax(0, 1fr) auto 44px 62px 100px 196px;   /* number, picture, name, what it is to you, systems, reviews, date, price */
+    column-gap: 14px;
+    align-items: center;
+  }
+  #search_resultsRows { gap: 0; }
+  .gd-cat-cols [data-head=game] { grid-column: 3; justify-self: start; }
+  .gd-cat-cols [data-head=reviews] { grid-column: 6; justify-self: start; }
+  .gd-cat-cols [data-head=released] { grid-column: 7; justify-self: start; }
+  .gd-cat-cols [data-head=price] { grid-column: 8; justify-self: end; }
+  .search_result_row {
+    position: relative;
+    box-sizing: border-box;
+    width: auto !important;
+    height: 61px !important;
+    min-height: 0;
+    margin: 0 4px !important;
+    padding: 0 10px !important;
+    border: 0 !important;
+    border-radius: 12px !important;
+    background: none !important;
+    counter-increment: gd-row;
+    content-visibility: auto;
+    contain-intrinsic-height: 61px;
+  }
+  .search_result_row + .search_result_row { box-shadow: 0 -1px 0 rgba(255, 255, 255, .05); }
+  .search_result_row::before { content: counter(gd-row); grid-area: 1 / 1; justify-self: end; font-size: 13px; color: var(--gd-ink-faint); font-variant-numeric: tabular-nums; }
+  .search_result_row:hover { background: rgba(255, 255, 255, .06) !important; }
+  .search_result_row[data-gd-on] { background: color-mix(in srgb, var(--gd-accent) 22%, transparent) !important; box-shadow: none; }
+  .search_result_row > .search_capsule { grid-area: 1 / 2; float: none; width: 122px !important; height: 46px !important; margin: 0 !important; line-height: 0; }
+  .search_result_row > .search_capsule > img { width: 122px !important; height: 46px !important; max-width: none; object-fit: cover; border-radius: 7px; }
+  .gd-cat-poster { display: none; }
+  .responsive_search_name_combined { display: contents; }
+  .search_name { grid-area: 1 / 3; align-self: center; width: auto !important; min-width: 0; margin: 0 !important; padding: 0 !important; overflow: hidden; float: none; line-height: 1.3; }
+  .search_name > .title { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 500; color: var(--gd-ink) !important; }
+  .gd-cat-tags { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; color: var(--gd-ink-faint); }
+  .search_platforms { grid-area: 1 / 5; align-self: center; justify-self: end; display: flex; gap: 3px; width: auto !important; margin: 0 !important; padding: 0 !important; opacity: .45; }
+  .search_reviewscore { grid-area: 1 / 6; align-self: center; width: auto !important; margin: 0 !important; padding: 0 !important; float: none; }
+  .search_released { grid-area: 1 / 7; display: block !important; align-self: center; justify-self: start; text-align: left !important; width: auto !important; margin: 0 !important; padding: 0 !important; float: none; overflow: hidden; text-overflow: ellipsis; font-size: 13px !important; line-height: 1.3 !important; color: var(--gd-ink-soft) !important; white-space: nowrap; }
+  .search_price_discount_combined { grid-area: 1 / 8; align-self: center; justify-self: end; width: auto !important; height: auto !important; margin: 0 !important; padding: 0 !important; float: none; }
+  .ds_flag { grid-area: 1 / 4; position: static !important; align-self: center; background: rgba(255, 255, 255, .09) !important; }
+  .ds_options { top: 9px !important; left: 148px !important; right: auto !important; }
+  .search_result_row > [style*="clear"] { display: none; }
+}
+/* "In library", "On wishlist", "In cart": Steam's icon opened into its words under the pointer, and
+   the picture went dark; the words are there from the start, and the picture stays as it is */
+&.gd-cat .search_result_row > .ds_flag {
+  display: block;
+  box-sizing: border-box;
+  width: max-content !important;
+  min-width: 0;
+  max-width: none !important;
+  height: auto !important;
+  max-height: none !important;
+  padding: 3px 2px 3px 9px !important;   /* Steam ends the words with two spaces */
+  border-radius: 999px !important;
+  color: var(--gd-ink-soft) !important;
+  font: 12px/16px "Motiva Sans", Arial, sans-serif !important;
+  text-transform: lowercase;
+  white-space: nowrap;
+  &::first-letter { text-transform: uppercase; }
+  & ~ .ds_flag { display: none; }
+}
+&.gd-cat .search_result_row > .search_capsule { opacity: 1 !important; }
+/* what is hidden by Steam's switches (in the library, on the wishlist, ignored) stays hidden */
+&.gd-cat #search_results.hide_owned .search_result_row.ds_owned,
+&.gd-cat #search_results.hide_wishlist .search_result_row.ds_wishlist,
+&.gd-cat #search_results.hide_ignored .search_result_row.ds_ignored { display: none !important; }
+/* the share of good reviews, where Steam had a thumb */
+&.gd-cat .search_review_summary {
+  display: inline !important;
+  width: auto !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: none !important;
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: #8fd06a;
+  &.mixed { color: #e0b757; }
+  &.negative { color: #e07a6a; }
+}
+/* a price in one line: the discount on a chip, the old price, the price */
+&.gd-cat .search_result_row {
+  .search_discount_and_price, .discount_block { display: flex !important; align-items: center; justify-content: flex-end; gap: 8px; width: auto !important; height: auto !important; min-width: 0; margin: 0 !important; padding: 0 !important; background: none !important; }
+  .discount_prices { display: flex !important; flex-direction: row !important; align-items: center; gap: 8px; width: auto !important; min-width: 0 !important; height: auto !important; padding: 0 !important; background: none !important; }
+  .discount_pct { display: block; width: auto !important; height: auto !important; min-width: 0; padding: 2px 7px !important; border-radius: 7px !important; background: var(--gd-accent) !important; color: var(--gd-accent-ink) !important; font: 700 13px/1.35 "Motiva Sans", Arial, sans-serif !important; }
+  .discount_original_price { position: static !important; width: auto !important; font-size: 12px !important; line-height: 1.3 !important; color: var(--gd-ink-faint) !important; text-decoration: line-through; white-space: nowrap; }
+  .discount_original_price::before { content: none !important; }
+  .bundle_base_discount { display: none !important; }
+  .discount_final_price { width: auto !important; margin: 0 !important; padding: 0 !important; font-size: 14px !important; font-weight: 600 !important; line-height: 1.3 !important; color: var(--gd-ink) !important; white-space: nowrap; }
+}
+
+/* ═══════════════ the game beside it ═══════════════ */
+
+.gd-cat-see {
+  color: var(--gd-ink);
+  font: 13px/1.4 "Motiva Sans", Arial, Helvetica, sans-serif;
+  text-align: left;
+  &::-webkit-scrollbar { display: none; }
+  > a > img { display: block; width: 100%; aspect-ratio: 616 / 353; object-fit: cover; background: rgba(255, 255, 255, .05); animation: gd-cat-in .25s ease both; }
+  h3 { margin: 0; padding: 0; font: 400 26px/1.2 "Motiva Sans", Arial, Helvetica, sans-serif; color: #fff; letter-spacing: 0; text-transform: none; text-wrap: balance; }
+  p { margin: 0; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; font-size: 14px; line-height: 1.5; color: var(--gd-ink-soft); }
+}
+.gd-cat-text { display: flex; flex-direction: column; gap: 12px; padding: 18px 20px 20px; }
+.gd-cat-line { display: flex; flex-wrap: wrap; gap: 4px 8px; color: var(--gd-ink-soft); }
+.gd-cat-line b { font-weight: 600; }
+.gd-cat-line .gd-good { color: #8fd06a; }
+.gd-cat-line .gd-mid { color: #e0b757; }
+.gd-cat-line .gd-bad { color: #e07a6a; }
+.gd-cat-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.gd-cat-chips:empty { display: none; }
+.gd-cat-chips span { padding: 3px 10px; border-radius: 999px; background: rgba(255, 255, 255, .09); font-size: 12px; color: var(--gd-ink-soft); }
+.gd-cat-shots { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.gd-cat-shots:empty { display: none; }
+.gd-cat-shots img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; background: rgba(255, 255, 255, .05); }
+.gd-cat-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.gd-cat-price { font-size: 21px; font-weight: 600; }
+.gd-fr-price { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; font-size: 20px; font-variant-numeric: tabular-nums; }
+.gd-fr-price b { padding: 3px 10px; border-radius: 9px; background: var(--gd-accent); color: var(--gd-accent-ink); font-weight: 700; }
+.gd-fr-price s { font-size: 14px; color: var(--gd-ink-faint); }
+.gd-fr-price i { font-style: normal; font-weight: 600; }
+.gd-cat-see a.gd-cat-go { display: inline-flex; align-items: center; height: 42px; margin-left: auto; padding: 0 24px; border-radius: 999px; background: var(--gd-accent); color: var(--gd-accent-ink); font-size: 15px; font-weight: 600; text-decoration: none; white-space: nowrap; transition: filter .16s ease; }
+.gd-cat-see a.gd-cat-go:hover { filter: brightness(1.12); }
+
+/* ═══════════════ covers ═══════════════ */
+
+&.gd-cat.gd-cat-covers {
+  .gd-cat-cols { display: none; }
+  .gd-cat-see { display: none; }
+  &:not(.gd-cat-filters) #advsearchform .page_content { grid-template-areas: "quick find" "note note" "rows rows"; grid-template-rows: auto auto 1fr; }
+  #search_results { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  #search_resultsRows { display: grid; grid-template-columns: repeat(auto-fill, minmax(164px, 1fr)); gap: 22px 16px; }
+  .search_result_row {
+    position: relative;
+    display: block;
+    width: auto !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 12px !important;
+    background: none !important;
+    overflow: visible;
+    transition: transform .16s ease;
+  }
+  .search_result_row:hover { transform: translateY(-4px); }
+  .search_result_row > .search_capsule { position: relative; float: none; display: block; width: 100% !important; height: auto !important; aspect-ratio: 2 / 3; margin: 0 !important; overflow: hidden; border-radius: 12px; background: rgba(255, 255, 255, .05); line-height: 0; }
+  .search_result_row > .search_capsule > img { width: 100% !important; height: 100% !important; max-width: none; max-height: none !important; object-fit: contain; }
+  .search_result_row > .search_capsule > img.gd-cat-poster { position: absolute; inset: 0; object-fit: cover; }
+  .responsive_search_name_combined { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 0; align-items: center; width: auto !important; height: auto !important; margin: 0 !important; padding: 9px 2px 0 !important; float: none; }
+  .search_name { grid-area: 1 / 1 / 2 / 3; width: auto !important; min-width: 0; margin: 0 !important; padding: 0 !important; overflow: hidden; float: none; line-height: 1.3; }
+  .search_name > .title { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 500; color: var(--gd-ink) !important; }
+  .search_price_discount_combined { grid-area: 2 / 1; justify-self: start; width: auto !important; height: auto !important; margin: 0 !important; padding: 0 !important; float: none; }
+  .discount_original_price { display: none; }
+  .search_reviewscore { grid-area: 2 / 2; justify-self: end; width: auto !important; margin: 0 !important; padding: 0 !important; float: none; }
+  .search_reviewscore .search_review_summary { font-size: 12.5px; }
+  .ds_flag { top: 8px !important; left: 8px !important; background: rgba(12, 14, 22, .82) !important; }
+  .ds_options { top: 8px !important; right: 8px !important; left: auto !important; }
+  .gd-cat-tags, .search_platforms, .search_released, .search_result_row > [style*="clear"] { display: none; }
+}
+
+/* ═══════════════ narrower windows ═══════════════ */
+
+@container (max-width: 1500px) {
+  &.gd-cat #advsearchform .page_content { grid-template-columns: minmax(0, 1fr) 360px; }
+  &.gd-cat:not(.gd-cat-covers) :is(.gd-cat-cols, .search_result_row) { grid-template-columns: 26px 122px minmax(0, 1fr) auto 0 56px 96px 176px; column-gap: 11px; }
+  &.gd-cat .search_platforms { display: none !important; }
+}
+@container (max-width: 1240px) {
+  &.gd-cat #advsearchform .page_content { grid-template-columns: minmax(0, 1fr) 330px; }
+  &.gd-cat:not(.gd-cat-filters) #advsearchform .page_content { grid-template-areas: "quick find" "note note" "cols cols" "rows rows"; }
+  &.gd-cat .gd-cat-see { display: none; }
+  &.gd-cat:not(.gd-cat-covers) :is(.gd-cat-cols, .search_result_row) { grid-template-columns: 26px 122px minmax(0, 1fr) auto 0 52px 96px 176px; column-gap: 11px; }
+  &.gd-cat.gd-cat-filters:not(.gd-cat-covers) :is(.gd-cat-cols, .search_result_row) { grid-template-columns: 26px 122px minmax(0, 1fr) auto 0 0 0 176px; column-gap: 8px; }
+  &.gd-cat.gd-cat-filters:not(.gd-cat-covers) :is([data-head=reviews], [data-head=released], .search_reviewscore, .search_released, .search_platforms) { display: none !important; }
+}
+
+}   /* :where(html.gd-store) */
