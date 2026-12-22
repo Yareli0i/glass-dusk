@@ -2013,7 +2013,9 @@
         };
         const card = (g, row) => {
           const to = esc(row.href);
-          return `<a href="${to}" tabindex="-1" aria-hidden="true">${img(g.wide || g.hero, true)}</a><div class="gd-cat-text"><h3>${esc(g.name)}</h3><div class="gd-cat-line">${facts(g, T, LOCALE[lang()])}</div>` +
+          // until the large picture is here, the row's own small one, which has loaded already
+          const small = row.querySelector('.search_capsule img'), under = small ? ` style="background-image:url(&quot;${esc(small.currentSrc || small.src)}&quot;)"` : '';
+          return `<a href="${to}" tabindex="-1" aria-hidden="true">${img(g.wide || g.hero, true).replace('<img', () => `<img${under}`)}</a><div class="gd-cat-text"><h3>${esc(g.name)}</h3><div class="gd-cat-line">${facts(g, T, LOCALE[lang()])}</div>` +
             `<div class="gd-cat-chips">${tagsOf(row).slice(0, 4).map(t => `<span>${esc(t)}</span>`).join('')}</div><p>${esc(g.desc)}</p>` +
             `<div class="gd-cat-shots">${g.shots.map(s => img(s.replace(/\.(\d+x\d+\.)?jpg/, '.600x338.jpg'), true)).join('')}</div>` +
             `<div class="gd-cat-foot">${price(g, T, true)}<a class="gd-cat-go" href="${to}">${esc(T.view)}</a></div></div>`;
@@ -2546,8 +2548,11 @@
         const el = (tag, cls, words) => { const e = document.createElement(tag); if (cls) e.className = cls; if (words) e.textContent = words; return e; };
         // the box to buy (or play) the game from: the first that is not a demo's, in the poster
         // once it has moved there. A free game's box (Play Game) stands bare, with no wrapper.
-        const buyBox = () => [...document.querySelectorAll('.gd-info .game_area_purchase_game, #game_area_purchase .game_area_purchase_game')]
-          .find(b => !b.classList.contains('demo_above_purchase')) || document.querySelector('.game_area_purchase_game');
+        // Steam puts a playtest over the game itself; its box counts only where there is no other.
+        const buyBox = () => {
+          const all = [...document.querySelectorAll('.gd-info .game_area_purchase_game, #game_area_purchase .game_area_purchase_game')].filter(b => !b.classList.contains('demo_above_purchase'));
+          return all.find(b => !b.querySelector('.game_pt_note')) || all[0] || document.querySelector('.game_area_purchase_game');
+        };
         // Steam's label, as Steam words it in the page's language, without its colon
         const label = e => (e ? e.textContent : '').replace(/[:\s]+$/, '').trim();
         // The poster: the game's tall cover, and beside it what tells the game at a glance, moved

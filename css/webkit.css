@@ -1337,9 +1337,27 @@ form:has(> div > input[type=text]) button { background: var(--gd-accent) !import
 }
 .game_page_autocollapse_readmore:hover { background: rgba(255, 255, 255, .16) !important; }
 
+/* Buying: until when the price holds; the choice of an amount or a term; the row of what a set
+   holds, which faded into black; what a package saves */
+.game_purchase_discount_countdown { color: var(--gd-link) !important; }
+.game_area_purchase_game_dropdown_selection { border-radius: 999px !important; background: var(--gd-field) !important; color: var(--gd-ink) !important; }
+.game_area_purchase_game_dropdown_menu_items_container_background { overflow: hidden; border-radius: var(--gd-r-md) !important; background: #171a28 !important; }
+.game_area_purchase_game_dropdown_menu_item_text:hover { background: var(--gd-accent) !important; color: var(--gd-accent-ink) !important; }
+.package_contents_capsules.package_contents_collapsed { -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent); }
+.package_contents_capsules.package_contents_collapsed::after { background: none !important; }
+.bundle_contents_preview { border-radius: var(--gd-r-md); background: rgba(0, 0, 0, .22) !important; }
+#package_savings_bar { border-radius: 999px !important; background: rgba(255, 255, 255, .06) !important; }
+.game_area_details_specs_ctn { background: none !important; }
+/* the sums under a bundle: the accent is too dark for words on the dusk */
+:is(.package_totals_area, .package_totals_row) :is(.price, .savings, .message), .package_totals_row.highlight, #package_savings_bar :is(.message, .savings), .savings_bar :is(.message, .savings), .bundle_savings { color: var(--gd-link) !important; }
+#game_area_legal, #game_area_legal p { color: var(--gd-ink-faint) !important; }
+.no_curators_followed { border-radius: var(--gd-r-md); background: rgba(255, 255, 255, .035) !important; }
+/* a row's system marks and tags were all but black on the dusk */
+:is(.tab_item_details, .tab_item_top_tags, .tab_item_top_tags .top_tag) { color: var(--gd-ink-faint) !important; }
+
 /* The headings over a game's parts (Content For This Game, About This Game, System
    Requirements…) stand on Steam's blue rule, a picture; here a hairline that starts in the accent. */
-:is(h2.gradientbg, .game_area_description > h2:not(.bb_tag), .sys_req > h2, .early_access_announcements h2, .steam_curators_block .block_header h2, .game_purchase_options_editions_header) {
+:is(h2.gradientbg, h2.package_group, h2.no_margin, .music_album_description > h2, .game_area_description > h2:not(.bb_tag), .sys_req > h2, .early_access_announcements h2, .steam_curators_block .block_header h2, .game_purchase_options_editions_header) {
   background-image: linear-gradient(90deg, color-mix(in srgb, var(--gd-accent) 60%, transparent), rgba(255, 255, 255, .08) 35%, transparent) !important;
   background-size: 100% 1px !important;
   background-position: 0 100% !important;

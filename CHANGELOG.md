@@ -2,6 +2,15 @@
 
 Versions follow [semantic versioning](https://semver.org). The repository starts at 1.2.0. The two earlier versions were built before it existed, and they are described from the development notes.
 
+## 2.1.1 — 2026-12-22
+
+**Store**
+- In the search, Steam's own card for the game under the pointer no longer comes out over the theme's panel, which says the same. It stays where there is no panel: with *Covers*, with *Filters* open and in a narrow window.
+- The panel shows the row's small picture at once, until the large one is here, where it stood empty for a moment.
+- A game that has a playtest as well: the poster and the bar at the bottom carry the game's own price and button. The playtest, which Steam puts first, stands further down; it takes the poster only where the game cannot be bought yet.
+- What only some games' pages have is in the theme too: *Early Access Game* and *Coming Soon To Early Access* with the developers' word, *Report bugs and leave feedback*, *This game requires a VR headset*, the note about refunds, the choice of an amount, and a soundtrack's list of tracks.
+- On the pages of bundles and packages, the games' tags and the sums can be read, where they were nearly black on the dusk.
+
 ## 2.1.0 — 2026-12-22
 
 **Store**

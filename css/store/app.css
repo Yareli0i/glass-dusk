@@ -726,4 +726,66 @@
   .gd-buybar, .gd-buybar.gd-up { transition: none; }
 }
 
+/* ═══════════════ what only some games have ═══════════════ */
+
+/* Early Access, out or on its way: what it means, and the developers' word under it */
+.early_access_header { border: 0 !important; border-radius: var(--gd-r-md) !important; background: rgba(255, 255, 255, .045); box-shadow: none !important; overflow: hidden; }
+.early_access_header .heading {
+  padding: 16px 18px 14px !important;
+  border-radius: 0 !important;
+  background: linear-gradient(100deg, color-mix(in srgb, var(--gd-accent) 26%, transparent), transparent 75%) !important;
+  color: var(--gd-ink-soft) !important;
+  font-family: "Motiva Sans", Arial, Helvetica, sans-serif;
+  line-height: 1.45;
+  h2 { margin: 0 0 4px !important; font-size: 24px !important; line-height: 1.2 !important; color: var(--gd-ink) !important; text-shadow: none !important; }
+  .subtitle { color: var(--gd-ink) !important; font-weight: 400 !important; }
+  p > span { color: var(--gd-ink) !important; font-weight: 500; }
+  a { color: var(--gd-link) !important; }
+}
+.early_access_header .devnotes { padding: 12px 18px 16px !important; background: none !important; }
+.early_access_header .devs_say { font-size: 12px !important; letter-spacing: 0; text-transform: none !important; color: var(--gd-ink-faint) !important; }
+#devnotes_expander { font-style: normal !important; color: var(--gd-ink-soft) !important; }
+#devnotes_expander h3 { font-style: normal !important; font-weight: 500 !important; color: var(--gd-ink) !important; }
+/* cut short, the text fades out, and the button stands where it goes on */
+#devnotes_expander:has(~ #devnotes_more:not([style*="none"])) { -webkit-mask-image: linear-gradient(#000 calc(100% - 64px), transparent); mask-image: linear-gradient(#000 calc(100% - 64px), transparent); }
+#devnotes_more.morebutton {
+  right: 18px !important;
+  bottom: 12px !important;
+  height: 28px !important;
+  padding: 0 16px !important;
+  border-radius: 999px;
+  background: var(--gd-field) !important;
+  color: var(--gd-ink) !important;
+  font: 400 12px/28px "Motiva Sans", Arial, Helvetica, sans-serif !important;
+  letter-spacing: 0;
+  text-transform: none !important;
+}
+#devnotes_more.morebutton:hover { background: rgba(255, 255, 255, .16) !important; }
+
+/* "Report bugs and leave feedback": Steam's blue beetle in the ink */
+.early_access_banner { min-height: 60px; padding-left: 72px !important; border-radius: var(--gd-r-md) !important; background: rgba(255, 255, 255, .045) !important; overflow: hidden; }
+.early_access_banner .img { filter: brightness(0) invert(1); opacity: .22; }
+.early_access_banner p { font-size: 14px !important; color: var(--gd-ink-soft) !important; }
+.early_access_banner a { border: 0 !important; padding: 2px !important; background: rgba(255, 255, 255, .1) !important; color: var(--gd-ink) !important; }
+.early_access_banner a:hover { background: rgba(255, 255, 255, .17) !important; }
+.early_access_banner a > span { background: none !important; color: inherit !important; font-family: "Motiva Sans", Arial, Helvetica, sans-serif; }
+
+/* a game that needs a headset; the sign stays yellow, it is a warning */
+[data-featuretarget^="game-notice"] > div > div { overflow: hidden; border-radius: var(--gd-r-md); background: rgba(255, 255, 255, .045); }
+[data-featuretarget^="game-notice"] > div > div > div:last-child { background: none !important; color: var(--gd-ink) !important; }
+
+/* what cannot be refunded: a band of grey under the offer it belongs to */
+.game_area_purchase_not_refundable { background: rgba(255, 255, 255, .03) !important; border-radius: 0 0 var(--gd-r-md) var(--gd-r-md) !important; color: var(--gd-ink-faint) !important; }
+
+/* a soundtrack's list and what is known about it */
+.music_album_track_listing_table { overflow: hidden; border-radius: var(--gd-r-md); background: rgba(255, 255, 255, .035); }
+.music_album_track_ctn { padding: 7px 14px !important; background: none !important; color: var(--gd-ink) !important; }
+.music_album_track_ctn:nth-child(even) { background: rgba(255, 255, 255, .03) !important; }
+.music_album_track_ctn:hover { background: rgba(255, 255, 255, .07) !important; }
+.music_album_track_ctn .music_album_track_number { color: var(--gd-ink-faint); }
+.album_metadata_chunk_name { text-transform: none !important; color: var(--gd-ink-faint) !important; }
+
+/* the way to all of a game's DLC, under the short list */
+.dlc_footer_element { border-radius: 999px !important; background: rgba(255, 255, 255, .08) !important; color: var(--gd-ink-soft) !important; }
+
 }   /* :where(html.gd-store) */

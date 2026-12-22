@@ -222,7 +222,7 @@
   font: 13px/1.4 "Motiva Sans", Arial, Helvetica, sans-serif;
   text-align: left;
   &::-webkit-scrollbar { display: none; }
-  > a > img { display: block; width: 100%; aspect-ratio: 616 / 353; object-fit: cover; background: rgba(255, 255, 255, .05); animation: gd-cat-in .25s ease both; }
+  > a > img { display: block; width: 100%; aspect-ratio: 616 / 353; object-fit: cover; background: rgba(255, 255, 255, .05) 50% / cover no-repeat; animation: gd-cat-in .25s ease both; }
   h3 { margin: 0; padding: 0; font: 400 26px/1.2 "Motiva Sans", Arial, Helvetica, sans-serif; color: #fff; letter-spacing: 0; text-transform: none; text-wrap: balance; }
   p { margin: 0; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; font-size: 14px; line-height: 1.5; color: var(--gd-ink-soft); }
 }
@@ -246,6 +246,12 @@
 .gd-fr-price i { font-style: normal; font-weight: 600; }
 .gd-cat-see a.gd-cat-go { display: inline-flex; align-items: center; height: 42px; margin-left: auto; padding: 0 24px; border-radius: 999px; background: var(--gd-accent); color: var(--gd-accent-ink); font-size: 15px; font-weight: 600; text-decoration: none; white-space: nowrap; transition: filter .16s ease; }
 .gd-cat-see a.gd-cat-go:hover { filter: brightness(1.12); }
+
+/* Steam's own card for the row under the pointer says what the panel says, and came out on top of
+   it. Where there is no panel (covers, Steam's filters, a narrow window) it stays. */
+@media (min-width: 1256px) {
+  &.gd-cat:not(.gd-cat-covers, .gd-cat-filters):has(.gd-cat-see:not(:empty)) #global_hover { display: none !important; }
+}
 
 /* ═══════════════ covers ═══════════════ */
 
