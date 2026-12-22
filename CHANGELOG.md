@@ -2,6 +2,13 @@
 
 Versions follow [semantic versioning](https://semver.org). The repository starts at 1.2.0. The two earlier versions were built before it existed, and they are described from the development notes.
 
+## 2.1.2 — 2026-12-22
+
+**Community**
+- Someone's profile: the menu behind *More…* and the list of past names open over the panels, where they came out behind them (#50).
+- The friends on a profile: the cards are as tall as Steam's again. The picture and the level's badge were cut off at the bottom, and a level of four digits ran out of its badge (#50). Someone who is in a game has the game's name on the card, which was cut off too.
+- Steam's older menus (*More…* on a profile, the game above the screenshots) have one frame instead of two and stand under their button, where they covered its lower edge.
+
 ## 2.1.1 — 2026-12-22
 
 **Store**

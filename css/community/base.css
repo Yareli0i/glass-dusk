@@ -186,6 +186,12 @@ select option { background: #181b28; color: #eef1f8; }
   color: var(--gd-ink);
 }
 .popup_body, .popup_menu { border: 0; background: none; box-shadow: none; }
+/* Steam's older menus draw their shadow with pictures laid around the list, in a margin of 12
+   pixels, and hang 12 pixels higher for it. The margin stays, empty: filled with the glass it was a
+   second frame, and lay over the lower edge of the button. */
+.popup_block > [class^="shadow_"]:not(.shadow_content) { display: none; }
+.popup_block:has(> .shadow_content) { overflow: visible; background: none !important; box-shadow: none !important; }
+.popup_block > .shadow_content { position: relative; top: 6px; border-radius: 14px; background: var(--gd-com-pop) !important; box-shadow: 0 18px 44px rgba(0, 0, 0, .55), inset 0 0 0 1px rgba(255, 255, 255, .08) !important; }
 :is(.popup_menu_item, .popup_menu a.popup_menu_item) { border-radius: 9px; color: var(--gd-ink-soft); &:hover { background: rgba(255, 255, 255, .1); color: var(--gd-ink); } }
 
 /* ═══════════════ hovers and dialogs ═══════════════ */

@@ -24,7 +24,9 @@ div.profile_page.has_profile_background::before { content: ''; position: absolut
 
 /* ═══════════════ who it is ═══════════════ */
 
-.profile_header { box-sizing: border-box; width: 952px; min-height: 200px; padding: 16px; border-radius: 24px; background: var(--gd-pr-glass); box-shadow: var(--gd-com-line); backdrop-filter: blur(22px); }
+/* the glass makes this panel a layer of its own: without a place above the ones under it, the menu
+   behind "More…" and the list of past names opened behind them (#50) */
+.profile_header { z-index: 2; box-sizing: border-box; width: 952px; min-height: 200px; padding: 16px; border-radius: 24px; background: var(--gd-pr-glass); box-shadow: var(--gd-com-line); backdrop-filter: blur(22px); }
 .profile_header_content { padding: 0; grid-template-columns: auto minmax(0, 1fr) 264px; color: var(--gd-ink-soft); font-size: 14px; }
 .playerAvatar.profile_header_size { border: 0; padding: 0; background: none; box-shadow: none; .playerAvatarAutoSizeInner { inset: 0; } .playerAvatarAutoSizeInner > img, .playerAvatarAutoSizeInner > picture img { border-radius: 18px; } }
 .profile_header_centered_col { padding: 0 24px 0 30px; }
@@ -94,7 +96,20 @@ div.profile_page.has_profile_background::before { content: ''; position: absolut
 .profile_count_link_preview { margin-bottom: 10px; }
 .profile_group_avatar img { border-radius: 10px; }
 .profile_group_membercount { color: var(--gd-ink-faint); font-size: 13px; }
-.profile_topfriends .friendBlock { box-sizing: border-box; border: 0; border-radius: 12px; background: rgba(255, 255, 255, .05); &:hover { background: rgba(255, 255, 255, .1); } }
+/* 36 pixels of content and 4 around, as Steam has it: the picture and the level's badge fill them.
+   Someone in a game has a third line, the game's name, and the card grows for it. */
+.profile_topfriends .friendBlock {
+  height: auto;
+  min-height: 36px;
+  border: 0;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .05);
+  &:hover { background: rgba(255, 255, 255, .1); }
+  .playerAvatar { box-sizing: border-box; width: 36px; height: 36px; margin-inline-end: 10px; padding: 0; border: 0; background: none; img { display: block; box-sizing: border-box; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 9px; } }
+  .friendPlayerLevel { margin-block: 2px 0; margin-inline: 8px 6px; }
+}
+/* a level of four digits is wider than its badge, and ran out of it on one side */
+:is(.profile_topfriends .friendBlock, .persona_level) .friendPlayerLevel { display: grid; place-content: center; }
 .friendBlockLinkOverlay:hover { background: none; }
 .friendBlockContent { font-size: 12.5px; line-height: 1.35; .friendSmallText { font-size: 12px; } }
 
