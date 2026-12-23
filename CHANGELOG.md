@@ -2,6 +2,20 @@
 
 Versions follow [semantic versioning](https://semver.org). The repository starts at 1.2.0. The two earlier versions were built before it existed, and they are described from the development notes.
 
+## 2.2.0 — 2026-12-23
+
+**Community**
+- The games' hubs are in the theme. The game's art stands behind the head, the accent is the game's own, and the sections are one bar. Screenshots, artwork, videos and broadcasts fill their lines from edge to edge, each picture in its own shape, with the votes on it when the pointer is there. News opens on the latest one, large. Reviews stand three in a row, and guides have their categories and filters beside them.
+- A hub's first page is laid out anew. On top is the game, as on its store page: its art, its cover and its logo, how many are playing and which of your friends do, and the ways to the store, the group chat and the stats. Then what is new in every section the game has: the latest news, screenshots and artwork, discussions, guides and reviews side by side, the Workshop and videos. Everything else popular this week stands below as a wall that grows as you scroll. The cards are Steam's own: they open over the page, and their votes work as before.
+- Forums and topics, of a game and of a group: topics as rows of glass with what counts on the right, replies as cards, the forum's list, search and rules in one column beside them. The head and the bar are the hub's or the group's.
+- Groups: the head takes its colours from the faces of the members. Overview, announcements, discussions, events with their calendar, members and comments are all dressed.
+- The Workshop of a game, and an item's page: items, collections, guides, screenshots, artwork and videos, with their discussions, comments and change notes. Pictures are shown larger, in a file of that size.
+- Steam's own forums, the search in any forum, somebody's posts, and the search for people that the field in the bar leads to.
+- Where a hub's *View Stats* and *friends who play* lead: a game's global achievements, its leaderboards, and your friends with their hours.
+- One review on a page of its own, and what a hub's card opens over the page: the picture with its comments, or the review.
+- All of it is under the switch *Community: pages* (Library tab): *Steam* brings Steam's pages back. The new pages come with a full restart of Steam after the update.
+- Pages with a wall of cards open faster and go on faster as you scroll: the cards stand at once and their pictures come into them, where one slow picture kept everything under *Loading*. The market's pages answer faster too.
+
 ## 2.1.3 — 2026-12-23
 
 **Store**

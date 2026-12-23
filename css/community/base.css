@@ -56,7 +56,7 @@ body::before {
   white-space: nowrap;
 }
 /* its place is kept until the script has put it in */
-&:not(.gd-com) :is(#responsive_page_template_content, #ig_bottom) { padding-top: 64px; }
+&:not(.gd-com, .in_modal) :is(#responsive_page_template_content, #ig_bottom) { padding-top: 64px; }
 .gd-cb a { color: var(--gd-ink-soft); text-decoration: none; transition: color .16s ease; }
 .gd-cb a:first-child { margin-left: 10px; }
 .gd-cb a:hover { color: var(--gd-ink); }
@@ -215,7 +215,7 @@ select option { background: #181b28; color: #eef1f8; }
 }
 .newmodal_background { background: #06080e !important; }
 /* a picture, a guide or a review opened over the page */
-#modalContent.modal_frame { overflow: hidden; border-radius: 20px; background: #0c101d; box-shadow: 0 30px 80px rgba(0, 0, 0, .65), inset 0 0 0 1px rgba(255, 255, 255, .08); }
+#modalContent.modal_frame { overflow: hidden; border-color: transparent; border-radius: 20px; background: #0c101d; box-shadow: 0 30px 80px rgba(0, 0, 0, .65), inset 0 0 0 1px rgba(255, 255, 255, .08); }
 #modalContentTitleBar { background: none; color: var(--gd-ink-soft); }
 
 /* ═══════════════ the footer ═══════════════ */

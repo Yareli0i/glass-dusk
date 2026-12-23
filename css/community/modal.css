@@ -1,0 +1,18 @@
+/* Glass Dusk — a page opened over another, in a frame (a hub's cards do that). Steam fits the frame to the picture and
+   sizes the panel beside it by script, so only the looks change here and no width or height. */
+
+html.DesktopUI.in_modal {
+
+.mediaSidebar { background: rgb(18, 21, 32); color: var(--gd-ink-soft); font-family: "Motiva Sans", Arial, sans-serif; }
+.creatorsBlock2 { background: none; .friendBlock { background: none; border-radius: 12px; &:hover { background: rgba(255, 255, 255, .07); } } .friendBlockContent { font-family: "Motiva Sans", Arial, sans-serif; } .media_game_logo img { border-radius: 8px; } }
+.mediaTitle, .mediaDescription { color: var(--gd-ink); font-family: "Motiva Sans", Arial, sans-serif; font-style: normal; }
+.rateUpCount { color: var(--gd-ink-soft); }
+.mediaSidebar .general_btn { border-radius: 999px; }
+.mediaSidebar .general_btn.settings { background-color: rgba(255, 255, 255, .08); border-radius: 10px; }
+/* your own picture lies over the field here */
+.commentthread_entry { padding-inline-start: 46px; > .commentthread_user_avatar { inset-inline-start: 0; top: 2px; margin: 0; } }
+.commentthread_comment { border-radius: 12px; }
+.modalFullItemLink { margin: 10px 0; border-radius: 999px; background: rgba(255, 255, 255, .08); color: var(--gd-ink); &:hover { background: rgba(255, 255, 255, .16); color: var(--gd-ink); } }
+.modalTags { color: var(--gd-ink-faint); a { color: var(--gd-ink); } }
+
+}

@@ -1,0 +1,19 @@
+/* Glass Dusk — the search for people and groups: where the field in the bar leads. */
+
+html.DesktopUI:has(.community_search_container) {
+
+.page_content { width: min(1080px, 100% - 48px); max-width: none; margin: 0 auto; }
+.grouppage_content_area.blue_background { width: auto; margin: 26px 0 18px; padding: 0; background: none; }
+.maincontents, .community_search_container, .community_search_results_container, .community_search_results_container .maincontent { width: auto; max-width: none; min-height: 0; margin: 0; padding: 0; background: none; }
+.community_search_container h2 { margin: 0; padding: 0; color: var(--gd-ink); font: 300 32px/1.25 "Motiva Sans", Arial, sans-serif; text-transform: none; + .search_title_user_subheader + br { display: none; } }
+.search_title_user_subheader { margin: 2px 0 16px; color: var(--gd-ink-soft); font: 14.5px/1.5 "Motiva Sans", Arial, sans-serif; }
+.community_search_container .community_search_text_box { box-sizing: border-box; width: 100%; max-width: 560px; height: 46px; margin: 0; padding: 0 22px; border: 0; border-radius: 999px !important; outline: 0; background: rgba(38, 42, 58, .9); box-shadow: var(--gd-com-line); color: var(--gd-ink); font: 16px/1 "Motiva Sans", Arial, sans-serif; &:focus { box-shadow: 0 0 0 2px var(--gd-accent); } }
+.community_searchresults_title, .search_title, #search_results > :is(h2, h3) { margin: 0 0 12px; color: var(--gd-ink-soft); font: 14.5px/1.5 "Motiva Sans", Arial, sans-serif; letter-spacing: 0; text-transform: none; }
+.search_row { margin: 0 0 10px; padding: 16px 20px; border: 0; border-radius: 20px; background: var(--gd-com-glass); box-shadow: var(--gd-com-line); color: var(--gd-ink-soft); font: 14px/1.5 "Motiva Sans", Arial, sans-serif; }
+.search_row .avatarMedium { width: 64px; height: 64px; padding: 0; background: none; img { width: 64px; height: 64px; border-radius: 14px; } }
+.searchPersonaInfo { padding: 0 0 0 16px; }
+.searchPersonaName, .searchPersonaName:is(:active, :visited, :hover) { color: var(--gd-ink); font: 300 21px/1.35 "Motiva Sans", Arial, sans-serif; }
+.search_match_info { margin: 12px 0 0; padding: 10px 14px; border-radius: 12px; background: rgba(255, 255, 255, .05); color: var(--gd-ink-faint); .matchingText, .match_info { color: var(--gd-ink); } }
+.community_search_paging_controls { color: var(--gd-ink-faint); font: 13px/1.6 "Motiva Sans", Arial, sans-serif; }
+
+}

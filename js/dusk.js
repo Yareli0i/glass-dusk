@@ -1100,6 +1100,285 @@
   };
   // ── end of the Activity page ──
 
+  // ── what a page asks the main window, and a game's pictures ──
+  // A game's page asks the main window for the game's logo (see storeAssets), and the answer can
+  // come back only by the one seat a web view has for its window's messages: SteamClient.
+  // BrowserView.RegisterForMessageFromParent holds one listener, a second takes the first one's
+  // place, and taking the second off does not bring the first back. Steam's own code sits there
+  // where it needs to: GamepadInput (Big Picture), Checkout (PayPal's answer), PinnedView (the
+  // overlay). On a game's page in the desktop client nothing does: no script of the page names
+  // it, and the theme runs before the store's own application. So there, and only there, the
+  // theme stands in front of the seat. What Steam registers later goes through it and gets every
+  // message as before; the theme hears only its own answer, and only while it waits for one.
+  // Its relay stays seated once it has sat: taking it off would leave the seat empty.
+  // A page reached by a link (not the view's first page, not loaded anew) cannot take the seat
+  // at all: the client says "Unknown method" for as long as it is open, to Steam's own code as
+  // much as to the theme. A blank frame of the page's own can, and a frame shares the page's
+  // seat; so on such a page the theme asks from a hidden frame, taken away a second after the
+  // answer.
+  const seat = (() => {
+    const ua = navigator.userAgent || '';
+    const shop = location.hostname === 'store.steampowered.com' && /^\/app\/\d+/.test(location.pathname);
+    const hub = location.hostname === 'steamcommunity.com' && /^\/app\/\d+\/?$/.test(location.pathname);
+    if (!shop && !hub) return null;
+    if (!/Valve Steam Client/.test(ua) || /Valve Steam (Tenfoot|GameOverlay)/.test(ua)) return null;
+    let B = null;
+    try { B = window.SteamClient && window.SteamClient.BrowserView; } catch (e) { return null; }
+    if (!B || typeof B.RegisterForMessageFromParent !== 'function' || typeof B.PostMessageToParent !== 'function') return null;
+    const own = B.RegisterForMessageFromParent;
+    let steam = null, mine = null, seated = false;
+    const relay = (...a) => {
+      if (mine) { try { mine(...a); } catch (e) { /* the theme's part never stops Steam's */ } }
+      if (steam) return steam(...a);
+      return undefined;
+    };
+    // Where the client refuses the page the seat ("Unknown method", above), the theme sits in a
+    // frame; if the frame's client is not there yet either, nothing is seated, and the caller
+    // tries again a moment later.
+    const sit = () => { own.call(B, relay); seated = true; };
+    let frame = null, framed = false, leaving = 0;
+    const frameRelay = (...a) => { if (mine) { try { mine(...a); } catch (e) { /* only the theme listens here */ } } };
+    const sitInFrame = () => {
+      if (!frame) {
+        frame = document.createElement('iframe');
+        frame.setAttribute('aria-hidden', 'true');
+        frame.tabIndex = -1;
+        frame.style.cssText = 'display:none';
+        (document.body || root).append(frame);
+      }
+      const w = frame.contentWindow;
+      const FB = w && w.SteamClient && w.SteamClient.BrowserView;
+      if (!FB || typeof FB.RegisterForMessageFromParent !== 'function') throw new Error('no client in the frame yet');
+      FB.RegisterForMessageFromParent(frameRelay);
+      framed = true;
+    };
+    try {
+      B.RegisterForMessageFromParent = function (fn) {
+        const was = steam;
+        steam = fn;
+        try { sit(); } catch (e) { steam = was; throw e; }
+        return { unregister() { if (steam === fn) steam = null; } };
+      };
+    } catch (e) { return null; }
+    if (B.RegisterForMessageFromParent === own) return null;
+    return {
+      // where the theme hears from: 'page', 'frame', or '' when it cannot yet
+      listen(fn) {
+        clearTimeout(leaving);
+        if (!seated && !framed) {
+          try { sit(); } catch (e) {
+            try { sitInFrame(); } catch (e2) { return ''; }
+          }
+        }
+        mine = fn;
+        return seated ? 'page' : 'frame';
+      },
+      // The frame goes a second later, never inside its own message: taking a frame away while
+      // the client is still in its listener kills the page, and Steam loads it anew (measured).
+      // A question asked within that second keeps it.
+      done() {
+        mine = null;
+        clearTimeout(leaving);
+        if (frame) leaving = setTimeout(() => { frame.remove(); frame = null; framed = false; }, 1000);
+      },
+      post(msg, args) { B.PostMessageToParent(msg, args); },
+    };
+  })();
+  // A game's pictures as the store has them now. Newer games keep each picture in a folder of
+  // its own, named by a hash (…/apps/<id>/<hash>/library_hero.jpg), and what is left at the
+  // plain address is an older picture or nothing (#46). The store's own API lists the current
+  // ones; it is asked once per game and the answer kept for the session. Now and then the
+  // question fails at once, with no answer at all (measured: in 25 ms, and fine half a second
+  // later), so it is asked a second time. If both fail, or the answer takes longer than a second
+  // and a half, the plain addresses stand; an answer that comes later is kept for the next visit.
+  const storeAssets = id => {
+    const dir = `https://shared.steamstatic.com/store_item_assets/steam/apps/${id}/`;
+    const plain = { hero: dir + 'library_hero.jpg', logo: dir + 'logo.png', capsule: dir + 'library_600x900_2x.jpg', header: dir + 'header.jpg' };
+    const key = 'gd-assets-' + id;
+    try {
+      const kept = JSON.parse(sessionStorage.getItem(key) || 'null');
+      if (kept && kept.hero) return Promise.resolve(kept);
+    } catch (e) { /* asked anew */ }
+    const input = { ids: [{ appid: +id }], context: { language: 'english', country_code: 'US' }, data_request: { include_assets: true } };
+    const url = 'https://api.steampowered.com/IStoreBrowseService/GetItems/v1?input_json=' + encodeURIComponent(JSON.stringify(input));
+    const get = () => fetch(url).then(r => { if (!r.ok) throw new Error('GetItems ' + r.status); return r.json(); });
+    const ask = get()
+      .catch(() => new Promise(res => setTimeout(res, 400)).then(get))
+      .then(j => {
+        const a = j.response.store_items[0].assets;
+        const at = n => n ? 'https://shared.steamstatic.com/store_item_assets/' + a.asset_url_format.replace('${FILENAME}', n) : '';
+        const got = {
+          hero: at(a.library_hero) || plain.hero,
+          logo: at(a.library_logo) || plain.logo,
+          capsule: at(a.library_capsule_2x || a.library_capsule) || plain.capsule,
+          header: at(a.header) || plain.header,
+          stamp: a.last_modified || 0,
+        };
+        try { sessionStorage.setItem(key, JSON.stringify(got)); } catch (e) { /* not kept */ }
+        return got;
+      });
+    return Promise.race([ask, new Promise(res => setTimeout(() => res(plain), 1500))]).catch(() => plain);
+  };
+  // A game's logo. The store's answer above has none, and the plain logo.png holds whatever logo
+  // the game had before its pictures moved to hashed folders: an out-of-date one for about half
+  // the games, nothing for others. The client knows the current one, for any game, owned or not:
+  // the page asks the main window (desk there) and waits up to four seconds for its answer.
+  // The answer is kept in localStorage (gd-app-logos, the 400 last games) for as long as the
+  // store's stamp on the game's pictures stays the same, so a game is asked about once.
+  const LOGOS = 'gd-app-logos';
+  const keptLogos = () => { try { const v = JSON.parse(localStorage.getItem(LOGOS) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
+  const keptLogo = (id, stamp) => {
+    const e = keptLogos().find(x => Array.isArray(x) && x[0] === id);
+    return e && (!stamp || !e[2] || e[2] === stamp) ? String(e[1] || '') : '';
+  };
+  const keepLogo = (id, url, stamp) => {
+    try {
+      const list = keptLogos().filter(x => !Array.isArray(x) || x[0] !== id);
+      list.push([id, url, stamp || 0]);
+      localStorage.setItem(LOGOS, JSON.stringify(list.slice(-400)));
+    } catch (e) { /* asked again next time */ }
+  };
+  // A question to the main window, answered there by `desk`. They go one at a time, as the seat
+  // hears for one: the next waits for the answer, or for the end of the wait. `read` takes the
+  // answer out of what the window sends, or gives undefined when it is not the one asked for.
+  const askMain = (() => {
+    const line = [];
+    let busy = false;
+    const next = () => {
+      const q = busy ? null : line.shift();
+      if (!q) return;
+      busy = true;
+      put(q, v => { busy = false; q.done(v); next(); });
+    };
+    const put = ({ topic, args, read }, done) => {
+      let over = false, t = 0, tries = 0;
+      const end = v => {
+        if (over) return;
+        over = true;
+        clearTimeout(t);
+        seat.done();
+        done(v);
+      };
+      const hear = (msg, said) => {
+        if (msg !== topic) return;
+        let a = null;
+        try { a = JSON.parse(said); } catch (e) { return; }
+        const v = a ? read(a) : undefined;
+        if (v !== undefined) end(v);
+      };
+      // The question goes once the theme is seated (tried a quarter of a second apart, for three
+      // seconds), after the page has loaded. A frame's listener reaches the client a moment after
+      // it sits down: asked at once, the answer comes back before it and is lost (measured; half a
+      // second later it arrives). So from a frame the question waits 0.6 s, and goes once more
+      // 1.5 s later if nothing has come. Four seconds without an answer end the wait.
+      const go = () => {
+        if (over) return;
+        const from = seat.listen(hear);
+        if (!from) {
+          if (++tries < 12) t = setTimeout(go, 250); else end(null);
+          return;
+        }
+        const ask = () => {
+          if (over) return;
+          try { seat.post(topic + '?', JSON.stringify(args)); } catch (e) { end(null); }
+        };
+        const first = from === 'frame' ? 600 : 0;
+        t = setTimeout(() => end(null), first + 4000);
+        setTimeout(ask, first);
+        setTimeout(ask, first + 1500);
+      };
+      if (document.readyState === 'complete') go();
+      else {
+        let gone = false;
+        const once = () => { if (!gone) { gone = true; go(); } };
+        addEventListener('load', once, { once: true });
+        setTimeout(once, 8000);
+      }
+    };
+    return (topic, args, read) => new Promise(done => {
+      if (!seat) { done(null); return; }
+      line.push({ topic, args, read, done });
+      next();
+    });
+  })();
+  // the logo's address; '' leaves the plain one
+  const askLogo = id => askMain('GlassDusk.logo', { appid: Number(id) }, a =>
+    (String(a.appid) !== id ? undefined : typeof a.logo === 'string' && /^https:\/\//.test(a.logo) ? a.logo : '')).then(u => u || '');
+  // What this PC is made of, for the requirements on a game's page (gameParts): the client knows,
+  // a page does not. Asked once in ten minutes at most, as the room on the disks changes.
+  const askPc = () => {
+    const KEY = 'gd-pc';
+    try {
+      const kept = JSON.parse(sessionStorage.getItem(KEY) || 'null');
+      if (kept && kept.pc && Date.now() - kept.at < 600000) return Promise.resolve(kept.pc);
+    } catch (e) { /* asked anew */ }
+    return askMain('GlassDusk.pc', {}, a => (typeof a.os === 'string' ? a : undefined)).then(pc => {
+      if (pc) try { sessionStorage.setItem(KEY, JSON.stringify({ at: Date.now(), pc })); } catch (e) { /* not kept */ }
+      return pc;
+    });
+  };
+  // A logo as the poster shows it. Logo files often carry wide clear margins: the picture is
+  // cut to what is drawn in it, so that the logo stands at its full size beside the cover. Some
+  // logos come with a soft glow that runs out to the picture's edge (Hades II's current one
+  // does): over the scene that edge then shows as a line. When an edge of the logo is mostly glow
+  // (neither clear nor solid), the glow is faded out toward every edge; what is solid stays as it
+  // is. The logo comes with CORS, so it can be read; the result is a blob of the page's own, with
+  // its proportions. Anything that fails leaves the logo as it came.
+  const shaped = img => new Promise(done => {
+    try {
+      const w0 = img.naturalWidth, h0 = img.naturalHeight;
+      if (!w0 || !h0 || w0 * h0 > 4e6) { done(null); return; }
+      const c0 = document.createElement('canvas');
+      c0.width = w0; c0.height = h0;
+      const g0 = c0.getContext('2d', { willReadFrequently: true });
+      g0.drawImage(img, 0, 0);
+      const d0 = g0.getImageData(0, 0, w0, h0).data;
+      let top = h0, left = w0, right = -1, bottom = -1;
+      for (let y = 0; y < h0; y++) {
+        for (let x = 0; x < w0; x++) {
+          if (d0[(y * w0 + x) * 4 + 3] > 8) {
+            if (y < top) top = y;
+            if (y > bottom) bottom = y;
+            if (x < left) left = x;
+            if (x > right) right = x;
+          }
+        }
+      }
+      if (right < 0) { done(null); return; }
+      const w = right - left + 1, h = bottom - top + 1;
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      const g = c.getContext('2d', { willReadFrequently: true });
+      g.drawImage(c0, left, top, w, h, 0, 0, w, h);
+      const px = g.getImageData(0, 0, w, h), d = px.data;
+      const alpha = (x, y) => d[(y * w + x) * 4 + 3];
+      const glowy = (n, at) => {
+        let soft = 0;
+        for (let i = 0; i < n; i++) { const a = at(i); if (a > 4 && a < 160) soft++; }
+        return soft / n >= .3;
+      };
+      if (glowy(w, x => alpha(x, 0)) || glowy(w, x => alpha(x, h - 1)) ||
+          glowy(h, y => alpha(0, y)) || glowy(h, y => alpha(w - 1, y))) {
+        const band = Math.max(8, Math.round(Math.min(w, h) * .14));
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            const edge = Math.min(x, y, w - 1 - x, h - 1 - y);
+            if (edge >= band) continue;
+            const i = (y * w + x) * 4 + 3, a = d[i];
+            if (!a) continue;
+            let f = edge / band;
+            f = f * f * (3 - 2 * f);
+            const k = Math.min(1, Math.max(0, (a - 110) / 110));
+            d[i] = Math.round(a * (f + (1 - f) * k));
+          }
+        }
+        g.putImageData(px, 0, 0);
+      }
+      c.toBlob(b => done(b ? { url: URL.createObjectURL(b), ratio: w / h } : null), 'image/png');
+    } catch (e) { done(null); }
+  });
+  // ── end of the questions ──
+
   // ── the rest of the community, and the profile ──
   /* Their looks are all in css/community/pages.css, which skin.json attaches by address to the pages
      that are dressed (switch «Community: pages»), so this runs where that sheet is and nowhere else.
@@ -1112,7 +1391,12 @@
     const { here, esc, uniq, games, learn } = shop;
     const sheet = document.querySelector('link[href*="/css/community/pages.css"]');
     if (!here || !sheet) return;
-    const dressed = () => getComputedStyle(root).getPropertyValue('--gd-community').trim() === 'theme';
+    // a few old pages (a forum's search, somebody's posts) come without the client's mark, and every sheet here asks for it
+    const client = () => { if (document.querySelector('body:not(.chromeless) .pagecontent')) root.classList.add('DesktopUI'); };
+    client();
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', client, { once: true });
+    let known = false;
+    const dressed = () => known || (known = getComputedStyle(root).getPropertyValue('--gd-community').trim() === 'theme');
     const clean = s => String(s || '').replace(/\s+/g, ' ').trim(), KEY = 'gd-community-menus';
     const FIND = { en: 'Find friends or players', uk: 'Знайти друзів чи гравців', fr: 'Trouver des amis ou des joueurs', es: 'Buscar amigos o jugadores', it: 'Trova amici o giocatori' };
 
@@ -1186,13 +1470,238 @@
         if (src) e.style.setProperty('--gd-art', `url("${encodeURI(src)}")`);
       }
     };
-    // a card without a title carries a blank one, and a sheet cannot tell
-    const bare = () => {
+    // A game's hub, and whatever stands under it (a topic, a guide, a picture, an item of the
+    // Workshop): the game's art behind the head and its colour for the accent. The address names
+    // the game on the hub's own pages; on the others the way to the store does.
+    const hub = async () => {
+      if (/^\/(?:id|profiles|market|groups)(?:\/|$)/.test(location.pathname)) return;
+      const way = document.querySelector('.apphub_OtherSiteInfo a[href*="/app/"], #CommunityTemplate a[href*="store.steampowered.com/app/"]');
+      const id = (/^\/(?:app|games)\/(\d+)/.exec(location.pathname) || /[?&]appid=(\d+)/.exec(location.search) || /\/app\/(\d+)/.exec((way || {}).href) || [])[1];
+      if (!id) return;
+      await learn([id]);
+      const g = games.get(id), src = g && (g.hero || g.wide);
+      if (!src) return;
+      const p = new Image();
+      p.crossOrigin = 'anonymous';
+      p.onload = () => {
+        root.style.setProperty('--gd-hub-art', `url("${encodeURI(src)}")`);
+        root.classList.add('gd-hub-art');
+        const c = accentLocked() ? null : accentFrom(p);
+        if (c) { root.style.setProperty('--gd-accent', c.accent); root.style.setProperty('--gd-accent-ink', c.ink); }
+      };
+      p.src = src;
+    };
+    // Pictures are asked for in the size of Steam's narrow page; the theme shows them larger.
+    const larger = () => {
+      for (const i of document.querySelectorAll('#highlight_player_area img.workshopItemPreviewImageEnlargeable')) i.src = i.src.replace(/imw=\d+&imh=\d+/, 'imw=1280&imh=720');
+      const one = document.getElementById('ActualMedia');
+      // whole, without the black bars that made it 16:9
+      if (one && /[?&]imw=1024&/.test(one.src)) one.src = one.src.replace(/imw=\d+&imh=\d+/, 'imw=1600&imh=1600').replace('letterbox=true', 'letterbox=false');
+    };
+    // The cards of a hub's section, for the sheet: what kind they are, what shape the pictures are,
+    // and which titles are blank (Steam writes one all the same).
+    const hubCards = () => {
       const all = document.getElementById('AppHubCards');
       if (!all) return;
-      const mark = () => { for (const t of all.querySelectorAll('.apphub_CardContentTitle:not([data-gd-bare])')) if (!clean(t.textContent)) t.setAttribute('data-gd-bare', ''); };
+      const mark = () => {
+        for (const t of all.querySelectorAll('.apphub_CardContentTitle:not([data-gd-bare])')) if (!clean(t.textContent)) t.setAttribute('data-gd-bare', '');
+        for (const c of all.querySelectorAll('.apphub_Card:not([data-gd-seen])')) {
+          c.setAttribute('data-gd-seen', '');
+          const i = c.querySelector('.apphub_CardContentPreviewImage'), w = i && +i.getAttribute('width'), h = i && +i.getAttribute('height');
+          // a video's thumbnail is 4:3 with black bars above and below the picture
+          if (w && h && !/ytimg|youtube/.test(i.src)) c.style.setProperty('--gd-r', String(Math.round(Math.min(2.7, Math.max(.72, w / h)) * 1000) / 1000));
+        }
+        const has = k => !!all.querySelector(k), news = has('.Announcement_Card'), said = has('.apphub_UserReviewCardContent'), seen = has('.apphub_Card.ugc, .Broadcast_Card');
+        if (!all.querySelector('[data-gd-first]')) all.querySelector('.apphub_Card')?.setAttribute('data-gd-first', '');
+        all.setAttribute('data-gd-cards', news + said + seen > 1 ? 'home' : news ? 'news' : said ? 'reviews' : 'pictures');
+        root.classList.toggle('gd-wall', /^\/app\/\d+\/?$/.test(location.pathname));
+      };
       mark();
       new MutationObserver(mark).observe(all, { childList: true });
+    };
+    // Steam sorts a hub's new cards into rows one by one, and after each asks the page for a size:
+    // each time the whole page is worked out anew, which with a hundred cards on it took seconds.
+    // Here the block of new cards is off the page while that lasts, where the same work costs
+    // nothing, and comes back in one piece.
+    // Before that Steam waits for every picture and moves a bar after each, the whole page again;
+    // one slow file held everything under «Loading». The page's code gives the size of nearly all of
+    // them, so the cards stand at once and the pictures come into them. Only one of an unknown
+    // shape is waited for, a second at most.
+    const shape = i => {
+      const w = i.naturalWidth || +i.getAttribute('width'), h = i.naturalHeight || +i.getAttribute('height');
+      return i.naturalWidth || (w && h) ? [w, h] : /ytimg|youtube/.test(i.src) ? [480, 360] : null;
+    };
+    const swift = () => {
+      const own = window.ShowAppHubCards, wait = window.WaitForContentToLoad;
+      if (typeof own !== 'function' || own.gd) return;
+      if (typeof wait === 'function' && typeof window.ShowContent === 'function') window.WaitForContentToLoad = function (page) {
+        const box = dressed() && document.getElementById(`page${page}`);
+        if (!box) return wait.apply(this, arguments);
+        let shown = false;
+        const show = () => { if (!shown) { shown = true; window.ShowContent(page); } };
+        const late = [...box.querySelectorAll('img.apphub_CardContentPreviewImage')].filter(i => !shape(i) && !i.complete);
+        if (!late.length) { show(); return; }
+        Promise.all(late.map(i => new Promise(done => { i.addEventListener('load', done, { once: true }); i.addEventListener('error', done, { once: true }); }))).then(show);
+        setTimeout(show, 1000);
+      };
+      const fast = function (id, ...rest) {
+        const box = typeof id === 'string' && dressed() ? document.getElementById(id) : null;
+        if (!box) return own.call(this, id, ...rest);
+        const seat = document.createComment(''), fx = window.$J && window.$J.fx, off = fx && fx.off;
+        // the size Steam falls back on for a picture that has none yet
+        for (const i of box.querySelectorAll('img.apphub_CardContentPreviewImage')) if (!i.preloadImage) { const [width, height] = shape(i) || [512, 288]; i.preloadImage = { width, height }; }
+        box.replaceWith(seat);
+        // nor do they fade in one after another: that was the whole page again with every frame
+        if (fx) fx.off = true;
+        try { return own.call(this, box, ...rest); } finally { if (fx) fx.off = off; seat.replaceWith(box); }
+      };
+      fast.gd = true;
+      window.ShowAppHubCards = fast;
+    };
+    swift();
+    // the capture phase at the window: before Steam's own, which begins to lay the cards out
+    if (document.readyState === 'loading') addEventListener('DOMContentLoaded', swift, { capture: true, once: true });
+    // The first page of a game's hub (html.gd-hubfront, css/community/front.css). Steam's is one long
+    // wall of everything; here the game stands on top as it does on its store page, then what is
+    // new in every section the game has, and after that the wall with all the rest.
+    // Every card is Steam's own element, only moved: Steam opens it by one listener on the whole
+    // document, and its votes, its author and its warnings find it wherever it stands. The cards
+    // are taken once Steam has laid them out in its rows (it waits for the pictures, and gives the
+    // links in them their way out). More cards come from Steam's own loader.
+    const front = () => {
+      const id = (/^\/app\/(\d+)\/?$/.exec(location.pathname) || [])[1];
+      const head = document.querySelector('.apphub_HomeHeaderContent'), page = document.getElementById('AppHubContent'), all = document.getElementById('AppHubCards');
+      if (!id || !head || !page || !all || /[?&]searchText=[^&]/.test(location.search)) return;
+      const W = { en: ['See all', 'Everything else'], uk: ['Усі', 'Усе інше'], fr: ['Tout voir', 'Tout le reste'], es: ['Ver todo', 'Todo lo demás'], it: ['Vedi tutto', 'Tutto il resto'] }[lang()];
+      const make = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids.filter(Boolean)); return e; };
+      const load = (src, cors) => new Promise((done, fail) => { const i = new Image(); if (cors) i.crossOrigin = 'anonymous'; i.onload = () => done(i); i.onerror = fail; i.src = src; });
+
+      // ── the game ──
+      const figures = make('div', 'gd-hf-figures'), ways = make('div', 'gd-hf-ways'), name = head.querySelector('.apphub_AppDetails');
+      // «45,928 In-Game», «20,821 in Group Chat», «Follow»: a number stands large over its words,
+      // and what can be pressed goes to the buttons
+      for (const e of head.querySelectorAll('.apphub_Stats .apphub_NumInApp, .apphub_Stats .apphub_Chat')) {
+        const said = clean(e.textContent), num = (/\d(?:[\d.,'’\s]*\d)?/.exec(said) || [])[0], way = e.querySelector('a');
+        if (num) figures.append(make('div', e.matches('.apphub_NumInApp') ? 'gd-hf-now' : '', make('b', '', num), make('span', '', clean(said.replace(num, ' ').replace(/^[\s:]+|[\s:]+$/g, '')))));
+        if (way) ways.append(way);
+      }
+      const friends = head.querySelector('.apphub_recentFriendsArea'), stats = document.getElementById('statsselect'), store = head.querySelector('.apphub_OtherSiteInfo');
+      if (friends) figures.append(friends);
+      if (store) ways.prepend(...store.querySelectorAll('a'));
+      if (stats) ways.append(stats.parentElement);
+      const cover = make('div', 'gd-hf-cover'), links = document.querySelector('.apphub_HomeHeader > .social_links');
+      head.prepend(make('div', 'gd-hf-scene', cover, make('div', 'gd-hf-about', name, figures, ways), links));
+      root.classList.add('gd-hubfront');
+      learn([id]).then(() => load((games.get(id) || {}).poster || '')).then(i => { i.alt = ''; cover.append(i); }).catch(() => cover.remove());
+      // the logo in place of the name: the one the client has now (see askLogo), as on the store page
+      const logo = async () => {
+        const early = keptLogo(id, 0) ? null : askLogo(id), art = await storeAssets(id);
+        let url = keptLogo(id, art.stamp);
+        if (!url) { url = await (early || askLogo(id)); if (url) keepLogo(id, url, art.stamp); }
+        for (const u of uniq([url, art.logo].filter(Boolean))) {
+          const cut = await load(u, true).then(shaped).catch(() => null), i = await load(cut ? cut.url : u).catch(() => null);
+          if (!i) continue;
+          i.className = 'gd-hf-logo';
+          i.alt = clean((name.querySelector('.apphub_AppName') || {}).textContent);
+          i.style.setProperty('--gd-logo-r', String(Math.round(i.naturalWidth / (i.naturalHeight || 1) * 1000) / 1000));
+          name.append(i);
+          return;
+        }
+      };
+      if (name) logo().catch(() => { /* the name in letters */ });
+
+      // ── what is new, by kind ──
+      const kind = c => (c.matches('.Announcement_Card') ? 'news' : c.querySelector('.apphub_CardContentMain.discussion') ? 'talk' : c.querySelector('.apphub_UserReviewCardContent') ? 'said'
+        : c.querySelector('.apphub_CardContentGuideTitle') ? 'guide' : !c.matches('.ugc') ? '' : c.querySelector('.apphub_CardBG.workshop') ? 'shop' : c.querySelector('.apphub_CardContentPlayVideoIcon') ? 'film' : 'pics');
+      // what Steam may cover with a warning stays in the wall
+      const plain = c => ![c, ...c.querySelectorAll('[data-descids]')].some(e => /\d/.test(e.getAttribute('data-descids') || ''));
+      const tab = end => [...document.querySelectorAll('.apphub_sectionTabs a[href]')].find(a => a.pathname.endsWith(`/${end}/`));
+      const dress = c => {
+        const k = kind(c), i = c.querySelector('.apphub_CardContentPreviewImage');
+        c.setAttribute('data-gd-kind', k);
+        const cut = () => { const [w, h] = shape(i) || []; if (w) c.style.setProperty('--gd-q', String(Math.round(Math.min(1.9, Math.max(.85, w / h)) * 1000) / 1000)); };
+        if (i && k !== 'film') { if (shape(i)) cut(); else i.addEventListener('load', cut, { once: true }); }
+        for (const e of c.querySelectorAll('.review_award_aggregated')) if (clean(e.textContent) === '0') e.setAttribute('data-gd-none', '');
+        // a piece of news: its first picture goes on top
+        const shot = k === 'news' && [...c.querySelectorAll('.apphub_CardTextContent img')].find(x => !x.matches('.emoticon'));
+        if (shot) { const p = make('img', 'gd-hf-shot'); p.alt = ''; p.decoding = 'async'; p.onerror = () => p.remove(); p.src = shot.src; c.prepend(p); }
+        return c;
+      };
+      const parts = cards => {
+        const take = (k, least, most) => { const l = cards.filter(c => c.getAttribute('data-gd-kind') === k && plain(c)).slice(0, most); return l.length < least ? [] : l; };
+        // a heading in Steam's word for the section, and the way there
+        const part = (k, l, ...ends) => {
+          const to = ends.map(tab).filter(Boolean);
+          if (!l.length || (ends.length && !to.length)) return null;
+          const tongue = document.documentElement.lang || 'en', words = to.map((a, n) => { const w = clean(a.textContent); return n && !/^de/.test(tongue) ? w.charAt(0).toLocaleLowerCase(tongue) + w.slice(1) : w; });
+          let title = words.join(', ');
+          try { title = new Intl.ListFormat(tongue, { type: 'conjunction' }).format(words); } catch (e) { /* by commas */ }
+          const more = to.length && make('a', '', W[0]);
+          if (more) { more.href = to[0].href; more.setAttribute('aria-label', `${title}: ${W[0]}`); }
+          const s = make('section', `gd-hf-part gd-hf-${k}`, to.length ? make('h2', '', title, more) : null, make('div', 'gd-hf-set', ...l));
+          s.style.setProperty('--gd-n', String(l.length));
+          return s;
+        };
+        // one large picture and the others in twos: an odd number of them
+        let pics = take('pics', 3, 9);
+        if (pics.length % 2 === 0) pics = pics.slice(0, -1);
+        const lists = [part('talk', take('talk', 2, 5), 'discussions'), part('guide', take('guide', 2, 5), 'guides'), part('said', take('said', 2, 3), 'reviews')].filter(Boolean);
+        return make('div', 'gd-hf', part('news', take('news', 1, 3)), part('pics', pics, 'screenshots', 'images'), lists.length ? make('div', 'gd-hf-lists', ...lists) : null,
+          part('shop', take('shop', 3, 5), 'workshop'), part('film', take('film', 3, 4), 'videos'));
+      };
+
+      // ── the wall ──
+      // Columns of the theme's own: a new card goes under the shortest one, so what is on the screen
+      // never moves when more come.
+      const wall = make('div', 'gd-hf-wall'), end = make('div', 'gd-hf-end');
+      let cols = [], held = [], set = false;
+      const lay = l => {
+        // all of them measured at once, out of sight, in a column of the same width
+        const gauge = make('div', 'gd-hf-gauge', ...l);
+        gauge.style.width = `${cols[0].offsetWidth}px`;
+        wall.append(gauge);
+        const tall = cols.map(c => c.offsetHeight), size = l.map(c => c.offsetHeight), into = cols.map(() => []);
+        // and the browser is told the height, so that a card off the screen need not be worked out
+        // (content-visibility in the sheet) and still takes its place to the pixel
+        l.forEach((c, i) => { const n = tall.indexOf(Math.min(...tall)); into[n].push(c); tall[n] += size[i] + 16; c.style.containIntrinsicBlockSize = `auto ${size[i]}px`; });
+        gauge.remove();
+        into.forEach((g, n) => cols[n].append(...g));
+      };
+      const columns = () => {
+        const n = Math.max(1, Math.min(4, Math.floor((wall.clientWidth + 16) / 316)));
+        if (n === cols.length || (cols.length && !wall.clientWidth)) return;
+        cols = Array.from({ length: n }, () => make('div'));
+        wall.replaceChildren(...cols);
+        lay(held);
+      };
+      // Steam asks for more by the page's height; here earlier, before the end is on the screen
+      const near = new IntersectionObserver(l => { if (l.some(x => x.isIntersecting) && typeof window.CheckForMoreContent === 'function') window.CheckForMoreContent(); }, { rootMargin: '0px 0px 900px' });
+      // Coming back, Steam goes to the place it wrote into the address, but before the cards are in
+      // theirs: gone to again once they are, unless the page has been touched since
+      const back = +(/[#&]scrollTop=(\d+)/.exec(location.hash) || [])[1] || 0;
+      let stay = !back;
+      if (back) for (const e of ['wheel', 'pointerdown', 'keydown']) addEventListener(e, () => { stay = true; }, { once: true, passive: true });
+      const place = last => { if (stay || document.body.offsetHeight - innerHeight < back) return; scrollTo(0, back); stay = last; };
+      const sweep = () => {
+        const cards = [...all.querySelectorAll('.apphub_CardRow > .apphub_Card')].map(dress);
+        if (!cards.length) return;
+        if (!set) {
+          set = true;
+          const said = document.querySelector('.apphub_HomeHeader .apphub_AllContentText'), box = parts(cards);
+          page.prepend(box, make('h2', 'gd-hf-rest', W[1], said), wall, end);
+          columns();
+          new ResizeObserver(columns).observe(wall);
+        }
+        const rest = cards.filter(c => c.closest('.apphub_CardRow'));
+        held.push(...rest);
+        lay(rest);
+        // looked at anew: an end that has not left the screen would not be told of again
+        near.unobserve(end);
+        setTimeout(() => near.observe(end), 60);
+        if (!stay) { setTimeout(place, 120, false); setTimeout(place, 900, true); }
+      };
+      sweep();
+      new MutationObserver(sweep).observe(all, { childList: true, subtree: true });
     };
     // The newer pages (the market, a profile's games) have hashes for classes, new ones with every
     // build of Steam's. The few parts a sheet cannot name are found here by what they are, and marked.
@@ -1207,6 +1716,33 @@
         if (!strip || !strip.isConnected) strip = find();
         if (!strip) return;
         strip.setAttribute('data-gd-part', 'page');
+        // a game's Workshop: the hub's sections, the way to the store and the Workshop's own menu
+        const shop = /^\/app\/\d+\/workshop(\/|$)|^\/workshop\/(browse|about)(\/|$)/.test(location.pathname);
+        all.toggleAttribute('data-gd-shop', shop);
+        if (shop) {
+          strip.querySelector('a[href*="store.steampowered.com/app/"]')?.setAttribute('data-gd-part', 'store');
+          const talk = strip.querySelector('a[href*="/app/"][href$="/discussions/"]'), row = talk && talk.parentElement.parentElement;
+          if (row) {
+            row.setAttribute('data-gd-part', 'sections');
+            row.parentElement.setAttribute('data-gd-part', 'top');
+            const most = Math.max(...[...row.children].map(d => d.classList.length));
+            for (const d of row.children) d.toggleAttribute('data-gd-on', d.classList.length === most);
+          }
+          const menu = [...strip.querySelectorAll('.Panel > a[href$="/workshop/"]')].map(a => a.parentElement).find(d => d.childElementCount > 2);
+          if (menu) {
+            menu.setAttribute('data-gd-part', 'menu');
+            const ways = [...menu.children].filter(d => d.matches('a, .Panel')), most = d => [...d.classList].filter(c => !/^gp|focus/i.test(c)).length;
+            // the open one has a class more than its like
+            for (const d of ways) d.toggleAttribute('data-gd-on', ways.some(o => o !== d && o.tagName === d.tagName && most(d) > most(o)));
+          }
+          // and the orders of its list: names in a row, the open one has a class more
+          const name = [...strip.querySelectorAll('.Panel')].find(d => !d.childElementCount && d.offsetHeight > 27 && d.offsetHeight < 42 && d.parentElement.childElementCount > 2 && [...d.parentElement.children].every(o => o.matches('.Panel') && !o.childElementCount));
+          if (name) {
+            name.parentElement.setAttribute('data-gd-part', 'tabs');
+            const all = [...name.parentElement.children], most = Math.max(...all.map(d => d.classList.length));
+            for (const d of all) d.toggleAttribute('data-gd-on', d.classList.length === most && all.some(o => o.classList.length < most));
+          }
+        }
         const tabs = all.querySelector('a[href*="/games/?tab="]');
         if (tabs) {
           tabs.parentElement.setAttribute('data-gd-part', 'tabs');
@@ -1214,6 +1750,8 @@
           const most = Math.max(...[...tabs.parentElement.children].map(a => a.classList.length));
           for (const a of tabs.parentElement.children) a.toggleAttribute('data-gd-on', a.classList.length === most);
         }
+        // what a game's Workshop has: headings in Steam's blue, by the number and not by its variable
+        if (shop && /\/about(\/|$)/.test(location.pathname)) for (const e of strip.querySelectorAll('div, span')) if (e.childElementCount < 2 && css(e).color === 'rgb(26, 159, 255)') e.setAttribute('data-gd-part', 'note');
         // Everything is measured first and marked after: a mark between two measurements would have
         // the whole page laid out again, and a list of games is thousands of elements long.
         const put = new Map(), wide = new Map(), flat = [], bare = [];
@@ -1242,6 +1780,9 @@
           if (w < 900) {
             if (w >= 700 && /gradient/.test(c.backgroundImage) && !/url\(/.test(c.backgroundImage)) put.set(e, 'plain');
             else if (h >= 50 && round < 8 && ground && !e.closest('a')) put.set(e, 'box');
+            // the filters beside the items
+            else if (shop && w <= 340 && h > 260 && picture) put.set(e, 'panel');
+            else if (shop && w < 420 && h > 33 && h < 50 && ground && e.matches('.Panel')) put.set(e, 'pick');
             continue;
           }
           // colour laid across the page by an element that has none itself
@@ -1250,7 +1791,7 @@
             if (l.content !== 'none' && px(l.width) >= 900 && (l.backgroundImage !== 'none' || l.backgroundColor !== 'rgba(0, 0, 0, 0)')) flat.push(e);
           }
           const held = framed(e);
-          if (max >= 900 && max <= 1320) wide.set(e, held ? 'in' : '');
+          if (max >= 900 && max <= (shop ? 1700 : 1320)) wide.set(e, held ? 'in' : '');
           if (within(e, ['panel'])) continue;
           // a band across the whole window: the page has one ground
           if (w >= strip.offsetWidth - 40 && (picture || ground)) { put.set(e, 'plain'); continue; }
@@ -1267,6 +1808,10 @@
           }
         }
         for (const [e, v] of put) e.setAttribute('data-gd-part', v);
+        // Marked here and not found by `:has(> [class*=…])`: with [class] or [style] in a `:has()`
+        // any change of a class or a style anywhere has the whole page worked out anew.
+        for (const e of strip.querySelectorAll('.Panel > [class*="aspectratio_"]')) e.parentElement.setAttribute('data-gd-tile', '');
+        for (const e of strip.querySelectorAll('div > [style*="--origin-x"] + a[href$="/market/"]')) e.parentElement.setAttribute('data-gd-hero', '');
         for (const [e, v] of wide) e.setAttribute('data-gd-wide', v);
         for (const e of flat) e.setAttribute('data-gd-flat', '');
         for (const e of bare) e.setAttribute('data-gd-bare', '');
@@ -1287,7 +1832,7 @@
       new MutationObserver(() => { if (!due) due = setTimeout(() => { due = 0; mark(); }, 120); }).observe(all, { childList: true, subtree: true });
       // another page in the same document: Steam keeps some of the elements, and the marks with them
       return () => {
-        for (const n of ['part', 'wide', 'on', 'btn', 'flat', 'feats', 'bare']) for (const e of all.querySelectorAll(`[data-gd-${n}]`)) e.removeAttribute(`data-gd-${n}`);
+        for (const n of ['part', 'wide', 'on', 'btn', 'flat', 'feats', 'bare', 'tile', 'hero']) for (const e of all.querySelectorAll(`[data-gd-${n}]`)) e.removeAttribute(`data-gd-${n}`);
         strip = null;
         mark();
       };
@@ -1295,7 +1840,7 @@
     // From one newer page to another Steam goes without loading a document: the address changes and
     // the page is drawn in place. The bar and the marks follow. A page the theme does not dress is
     // loaded anew, so that it comes as Steam draws it.
-    const NEWER = /^\/market(?:\/|$)|^\/(?:id|profiles)\/[^/]+\/(?:games|achievements|stats)(?:\/|$)/;
+    const NEWER = /^\/market(?:\/|$)|^\/(?:id|profiles)\/[^/]+\/(?:games|achievements|stats)(?:\/|$)|^\/(?:stats\/[^/]+\/)?achievements(?:\/|$)|^\/app\/\d+\/workshop(?:\/|$)|^\/workshop\/(?:browse|about)(?:\/|$)/;
     const follow = again => {
       let path = location.pathname;
       const moved = () => {
@@ -1309,14 +1854,19 @@
     };
     // the sheet brings others in, and the script can be here before them
     const start = () => {
+      // a card of a hub opens its page over the hub, in a frame: no bar there, only the game's accent
+      if (root.classList.contains('in_modal')) { root.classList.add('gd-com'); hub().catch(() => { /* the Colors tab's accent */ }); return; }
       // the bar's place stays free until it is in
       bar().catch(() => { /* the page stands without the bar */ }).then(() => root.classList.add('gd-com'));
-      bare();
+      hubCards();
+      try { front(); } catch (e) { /* the wall alone */ }
       let again = () => {};
       try { again = newer(); } catch (e) { /* Steam's own arrangement */ }
       follow(again);
       covers().catch(() => { /* the games' icons stay */ });
       art().catch(() => { /* plain cards */ });
+      hub().catch(() => { /* the dusk alone, the Colors tab's accent */ });
+      larger();
     };
     if (dressed()) start(); else sheet.addEventListener('load', start, { once: true });
   };
@@ -1327,87 +1877,6 @@
   if (/(^|\.)steamcommunity\.com$/.test(location.hostname)) { activity(); community(); return; }
   const webHost = /(^|\.)steampowered\.com$/.test(location.hostname);
   if (webHost) {
-    // A game's page asks the main window for the game's logo (see storeAssets), and the answer can
-    // come back only by the one seat a web view has for its window's messages: SteamClient.
-    // BrowserView.RegisterForMessageFromParent holds one listener, a second takes the first one's
-    // place, and taking the second off does not bring the first back. Steam's own code sits there
-    // where it needs to: GamepadInput (Big Picture), Checkout (PayPal's answer), PinnedView (the
-    // overlay). On a game's page in the desktop client nothing does: no script of the page names
-    // it, and the theme runs before the store's own application. So there, and only there, the
-    // theme stands in front of the seat. What Steam registers later goes through it and gets every
-    // message as before; the theme hears only its own answer, and only while it waits for one.
-    // Its relay stays seated once it has sat: taking it off would leave the seat empty.
-    // A page reached by a link (not the view's first page, not loaded anew) cannot take the seat
-    // at all: the client says "Unknown method" for as long as it is open, to Steam's own code as
-    // much as to the theme. A blank frame of the page's own can, and a frame shares the page's
-    // seat; so on such a page the theme asks from a hidden frame, taken away a second after the
-    // answer.
-    const seat = (() => {
-      const ua = navigator.userAgent || '';
-      if (location.hostname !== 'store.steampowered.com' || !/^\/app\/\d+/.test(location.pathname)) return null;
-      if (!/Valve Steam Client/.test(ua) || /Valve Steam (Tenfoot|GameOverlay)/.test(ua)) return null;
-      let B = null;
-      try { B = window.SteamClient && window.SteamClient.BrowserView; } catch (e) { return null; }
-      if (!B || typeof B.RegisterForMessageFromParent !== 'function' || typeof B.PostMessageToParent !== 'function') return null;
-      const own = B.RegisterForMessageFromParent;
-      let steam = null, mine = null, seated = false;
-      const relay = (...a) => {
-        if (mine) { try { mine(...a); } catch (e) { /* the theme's part never stops Steam's */ } }
-        if (steam) return steam(...a);
-        return undefined;
-      };
-      // Where the client refuses the page the seat ("Unknown method", above), the theme sits in a
-      // frame; if the frame's client is not there yet either, nothing is seated, and the caller
-      // tries again a moment later.
-      const sit = () => { own.call(B, relay); seated = true; };
-      let frame = null, framed = false, leaving = 0;
-      const frameRelay = (...a) => { if (mine) { try { mine(...a); } catch (e) { /* only the theme listens here */ } } };
-      const sitInFrame = () => {
-        if (!frame) {
-          frame = document.createElement('iframe');
-          frame.setAttribute('aria-hidden', 'true');
-          frame.tabIndex = -1;
-          frame.style.cssText = 'display:none';
-          (document.body || root).append(frame);
-        }
-        const w = frame.contentWindow;
-        const FB = w && w.SteamClient && w.SteamClient.BrowserView;
-        if (!FB || typeof FB.RegisterForMessageFromParent !== 'function') throw new Error('no client in the frame yet');
-        FB.RegisterForMessageFromParent(frameRelay);
-        framed = true;
-      };
-      try {
-        B.RegisterForMessageFromParent = function (fn) {
-          const was = steam;
-          steam = fn;
-          try { sit(); } catch (e) { steam = was; throw e; }
-          return { unregister() { if (steam === fn) steam = null; } };
-        };
-      } catch (e) { return null; }
-      if (B.RegisterForMessageFromParent === own) return null;
-      return {
-        // where the theme hears from: 'page', 'frame', or '' when it cannot yet
-        listen(fn) {
-          clearTimeout(leaving);
-          if (!seated && !framed) {
-            try { sit(); } catch (e) {
-              try { sitInFrame(); } catch (e2) { return ''; }
-            }
-          }
-          mine = fn;
-          return seated ? 'page' : 'frame';
-        },
-        // The frame goes a second later, never inside its own message: taking a frame away while
-        // the client is still in its listener kills the page, and Steam loads it anew (measured).
-        // A question asked within that second keeps it.
-        done() {
-          mine = null;
-          clearTimeout(leaving);
-          if (frame) leaving = setTimeout(() => { frame.remove(); frame = null; framed = false; }, 1000);
-        },
-        post(msg, args) { B.PostMessageToParent(msg, args); },
-      };
-    })();
     // css/webkit.css reaches every web page (Steam-WebKit); its rules wait for this class.
     // A URL patch was tried and missed pages that redirect (/wishlist/ → /wishlist/id/…,
     // /replay/ → /replay/<id>/…). Checkout, help and login pages stay Steam's own.
@@ -3454,199 +3923,6 @@
     // view all reach the page that way. So the theme does not listen for it (it stands in that
     // seat on a game's page only, to ask for the logo and this PC's parts: see `seat`).
     const appOfPage = () => (location.pathname.match(/\/app\/(\d+)/) || [])[1] || '';
-    // A game's pictures as the store has them now. Newer games keep each picture in a folder of
-    // its own, named by a hash (…/apps/<id>/<hash>/library_hero.jpg), and what is left at the
-    // plain address is an older picture or nothing (#46). The store's own API lists the current
-    // ones; it is asked once per game and the answer kept for the session. Now and then the
-    // question fails at once, with no answer at all (measured: in 25 ms, and fine half a second
-    // later), so it is asked a second time. If both fail, or the answer takes longer than a second
-    // and a half, the plain addresses stand; an answer that comes later is kept for the next visit.
-    const storeAssets = id => {
-      const dir = `https://shared.steamstatic.com/store_item_assets/steam/apps/${id}/`;
-      const plain = { hero: dir + 'library_hero.jpg', logo: dir + 'logo.png', capsule: dir + 'library_600x900_2x.jpg', header: dir + 'header.jpg' };
-      const key = 'gd-assets-' + id;
-      try {
-        const kept = JSON.parse(sessionStorage.getItem(key) || 'null');
-        if (kept && kept.hero) return Promise.resolve(kept);
-      } catch (e) { /* asked anew */ }
-      const input = { ids: [{ appid: +id }], context: { language: 'english', country_code: 'US' }, data_request: { include_assets: true } };
-      const url = 'https://api.steampowered.com/IStoreBrowseService/GetItems/v1?input_json=' + encodeURIComponent(JSON.stringify(input));
-      const get = () => fetch(url).then(r => { if (!r.ok) throw new Error('GetItems ' + r.status); return r.json(); });
-      const ask = get()
-        .catch(() => new Promise(res => setTimeout(res, 400)).then(get))
-        .then(j => {
-          const a = j.response.store_items[0].assets;
-          const at = n => n ? 'https://shared.steamstatic.com/store_item_assets/' + a.asset_url_format.replace('${FILENAME}', n) : '';
-          const got = {
-            hero: at(a.library_hero) || plain.hero,
-            logo: at(a.library_logo) || plain.logo,
-            capsule: at(a.library_capsule_2x || a.library_capsule) || plain.capsule,
-            header: at(a.header) || plain.header,
-            stamp: a.last_modified || 0,
-          };
-          try { sessionStorage.setItem(key, JSON.stringify(got)); } catch (e) { /* not kept */ }
-          return got;
-        });
-      return Promise.race([ask, new Promise(res => setTimeout(() => res(plain), 1500))]).catch(() => plain);
-    };
-    // A game's logo. The store's answer above has none, and the plain logo.png holds whatever logo
-    // the game had before its pictures moved to hashed folders: an out-of-date one for about half
-    // the games, nothing for others. The client knows the current one, for any game, owned or not:
-    // the page asks the main window (desk there) and waits up to four seconds for its answer.
-    // The answer is kept in localStorage (gd-app-logos, the 400 last games) for as long as the
-    // store's stamp on the game's pictures stays the same, so a game is asked about once.
-    const LOGOS = 'gd-app-logos';
-    const keptLogos = () => { try { const v = JSON.parse(localStorage.getItem(LOGOS) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
-    const keptLogo = (id, stamp) => {
-      const e = keptLogos().find(x => Array.isArray(x) && x[0] === id);
-      return e && (!stamp || !e[2] || e[2] === stamp) ? String(e[1] || '') : '';
-    };
-    const keepLogo = (id, url, stamp) => {
-      try {
-        const list = keptLogos().filter(x => !Array.isArray(x) || x[0] !== id);
-        list.push([id, url, stamp || 0]);
-        localStorage.setItem(LOGOS, JSON.stringify(list.slice(-400)));
-      } catch (e) { /* asked again next time */ }
-    };
-    // A question to the main window, answered there by `desk`. They go one at a time, as the seat
-    // hears for one: the next waits for the answer, or for the end of the wait. `read` takes the
-    // answer out of what the window sends, or gives undefined when it is not the one asked for.
-    const askMain = (() => {
-      const line = [];
-      let busy = false;
-      const next = () => {
-        const q = busy ? null : line.shift();
-        if (!q) return;
-        busy = true;
-        put(q, v => { busy = false; q.done(v); next(); });
-      };
-      const put = ({ topic, args, read }, done) => {
-        let over = false, t = 0, tries = 0;
-        const end = v => {
-          if (over) return;
-          over = true;
-          clearTimeout(t);
-          seat.done();
-          done(v);
-        };
-        const hear = (msg, said) => {
-          if (msg !== topic) return;
-          let a = null;
-          try { a = JSON.parse(said); } catch (e) { return; }
-          const v = a ? read(a) : undefined;
-          if (v !== undefined) end(v);
-        };
-        // The question goes once the theme is seated (tried a quarter of a second apart, for three
-        // seconds), after the page has loaded. A frame's listener reaches the client a moment after
-        // it sits down: asked at once, the answer comes back before it and is lost (measured; half a
-        // second later it arrives). So from a frame the question waits 0.6 s, and goes once more
-        // 1.5 s later if nothing has come. Four seconds without an answer end the wait.
-        const go = () => {
-          if (over) return;
-          const from = seat.listen(hear);
-          if (!from) {
-            if (++tries < 12) t = setTimeout(go, 250); else end(null);
-            return;
-          }
-          const ask = () => {
-            if (over) return;
-            try { seat.post(topic + '?', JSON.stringify(args)); } catch (e) { end(null); }
-          };
-          const first = from === 'frame' ? 600 : 0;
-          t = setTimeout(() => end(null), first + 4000);
-          setTimeout(ask, first);
-          setTimeout(ask, first + 1500);
-        };
-        if (document.readyState === 'complete') go();
-        else {
-          let gone = false;
-          const once = () => { if (!gone) { gone = true; go(); } };
-          addEventListener('load', once, { once: true });
-          setTimeout(once, 8000);
-        }
-      };
-      return (topic, args, read) => new Promise(done => {
-        if (!seat) { done(null); return; }
-        line.push({ topic, args, read, done });
-        next();
-      });
-    })();
-    // the logo's address; '' leaves the plain one
-    const askLogo = id => askMain('GlassDusk.logo', { appid: Number(id) }, a =>
-      (String(a.appid) !== id ? undefined : typeof a.logo === 'string' && /^https:\/\//.test(a.logo) ? a.logo : '')).then(u => u || '');
-    // What this PC is made of, for the requirements on a game's page (gameParts): the client knows,
-    // a page does not. Asked once in ten minutes at most, as the room on the disks changes.
-    const askPc = () => {
-      const KEY = 'gd-pc';
-      try {
-        const kept = JSON.parse(sessionStorage.getItem(KEY) || 'null');
-        if (kept && kept.pc && Date.now() - kept.at < 600000) return Promise.resolve(kept.pc);
-      } catch (e) { /* asked anew */ }
-      return askMain('GlassDusk.pc', {}, a => (typeof a.os === 'string' ? a : undefined)).then(pc => {
-        if (pc) try { sessionStorage.setItem(KEY, JSON.stringify({ at: Date.now(), pc })); } catch (e) { /* not kept */ }
-        return pc;
-      });
-    };
-    // A logo as the poster shows it. Logo files often carry wide clear margins: the picture is
-    // cut to what is drawn in it, so that the logo stands at its full size beside the cover. Some
-    // logos come with a soft glow that runs out to the picture's edge (Hades II's current one
-    // does): over the scene that edge then shows as a line. When an edge of the logo is mostly glow
-    // (neither clear nor solid), the glow is faded out toward every edge; what is solid stays as it
-    // is. The logo comes with CORS, so it can be read; the result is a blob of the page's own, with
-    // its proportions. Anything that fails leaves the logo as it came.
-    const shaped = img => new Promise(done => {
-      try {
-        const w0 = img.naturalWidth, h0 = img.naturalHeight;
-        if (!w0 || !h0 || w0 * h0 > 4e6) { done(null); return; }
-        const c0 = document.createElement('canvas');
-        c0.width = w0; c0.height = h0;
-        const g0 = c0.getContext('2d', { willReadFrequently: true });
-        g0.drawImage(img, 0, 0);
-        const d0 = g0.getImageData(0, 0, w0, h0).data;
-        let top = h0, left = w0, right = -1, bottom = -1;
-        for (let y = 0; y < h0; y++) {
-          for (let x = 0; x < w0; x++) {
-            if (d0[(y * w0 + x) * 4 + 3] > 8) {
-              if (y < top) top = y;
-              if (y > bottom) bottom = y;
-              if (x < left) left = x;
-              if (x > right) right = x;
-            }
-          }
-        }
-        if (right < 0) { done(null); return; }
-        const w = right - left + 1, h = bottom - top + 1;
-        const c = document.createElement('canvas');
-        c.width = w; c.height = h;
-        const g = c.getContext('2d', { willReadFrequently: true });
-        g.drawImage(c0, left, top, w, h, 0, 0, w, h);
-        const px = g.getImageData(0, 0, w, h), d = px.data;
-        const alpha = (x, y) => d[(y * w + x) * 4 + 3];
-        const glowy = (n, at) => {
-          let soft = 0;
-          for (let i = 0; i < n; i++) { const a = at(i); if (a > 4 && a < 160) soft++; }
-          return soft / n >= .3;
-        };
-        if (glowy(w, x => alpha(x, 0)) || glowy(w, x => alpha(x, h - 1)) ||
-            glowy(h, y => alpha(0, y)) || glowy(h, y => alpha(w - 1, y))) {
-          const band = Math.max(8, Math.round(Math.min(w, h) * .14));
-          for (let y = 0; y < h; y++) {
-            for (let x = 0; x < w; x++) {
-              const edge = Math.min(x, y, w - 1 - x, h - 1 - y);
-              if (edge >= band) continue;
-              const i = (y * w + x) * 4 + 3, a = d[i];
-              if (!a) continue;
-              let f = edge / band;
-              f = f * f * (3 - 2 * f);
-              const k = Math.min(1, Math.max(0, (a - 110) / 110));
-              d[i] = Math.round(a * (f + (1 - f) * k));
-            }
-          }
-          g.putImageData(px, 0, 0);
-        }
-        c.toBlob(b => done(b ? { url: URL.createObjectURL(b), ratio: w / h } : null), 'image/png');
-      } catch (e) { done(null); }
-    });
     const appid = appOfPage();
     if (appid) {
       // the plain address at once, for the blurred ground; the current picture, if it differs, a
@@ -4068,11 +4344,11 @@
       return m ? m[1] : '';
     } catch (e) { return ''; }
   };
-  // The answers to a game's store page (askMain there). It asks for the game's logo: the client's
-  // details for the game name the current one, and the client fetches them for any game. And it
-  // asks what this PC is made of, for the system requirements: the system, the processor, the
+  // The answers to a game's store page and its hub (askMain there). They ask for the game's logo: the client's
+  // details for the game name the current one, and the client fetches them for any game. And the
+  // store page asks what this PC is made of, for the system requirements: the system, the processor, the
   // memory, the graphics card and the room on the disks Steam installs to, and nothing that names
-  // the PC or its owner. Only store.steampowered.com's game pages are answered.
+  // the PC or its owner. Only those pages are answered, and the second question only on the store.
   // The page is in the main window's web view, and that view hears it ('message': its listeners add
   // up, unlike the page's seat) and carries the answer back. Listened for from the main window
   // only, on the view it has now; taken off when the window goes.
@@ -4118,9 +4394,10 @@
       Promise.race([ask, new Promise(r => setTimeout(r, 3500))]).then(send, send);
     };
     deskHear = (msg, args, from) => {
-      if (!/^https:\/\/store\.steampowered\.com\/app\//.test(from || '')) return;
+      const store = /^https:\/\/store\.steampowered\.com\/app\//.test(from || '');
+      if (!store && !/^https:\/\/steamcommunity\.com\/app\/\d+\/?(?:[?#]|$)/.test(from || '')) return;
       if (msg === 'GlassDusk.logo?') tellLogo(args);
-      else if (msg === 'GlassDusk.pc?') pcParts(o).then(pc => answer('GlassDusk.pc', pc));
+      else if (store && msg === 'GlassDusk.pc?') pcParts(o).then(pc => answer('GlassDusk.pc', pc));
     };
     try { view.on('message', deskHear); } catch (e) { deskView = null; }
   };

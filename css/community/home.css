@@ -1,9 +1,11 @@
 /* Glass Dusk — the community's home and its broadcasts (.community_home_header).
    The games you play and the hubs you visited stand as covers (js/dusk.js puts the art in), the
    sections as pills, and the cards as a mosaic of columns: each keeps the height of what is in it.
-   Steam's script sorts the cards into rows and measures each; the rows are taken apart here. */
+   Steam's script sorts the cards into rows and measures each; the rows are taken apart here.
+   The cards of a hub's first page are dressed here too (html.gd-wall, js/dusk.js `hubCards`); front.css
+   gives them their places. */
 
-html.DesktopUI:has(.community_home_header) {
+html.DesktopUI:is(.gd-wall, :has(.community_home_header)) {
 
 .apphub_background { height: auto; background: none !important; }
 :is(.community_home_header, .community_home_tabs, .community_home_sort_options, .apphub_Content) {
@@ -89,8 +91,8 @@ html.DesktopUI:has(.community_home_header) {
 /* ═══════════════ the sections and the order ═══════════════ */
 
 .community_home_tabs { display: flex; margin-top: 34px; padding-block: 0; }
-.apphub_sectionTabs { flex-wrap: wrap; gap: 8px; overflow: visible; padding: 0; > div[style*="clear"] { display: none; } }
-:is(.apphub_sectionTab, a.apphub_sectionTab) {
+.community_home_tabs .apphub_sectionTabs { flex-wrap: wrap; gap: 8px; overflow: visible; padding: 0; > div[style*="clear"] { display: none; } }
+.community_home_tabs :is(.apphub_sectionTab, a.apphub_sectionTab) {
   margin: 0;
   padding: 8px 17px;
   border: 0;
@@ -145,6 +147,15 @@ html.DesktopUI:has(.community_home_header) {
 }
 .apphub_Card.interactable:hover { background: rgba(38, 42, 60, .92); }
 :is(.apphub_CardBG, .apphub_CardContentTypeContainer, .UserReviewCardContent_Footer) { display: none; }
+.apphub_CardAnnouncementBG { display: none; }
+.apphub_CardTextContent :is(.bb_h1, .bb_h2, .bb_h3, h1, h2, h3) { margin: 0 0 6px; border: 0; color: var(--gd-ink); font: 500 15px/1.45 "Motiva Sans", Arial, sans-serif; }
+:is(.apphub_CardContentAuthorName.newsIcon, .apphub_CardContentDiscussionDate, .apphub_CardContentDiscussionType, .apphub_CardContentMoreLink, .apphub_CardContentNewsDate) { color: var(--gd-ink-faint); font-size: 12.5px; }
+.bb_link_host { display: none; }
+.apphub_HubDivider { display: none; }
+/* a topic, and the foot of a piece of news: only a hub's first page has them */
+.apphub_CardContentMain.discussion { padding: 16px 16px 0; .apphub_CardContentDiscussionTitle { max-width: none; margin: 0; padding: 0 0 8px; color: var(--gd-ink); font: 500 15.5px/1.4 "Motiva Sans", Arial, sans-serif; } .apphub_CardContentNewsDesc { padding: 0; } .apphub_CardContentDiscussionText { min-height: 0; padding: 0; border: 0; color: var(--gd-ink-soft); } .apphub_CardContentSpeechCorner { display: none; } .apphub_CardContentDiscussionAuthorBlock { position: static; height: auto; margin: 12px 0 0; padding: 0; } .apphub_friend_block { position: relative; display: block; min-height: 32px; padding-inline-start: 42px; } .appHubIconHolder.large { position: absolute; inset-inline-start: 0; top: 0; width: 32px; height: 32px; padding: 0; background: none; img { width: 32px; height: 32px; border-radius: 9px; } } .appHubIconHolder.greyOverlay { display: none; } .apphub_CardContentDiscussionDate, .apphub_CardContentAuthorName { padding: 0; line-height: 1.35; } .apphub_CardCommentCount.alignDiscussion { position: absolute; right: 16px; bottom: 12px; } }
+.apphub_CardContentDiscussionType { position: static; height: auto; padding: 8px 16px 14px; background: none !important; line-height: 1.4; }
+.Announcement_Card .apphub_CardContentAuthorBlock .appHubNewsIconHolder { position: static; flex: none; width: auto; height: auto; padding: 0; background: none; &.greyOverlay { display: none; } img { display: block; width: auto; height: 22px; border-radius: 6px; } }
 .apphub_CardContentPreviewImageBorder { padding: 0; }
 .apphub_CardContentMain { height: auto !important; font-family: inherit; }
 .apphub_CardContentPreviewImage { display: block; top: 0 !important; width: 100% !important; height: auto !important; margin: 0 !important; transition: filter .2s ease; }

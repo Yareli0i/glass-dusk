@@ -1,0 +1,264 @@
+/* Glass Dusk — the first page of a game's hub (html.gd-hubfront, js/dusk.js `front`): the game on top
+   as on its store page, what is new in every section, and the wall with all the rest. The cards are
+   Steam's own, moved; here each kind gets the look its place asks for. home.css dresses the cards
+   of a wall, and what is not said here comes from there. */
+
+html.DesktopUI.gd-wall.gd-hubfront {
+
+/* ═══════════════ the game ═══════════════ */
+
+&.gd-hub-art body::after {
+  height: 660px;
+  background: linear-gradient(90deg, rgba(9, 11, 19, .84), rgba(9, 11, 19, .28) 55%, rgba(9, 11, 19, .16)), linear-gradient(rgba(9, 11, 19, .5), transparent 24%), var(--gd-hub-art) center 28% / cover no-repeat;
+  -webkit-mask-image: linear-gradient(#000 45%, transparent);
+}
+.gd-hf-scene { display: flex; align-items: flex-end; gap: 34px; padding: 46px 0 26px; }
+.gd-hf-cover {
+  flex: none;
+  width: 210px;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, .05);
+  box-shadow: 0 30px 70px rgba(0, 0, 0, .6), 0 0 60px color-mix(in srgb, var(--gd-accent) 26%, transparent);
+  img { display: block; width: 100%; height: 100%; object-fit: cover; animation: gd-hf-in .3s ease; }
+}
+.gd-hf-about { flex: 1; min-width: 0; display: grid; gap: 22px; }
+.apphub_AppDetails { display: flex; align-items: flex-end; min-height: 132px; }
+.apphub_AppIcon { display: none; }
+.apphub_AppName { font-size: 46px; line-height: 1.1; white-space: normal; text-wrap: balance; }
+.gd-hf-scene:not(:has(> .gd-hf-cover)) .apphub_AppDetails { min-height: 0; }
+/* a wide logo by its width, a tall one by its height */
+.gd-hf-logo { display: block; width: min(100%, 380px, 132px * var(--gd-logo-r, 2)); height: auto; filter: drop-shadow(0 4px 18px rgba(0, 0, 0, .5)); animation: gd-hf-in .3s ease; }
+.apphub_AppDetails:has(> .gd-hf-logo) .apphub_AppName { display: none; }
+
+.gd-hf-figures {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 34px;
+  color: var(--gd-ink-soft);
+  font: 13px/1.4 "Motiva Sans", Arial, sans-serif;
+  > div > :is(b, span) { display: block; }
+  b { color: var(--gd-ink); font-size: 28px; font-weight: 300; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .gd-hf-now b { color: #b9e26a; }
+}
+.apphub_recentFriendsArea {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  gap: 10px;
+  float: none;
+  padding: 0;
+  .apphub_friend_block_row { display: flex; gap: 6px; margin: 0; > div[style*="clear"] { display: none; } }
+  .playerAvatar { box-sizing: border-box; width: 34px; height: 34px; margin: 0; padding: 0; background: none; img { display: block; width: 34px; height: 34px; border-radius: 10px; background: none; } }
+  > a[class*="btn"], > a[class*="btn"]:hover { background: none !important; box-shadow: none; > span { padding: 0; color: var(--gd-ink-soft); font: 13px/1.4 "Motiva Sans", Arial, sans-serif; } }
+  > a[class*="btn"]:hover > span { color: var(--gd-ink); text-decoration: underline; }
+  .apphub_friends_who_played_recently_title { padding: 0; color: var(--gd-ink-soft); font: inherit; text-shadow: 0 1px 8px rgba(0, 0, 0, .7); }
+}
+.gd-hf-ways {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  > a, .statsselect {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 40px;
+    margin: 0;
+    padding: 0 20px;
+    border: 0;
+    border-radius: 999px;
+    background: rgba(38, 42, 58, .82);
+    box-shadow: none;
+    color: var(--gd-ink);
+    font: 500 14px/1.3 "Motiva Sans", Arial, sans-serif;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background .16s ease, filter .16s ease;
+    > span { display: flex; align-items: center; gap: 8px; padding: 0; background: none; color: inherit; font: inherit; }
+    &:hover { background: rgba(62, 67, 90, .92) !important; }
+  }
+  > a[class*="btn"], > a[class*="btn"]:hover { background: var(--gd-accent) !important; color: var(--gd-accent-ink) !important; > span { background: none !important; color: inherit !important; } }
+  > a[class*="btn"]:hover { filter: brightness(1.1); }
+  > span { position: relative; }
+  .statsselect img { width: auto; height: 14px; margin: 0; }
+  .statsselect_text { padding: 0; color: inherit; font: inherit; text-decoration: none; }
+  #statsselect_arrow { position: static; float: none; margin: 0; }
+}
+.gd-hf-scene > .social_links { flex: none; align-self: flex-end; width: auto; margin: 0; padding: 0; color: var(--gd-ink-soft); text-shadow: 0 1px 8px rgba(0, 0, 0, .7); svg { filter: drop-shadow(0 1px 6px rgba(0, 0, 0, .6)); } }
+.apphub_HeaderTop { display: block; padding: 0; }
+.apphub_HeaderBottom { display: none; }
+/* a game you do not have: its cover is above already */
+.apphub_StoreInfoHeader { grid-template-columns: minmax(0, 1fr) auto; margin-top: 16px; padding: 16px 24px; border-radius: 18px; }
+.apphub_StoreAppLogo { display: none; }
+
+/* ═══════════════ the sections ═══════════════ */
+
+.apphub_Content { padding-top: 22px; }
+.gd-hf-part { container-type: inline-size; }
+:is(.gd-hf-part h2, .gd-hf-rest) {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin: 34px 0 14px;
+  padding: 0;
+  color: var(--gd-ink);
+  font: 300 24px/1.2 "Motiva Sans", Arial, sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+  a { color: var(--gd-ink-faint); font: 500 13px/1.2 "Motiva Sans", Arial, sans-serif; text-decoration: none; &:hover { color: var(--gd-ink); } }
+}
+.gd-hf-part .apphub_Card { margin: 0; opacity: 1 !important; }
+[data-gd-none], .gd-hf-part .review_award_aggregated { display: none; }
+/* Steam's thumb is blue: here the pictures and the game's colour speak */
+.apphub_CardRating { filter: grayscale(1); &.rateUp { padding-inline-start: 21px !important; background-position: 0 50% !important; } &.notRated { display: none; } }
+.apphub_Card:focus-visible { outline: 2px solid var(--gd-accent); outline-offset: 2px; }
+
+/* ── pictures, videos, things of the Workshop: the picture is the card, the words lie on it ── */
+
+.apphub_Card.ugc {
+  position: relative;
+  display: grid !important;
+  grid-template: minmax(0, 1fr) auto auto / minmax(0, 1fr);
+  background: #12151f;
+  .apphub_CardContentClickable { grid-area: 1 / 1 / -1 / -1; position: relative; min-height: 0; &::after { content: ''; position: absolute; inset: auto 0 0; height: 60%; max-height: 130px; pointer-events: none; background: linear-gradient(transparent, rgba(8, 10, 16, .7) 58%, rgba(8, 10, 16, .92)); } }
+  .apphub_CardContentPreviewImageBorder { height: 100%; }
+  .apphub_CardContentMain { position: relative; height: 100% !important; margin: 0; overflow: hidden; }
+  .apphub_CardContentPreviewImage { position: static; width: 100% !important; height: 100% !important; max-width: none; object-fit: cover; aspect-ratio: var(--gd-q, 1.6); }
+  &[data-gd-kind="film"] .apphub_CardContentPreviewImage { aspect-ratio: 16 / 9; }
+  .apphub_CardContentPlayVideoIcon { z-index: 1; width: 54px; height: 54px; opacity: .85; }
+  .apphub_CardMetaData { grid-area: 2 / 1; z-index: 1; display: block; min-width: 0; padding: 0 14px; pointer-events: none; a { pointer-events: auto; } }
+  .apphub_CardContentTitle { width: auto; overflow: hidden; color: var(--gd-ink); font: 500 14px/1.4 "Motiva Sans", Arial, sans-serif; text-overflow: ellipsis; white-space: nowrap; }
+  .apphub_CardControls { position: static; display: block; height: 0; margin: 0; padding: 0; }
+  .apphub_CardContentAuthorBlock, .apphub_CardContentAuthorBlock.tall { grid-area: 3 / 1; z-index: 1; min-width: 0; min-height: 0; height: auto; margin: 0; padding: 4px 14px 12px; pointer-events: none; a { pointer-events: auto; } }
+  &:has(.apphub_CardRightData) .apphub_CardContentAuthorBlock { padding-inline-end: 124px; }
+  .apphub_friend_block { grid-template: 22px / 22px minmax(0, 1fr); gap: 0 8px; min-height: 0; height: 22px; padding: 0; > a:has(.appHubIconHolder) { grid-row: 1; } }
+  .appHubIconHolder { width: 22px; height: 22px; border-radius: 7px; }
+  .apphub_CardContentAuthorName { overflow: hidden; font: 13px/22px "Motiva Sans", Arial, sans-serif !important; text-overflow: ellipsis; white-space: nowrap; }
+  .apphub_CardContentMoreLink { display: none; }
+  .apphub_CardRightData { position: absolute; right: 14px; bottom: 11px; display: flex; align-items: center; gap: 10px; float: none; margin: 0; > * { position: static; float: none; margin: 0; color: var(--gd-ink-soft) !important; font: 13px/24px "Motiva Sans", Arial, sans-serif; } }
+  .apphub_CardRatingButtons { position: absolute; top: 10px; right: 10px; display: flex; gap: 4px; margin: 0; padding: 4px; border-radius: 999px; background: rgba(16, 18, 29, .82); opacity: 0; pointer-events: auto; transition: opacity .16s ease; > a { float: none; margin: 0; } }
+  &:is(:hover, :focus-within) .apphub_CardRatingButtons { opacity: 1; }
+  &:hover { background: #12151f; }
+}
+
+/* ── rows of a list ── */
+
+.gd-hf-lists { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 20px; }
+.gd-hf-lists > .gd-hf-part { display: flex; flex-direction: column; > .gd-hf-set { flex: 1; display: flex; flex-direction: column; padding: 8px; border-radius: 18px; background: var(--gd-com-glass); box-shadow: var(--gd-com-line); } }
+.gd-hf-lists .apphub_Card {
+  position: relative;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1px 12px;
+  align-content: center;
+  flex: 1 1 auto;
+  min-height: 56px;
+  padding: 7px 12px;
+  border-radius: 12px;
+  background: none;
+  box-shadow: none;
+  &:hover { background: rgba(255, 255, 255, .06); }
+  :is(.apphub_CardContentClickable, .apphub_CardContentPreviewImageBorder, .apphub_CardContentMain, .apphub_CardMetaData, .apphub_CardControls, .apphub_CardRightData) { display: contents; }
+  .apphub_CardCommentCount { position: static; grid-area: 1 / 2 / span 2; align-self: center; float: none; margin: 0; font: 13px/24px "Motiva Sans", Arial, sans-serif; }
+  .apphub_CardRating, div[style*="clear"] { display: none; }
+}
+:is(.gd-hf-talk .apphub_CardContentDiscussionTitle, .gd-hf-guide .apphub_CardContentGuideTitle) { display: block; grid-area: 1 / 1; width: auto; max-width: none; margin: 0; padding: 0; overflow: hidden; color: var(--gd-ink); font: 500 14px/1.45 "Motiva Sans", Arial, sans-serif; text-overflow: ellipsis; white-space: nowrap; }
+.gd-hf-talk .apphub_Card { :is(.apphub_CardContentNewsDesc, .apphub_CardContentSpeechCorner, .apphub_CardContentDiscussionAuthorBlock) { display: none; } .apphub_CardContentDiscussionType { grid-area: 2 / 1; padding: 0; border: 0; overflow: hidden; color: var(--gd-ink-faint); font: 12.5px/1.45 "Motiva Sans", Arial, sans-serif; text-overflow: ellipsis; white-space: nowrap; } }
+.gd-hf-guide .apphub_Card {
+  padding-inline-start: 66px;
+  :is(.apphub_CardContentType, .apphub_CardContentGuideDesc, .appHubIconHolder, .apphub_CardContentMoreLink) { display: none; }
+  .apphub_CardContentGuideImage { position: absolute; inset-inline-start: 12px; top: 50%; translate: 0 -50%; width: 42px; height: 42px; border-radius: 9px; }
+}
+/* who wrote it: the name alone */
+.gd-hf-lists .apphub_CardContentAuthorBlock, .gd-hf-lists .apphub_CardContentAuthorBlock.tall { grid-area: 2 / 1; display: block; min-width: 0; min-height: 0; height: auto; margin: 0; padding: 0; .apphub_friend_block { display: block; min-height: 0; padding: 0; } .apphub_CardContentAuthorName { overflow: hidden; font: 12.5px/1.45 "Motiva Sans", Arial, sans-serif !important; text-overflow: ellipsis; white-space: nowrap; a { color: var(--gd-ink-faint) !important; &:hover { color: var(--gd-ink) !important; } } } }
+.gd-hf-said .apphub_Card {
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  align-content: start;
+  padding-block: 10px;
+  :is(.apphub_UserReviewCardContent, .vote_header, .reviewInfo) { display: contents; }
+  :is(.found_helpful, .appHubIconHolder, .apphub_CardContentMoreLink, .apphub_UserReviewCardStats, .date_posted, .early_access_review) { display: none; }
+  .thumb { grid-area: 1 / 1 / span 2; width: 30px; height: 30px; margin-top: 3px; border-radius: 9px; }
+  .title { grid-area: 1 / 2; font: 500 14px/1.45 "Motiva Sans", Arial, sans-serif; }
+  .hours { grid-area: 1 / 3; align-self: center; font: 12.5px/1.45 "Motiva Sans", Arial, sans-serif; }
+  .apphub_CardContentAuthorBlock { grid-area: 2 / 2 / auto / span 2; }
+  .apphub_CardTextContent { grid-area: 3 / 2 / auto / span 2; -webkit-line-clamp: 2; margin: 3px 0 0; color: var(--gd-ink-soft); font: 13px/1.5 "Motiva Sans", Arial, sans-serif; }
+}
+.gd-hf-said[style*="--gd-n: 2"] .apphub_CardTextContent { -webkit-line-clamp: 5; }
+
+/* ── what stands where ── */
+
+.gd-hf-pics > .gd-hf-set { --cols: calc((var(--gd-n) + 3) / 2); display: grid; grid-template-columns: repeat(var(--gd-hf-cols, 6), minmax(0, 1fr)); grid-auto-rows: clamp(150px, 100cqw / var(--cols) * .67, 300px); gap: 12px; > .apphub_Card:first-child { grid-area: 1 / 1 / span 2 / span 2; } .apphub_CardContentPreviewImage { aspect-ratio: auto; } }
+.gd-hf-pics[style*="--gd-n: 7"] { --gd-hf-cols: 5; }
+.gd-hf-pics[style*="--gd-n: 5"] { --gd-hf-cols: 4; }
+.gd-hf-pics[style*="--gd-n: 3"] { --gd-hf-cols: 3; }
+.gd-hf-shop > .gd-hf-set, .gd-hf-film > .gd-hf-set { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 14px; }
+.gd-hf-shop .apphub_CardContentPreviewImage { aspect-ratio: 16 / 10; }
+
+/* ═══════════════ news ═══════════════ */
+
+.Announcement_Card {
+  position: relative;
+  display: flex !important;
+  flex-direction: column;
+  .gd-hf-shot { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+  .apphub_CardContentMain { display: flex; flex-direction: column; min-width: 0; height: auto !important; margin: 0; padding: 16px 18px 0; overflow: hidden; background: none; > div[style*="clear"] { display: none; } }
+  .apphub_CardContentNewsDate { order: -1; margin: 0 0 2px; padding: 0; color: var(--gd-ink-faint); font: 12.5px/1.45 "Motiva Sans", Arial, sans-serif; }
+  .apphub_CardContentNewsTitle { width: auto; max-width: none; margin: 0; padding: 0; color: var(--gd-ink); font: 500 16px/1.35 "Motiva Sans", Arial, sans-serif; text-shadow: none; }
+  .apphub_CardContentNewsDesc { margin: 0; padding: 0; }
+  .apphub_CardTextContent { -webkit-line-clamp: 5; margin: 6px 0 0; color: var(--gd-ink-soft); font: 13.5px/1.5 "Motiva Sans", Arial, sans-serif; &, :is(p, div, ul, ol, li, blockquote) { padding: 0; } :is(p, div, ul, ol, li, blockquote) { margin: 0; } img, video, iframe { display: none; } :is(.bb_h1, .bb_h2, .bb_h3, h1, h2, h3) { margin: 0; font: inherit; color: inherit; } }
+  /* the author is the game itself */
+  .apphub_CardContentAuthorBlock { display: none; }
+  .apphub_NewsCardStats { position: static; width: auto; height: auto; margin: auto 0 0; padding: 10px 18px 14px; background: none; .apphub_CardControls { position: static; display: flex; justify-content: flex-end; gap: 14px; width: auto; height: auto; margin: 0; padding: 0; > * { position: static; float: none; margin: 0; font: 13px/22px "Motiva Sans", Arial, sans-serif; } } }
+  .apphub_CardPinnedIcon { z-index: 1; }
+}
+.gd-hf-news > .gd-hf-set { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.gd-hf-news .Announcement_Card:has(> .gd-hf-shot) { display: grid !important; grid-template: minmax(0, 1fr) auto / minmax(0, 190px) minmax(0, 1fr); min-height: 176px; .gd-hf-shot { grid-area: 1 / 1 / 3 / 2; position: absolute; inset: 0; height: 100%; aspect-ratio: auto; } .apphub_CardContentMain { grid-area: 1 / 2; } .apphub_NewsCardStats { grid-area: 2 / 2; } .apphub_CardTextContent { -webkit-line-clamp: 3; } }
+.gd-hf-news .Announcement_Card:first-child {
+  grid-row: 1 / -1;
+  &:has(> .gd-hf-shot) { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); min-height: 370px; }
+  .apphub_CardContentMain { padding: 24px 26px 0; }
+  .apphub_NewsCardStats { padding: 12px 26px 18px; }
+  .apphub_CardContentNewsTitle { margin: 4px 0 6px; font-size: 27px; font-weight: 300; line-height: 1.2; text-wrap: balance; }
+  .apphub_CardTextContent { -webkit-line-clamp: 9; font-size: 14.5px; }
+}
+.gd-hf-news[style*="--gd-n: 2"] > .gd-hf-set { grid-template-rows: minmax(0, 1fr); .Announcement_Card:last-child { display: flex !important; .gd-hf-shot { position: static; height: auto; aspect-ratio: 16 / 9; } } }
+.gd-hf-news[style*="--gd-n: 1"] > .gd-hf-set { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+
+/* ═══════════════ the wall ═══════════════ */
+
+.gd-hf-rest {
+  margin-top: 46px;
+  padding-top: 26px;
+  border-top: 1px solid rgba(255, 255, 255, .08);
+  .apphub_AllContentText { width: auto; margin: 0; padding: 0; font: 13px/1.4 "Motiva Sans", Arial, sans-serif; }
+}
+/* a card off the screen is not worked out until it comes near: with hundreds of them every change on
+   the page cost a quarter of a second. js/dusk.js (`front`) gives each its height */
+.gd-hf-wall > div:not(.gd-hf-gauge) > .apphub_Card { content-visibility: auto; &:focus-visible { outline-offset: -2px; } }
+.gd-hf-wall { position: relative; display: flex; align-items: flex-start; gap: 16px; > .gd-hf-gauge.gd-hf-gauge { position: absolute; top: 0; flex: none; visibility: hidden; } > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 16px; } .apphub_Card { margin: 0; } .apphub_CardTextContent { -webkit-line-clamp: 7; font-size: 13.5px; } }
+.apphub_Cards { margin: 0; }
+
+}
+
+@keyframes gd-hf-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { html.gd-hubfront :is(.gd-hf-cover img, .gd-hf-logo) { animation: none; } }
+
+/* a narrow window */
+@media (max-width: 1100px) {
+  html.DesktopUI.gd-wall.gd-hubfront {
+    .gd-hf-pics[style*="--gd-n: 9"] { --gd-hf-cols: 4; > .gd-hf-set { --cols: 4; } }
+    .gd-hf-film > .gd-hf-set { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .gd-hf-news > .gd-hf-set { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto; > .Announcement_Card:first-child { grid-area: 1 / 1 / auto / -1; } }
+    .gd-hf-scene { flex-wrap: wrap; > .social_links { flex-basis: 100%; > div { display: flex; align-items: center; gap: 14px; } } }
+  }
+}
+@media (max-width: 860px) {
+  html.DesktopUI.gd-wall.gd-hubfront {
+    .gd-hf-lists { grid-auto-flow: row; gap: 0; }
+    .gd-hf-shop > .gd-hf-set { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+}

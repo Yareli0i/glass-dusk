@@ -2,7 +2,7 @@
   "name": "Glass Dusk",
   "description": "Smoked glass over the art of the game you have open: the client takes its accent colour from that art. Styles the library, store, menus, Big Picture and the in-game overlay.",
   "author": "Yareli",
-  "version": "2.1.3",
+  "version": "2.2.0",
   "tags": [
     "Dark",
     "Glass",
@@ -758,7 +758,7 @@
       }
     },
     "Community: pages": {
-      "description": "The community's and the profile's pages in the theme's style: home, discussions, Workshop, market, broadcasts, profile, friends, groups, content, badges and inventory. Steam leaves them as Steam draws them. Restart Steam after changing it.",
+      "description": "The community's and the profile's pages in the theme's style: home, discussions, Workshop, market, broadcasts, the games' hubs with their forums and guides, groups, profile, friends, content, badges and inventory. Steam leaves them as Steam draws them. Restart Steam after changing it.",
       "tab": "Library",
       "default": "Theme",
       "values": {
@@ -766,15 +766,21 @@
           "TargetCss": {
             "affects": [
               "^https://steamcommunity\\.com/?([?#].*)?$",
-              "^https://steamcommunity\\.com/discussions/?([?#].*)?$",
+              "^https://steamcommunity\\.com/discussions(/[^?#]*)?([?#].*)?$",
               "^https://steamcommunity\\.com/workshop/?([?#].*)?$",
               "^https://steamcommunity\\.com/market(/[^?#]*)?([?#].*)?$",
+              "^https://steamcommunity\\.com/search/(users|groups)/?([?#].*)?$",
               "^https://steamcommunity\\.com/(id|profiles)/[^/?#]+/?([?#].*)?$",
               "^https://steamcommunity\\.com/(id|profiles)/[^/?#]+/(friends|following|followingallfriends|groups)(/[^?#]*)?([?#].*)?$",
               "^https://steamcommunity\\.com/(id|profiles)/[^/?#]+/(screenshots|images|videos|myworkshopfiles|guides)/?([?#].*)?$",
               "^https://steamcommunity\\.com/(id|profiles)/[^/?#]+/(badges|gamecards)(/[^?#]*)?([?#].*)?$",
               "^https://steamcommunity\\.com/(id|profiles)/[^/?#]+/(inventory|tradeoffers|inventoryhistory|tradehistory|allcomments)(/[^?#]*)?([?#].*)?$",
-              "^https://steamcommunity\\.com/(id|profiles)/[^/?#]+/(games|recommended|reviews|achievements|stats)(/[^?#]*)?([?#].*)?$"
+              "^https://steamcommunity\\.com/(id|profiles)/[^/?#]+/(games|recommended|reviews|achievements|stats|friendsthatplay|posthistory)(/[^?#]*)?([?#].*)?$",
+              "^https://steamcommunity\\.com/(app|games|groups|gid)/[^?#]+([?#].*)?$",
+              "^https://steamcommunity\\.com/(sharedfiles|workshop)/filedetails/?([a-z]+/[^?#]+)?([?#].*)?$",
+              "^https://steamcommunity\\.com/workshop/(browse|about|discussions(/[^?#]*)?)/?([?#].*)?$",
+              "^https://steamcommunity\\.com/stats/[^/?#]+/(achievements|leaderboards)(/[^?#]*)?([?#].*)?$",
+              "^https://steamcommunity\\.com/achievements/[0-9]+/?([?#].*)?$"
             ],
             "src": "css/community/pages.css"
           }

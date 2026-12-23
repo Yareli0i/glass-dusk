@@ -1,0 +1,44 @@
+/* Glass Dusk — the announcements of a group or a game, one after another. It is one of Steam's
+   newer pages, with hashes for classes, and the only one laid over the whole window; its parts are
+   told here by where they stand under the few names that stay. */
+
+html.DesktopUI:has(> body.partner_events) #application_root {
+
+/* under the bar */
+div:has(> .AppPartnerEventsBanner) { top: 72px; height: calc(100% - 72px); background: none; }
+.AppPartnerEventsBanner {
+  flex: none;
+  width: min(1000px, 100% - 48px);
+  margin: 0 auto;
+  background: none;
+  > div { width: 100%; }
+  /* the picture across the window */
+  > div > div[style*="background-image"] { display: none; }
+  > div > div:not([style]) { width: 100%; padding-inline: 0; }
+  img { border-radius: 12px; }
+  a:has(> img) { background: none; }
+}
+.AppPartnerEventsBanner ~ .Panel > div:first-child { background: none; div:has(> svg) { border-radius: 10px; background: rgba(38, 42, 58, .9); } }
+:is(.FollowButton, .AppPartnerEventsBanner .DialogDropDown) { border-radius: 999px; background: rgba(255, 255, 255, .1); color: var(--gd-ink); box-shadow: none; text-transform: none; &:hover { background: rgba(255, 255, 255, .2); } }
+
+/* one announcement: its head, its words, what can be done with it */
+.AppPartnerEventsBanner ~ .Panel > div:nth-child(2) > div {
+  width: min(1000px, 100% - 48px);
+  border: 0;
+  border-radius: 22px;
+  overflow: hidden;
+  background: var(--gd-com-glass);
+  box-shadow: var(--gd-com-line);
+  color: var(--gd-ink-soft);
+  /* its picture again, blurred, behind the words */
+  > img ~ img { display: none; }
+  > div, > div > div { background-color: transparent; background-image: none; }
+  > div:first-of-type span { color: var(--gd-ink-faint); text-transform: none; }
+  a.Link { color: var(--gd-ink); text-decoration: underline; text-underline-offset: 3px; }
+  > .Panel div { color: var(--gd-ink-soft); }
+  > div:first-of-type a.Focusable { color: var(--gd-ink); font: 300 27px/1.3 "Motiva Sans", Arial, sans-serif; }
+  > .Panel > div, > .Panel > div > div { background: none; box-shadow: none; }
+  > .Panel [class].Focusable:not(a) , > .Panel a > div { border-radius: 999px; background: rgba(255, 255, 255, .1); box-shadow: none; &:hover { background: rgba(255, 255, 255, .2); } }
+}
+
+}

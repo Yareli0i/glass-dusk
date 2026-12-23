@@ -26,3 +26,37 @@ html.DesktopUI:has(.review_list) {
 .review_box .early_access_review { margin: 0 8px 6px; background: none; color: var(--gd-com-gold); font: 13px/1.5 "Motiva Sans", Arial, sans-serif; text-transform: none; }
 
 }
+
+/* one review on a page of its own: also what a hub's review opens in its frame */
+html.DesktopUI:has(.review_page_content) {
+
+.profile_subpage_column .profile_small_header_bg { width: var(--gd-com-wide); max-width: none; margin-inline: auto; }
+#BG_bottom.maincontent { box-sizing: border-box; width: var(--gd-com-wide); max-width: none; margin: 0 auto; padding: 20px 0 40px; background: none; }
+.bluefade { width: auto; max-width: none; margin: 0; padding: 0; background: none; }
+.review_page_content { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 28px; align-items: start; width: auto; max-width: none; margin: 0; padding: 0; > div[style*="clear"] { display: none; } }
+#leftContents { grid-column: 1; grid-row: 1; box-sizing: border-box; float: none; width: auto; max-width: none; margin: 0; padding: 24px 28px; border-radius: 20px; background: var(--gd-com-glass); box-shadow: var(--gd-com-line); }
+#rightContents { grid-column: 2; grid-row: 1; float: none; width: auto; margin: 0; padding: 0; }
+
+.ratingBar { align-items: center; gap: 12px; margin: 0 0 16px; padding: 0; border: 0; background: none; color: var(--gd-ink-faint); font: 13.5px/1.55 "Motiva Sans", Arial, sans-serif; }
+.review_award_ctn { gap: 6px; margin: 0; padding: 0; }
+.review_award { display: flex; align-items: center; gap: 5px; box-sizing: border-box; height: 28px; margin: 0; padding: 0 9px; border: 0; border-radius: 999px; .review_award_count { color: var(--gd-ink-soft); font-size: 12.5px; &.hidden { display: none; } } }
+.ratingSummaryBlock { padding: 0; }
+.ratingSummaryHeader { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 14px; align-items: center; height: auto; padding: 0; background: none; > img[align] { grid-area: 1 / 1 / span 2; float: none; width: 48px; height: 48px; margin: 0; border-radius: 12px; } > .review_source { grid-area: 1 / 3 / span 2; float: none; margin: 0; } }
+.ratingSummary { grid-area: 1 / 2; align-self: end; padding: 0; color: var(--gd-ink); font: 300 23px/1.25 "Motiva Sans", Arial, sans-serif; }
+.playTime { grid-area: 2 / 2; align-self: start; padding: 0; color: var(--gd-ink-soft); font: 13.5px/1.4 "Motiva Sans", Arial, sans-serif; }
+.recommendation_date { margin: 14px 0 0; padding: 0; color: var(--gd-ink-faint); font: 13px/1.5 "Motiva Sans", Arial, sans-serif; }
+.clear_br { display: none; }
+.review_area { margin: 14px 0 0; padding: 0; background: none; }
+.review_area_content { min-height: 0; margin: 0; padding: 0; }
+#ReviewText { max-width: 86ch; color: var(--gd-ink); font: 15px/1.65 "Motiva Sans", Arial, sans-serif; }
+.review_rate_bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 22px 0 0; padding: 16px 0 0; border: 0; border-top: 1px solid rgba(255, 255, 255, .07); color: var(--gd-ink-faint); font: 13.5px/1.4 "Motiva Sans", Arial, sans-serif; > [id^="ReviewReportBtn"] { margin-inline-start: auto; } }
+.review_comments_disabled { margin: 20px 0 0; padding: 14px 18px; border: 0; border-radius: 14px; background: rgba(255, 255, 255, .05); color: var(--gd-ink-faint); font: 14px/1.5 "Motiva Sans", Arial, sans-serif; }
+
+.review_app_actions { margin: 0 0 22px; padding: 10px; border-radius: 20px; background: var(--gd-com-glass); box-shadow: var(--gd-com-line); .gameLogoHolder_default { width: auto; height: auto; margin: 0 0 6px; padding: 0; border: 0; background: none; } .game_capsule { display: block; width: 100%; height: auto; border-radius: 12px; } }
+.review_app_actions .panel_btn { display: flex; align-items: center; gap: 10px; box-sizing: border-box; width: auto; height: 38px; margin: 0; padding: 0 12px; border: 0; border-radius: 10px; background: none; color: var(--gd-ink); font: 14px/1 "Motiva Sans", Arial, sans-serif; .toolsIcon { position: static; float: none; margin: 0; opacity: .75; } &:hover { background: rgba(255, 255, 255, .08); } }
+.rightSectionTopTitle { height: auto; margin: 0; padding: 0 6px 8px; border: 0; background: none; color: var(--gd-ink-soft); font: 13.5px/1.4 "Motiva Sans", Arial, sans-serif; text-transform: none; a { color: var(--gd-ink); text-transform: none; } }
+.creatorsBlock { display: grid; gap: 2px; margin: 0 0 20px; padding: 6px; border-radius: 18px; background: var(--gd-com-glass); box-shadow: var(--gd-com-line); }
+.creatorsBlock .friendBlock { position: relative; display: flex; align-items: center; gap: 12px; box-sizing: border-box; width: auto; height: auto; min-height: 50px; margin: 0; padding: 6px 8px; border: 0; border-radius: 12px; background: none; &:hover { background: rgba(255, 255, 255, .07); } .playerAvatar { flex: none; float: none; box-sizing: border-box; width: 36px; height: 36px; margin: 0; padding: 0; background: none; img { display: block; width: 36px; height: 36px; border-radius: 10px; background: none; } } .friendBlockContent { min-width: 0; margin: 0; padding: 0; overflow: hidden; color: var(--gd-ink); font: 14px/1.35 "Motiva Sans", Arial, sans-serif; text-overflow: ellipsis; } .friendSmallText { color: var(--gd-ink-faint); font-size: 12.5px; } }
+
+@media (max-width: 860px) { .review_page_content { grid-template-columns: minmax(0, 1fr) 250px; gap: 18px; } }
+}

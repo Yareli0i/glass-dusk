@@ -1,0 +1,140 @@
+/* Glass Dusk — the sections of a game's hub: pictures, videos, broadcasts, news and reviews as
+   cards, and the guides. Steam's script sorts the cards into rows of its narrow page and writes
+   every size on the element; here the rows are taken apart and the cards laid out anew. js/dusk.js
+   (`hubCards`) says what a section holds (data-gd-cards) and what shape a picture is (--gd-r). The
+   hub's first page is laid out in front.css. */
+
+html.DesktopUI:has(.apphub_HomeHeader):not(.gd-wall) {
+
+/* ═══════════════ a card ═══════════════ */
+
+.apphub_Cards { width: var(--gd-com-wide); max-width: none; margin: 22px auto 0; padding: 0; background: none; }
+#AppHubContent:has(> .apphub_Cards), .apphub_Content:has(> .apphub_Cards) { width: auto; max-width: none; margin: 0; padding: 0; background: none; }
+#AppHubCards > form, .apphub_CardRow > :not(.apphub_Card), #AppHubCards > [id^="page"] > a { display: none; }
+#AppHubCards > [id^="page"], .apphub_CardRow { display: contents; }
+.apphub_CardClear { display: none; }
+.apphub_Card {
+  position: relative;
+  float: none !important;
+  box-sizing: border-box;
+  width: auto !important;
+  min-width: 0;
+  height: auto !important;
+  margin: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 18px;
+  background: var(--gd-com-glass);
+  box-shadow: var(--gd-com-line);
+  color: var(--gd-ink-soft);
+  transition: background .16s ease;
+  &:hover { background: rgba(40, 44, 64, .92); }
+}
+:is(.apphub_CardAnnouncementBG, .apphub_CardBG, .apphub_CardContentNewsFade, .UserReviewCardContent_Footer, .greyOverlay, .apphub_CardContentSpeechCorner) { display: none; }
+.apphub_CardContentTypeContainer { display: none; }
+
+/* who made it */
+.apphub_CardContentAuthorBlock, .apphub_CardContentAuthorBlock.tall { position: relative; bottom: auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; box-sizing: border-box; width: auto; height: 46px; margin: 0; padding: 0 16px 10px; border: 0; background: none; > :is(div[style*="clear"], a) { display: none; } }
+.apphub_friend_block_container { container-type: inline-size; float: none; flex: 1; min-width: 0; margin: 0; padding: 0; }
+/* no room for the name on a narrow picture's card: the face alone */
+@container (max-width: 96px) { .apphub_friend_block :is(.apphub_CardContentAuthorName, .apphub_CardContentViewAllLink, .apphub_CardContentMoreLink) { display: none; } }
+.apphub_friend_block { display: flex; flex-wrap: wrap; align-items: center; align-content: center; position: relative; min-height: 26px; padding-inline-start: 36px; }
+.appHubIconHolder { position: absolute; inset-inline-start: 0; top: 0; box-sizing: border-box; width: 26px; height: 26px; padding: 0; background: none; img { display: block; width: 26px; height: 26px; border-radius: 8px; background: none; } }
+.apphub_CardContentAuthorName { flex: 1 0 100%; padding: 0; margin: 0; color: var(--gd-ink-soft); font: 13px/1.4 "Motiva Sans", Arial, sans-serif; a { color: inherit; &:hover { color: var(--gd-ink); } } }
+.apphub_CardContentMoreLink { padding: 0; margin: 0; color: var(--gd-ink-faint); font: 12px/1.3 "Motiva Sans", Arial, sans-serif; a { color: inherit; } }
+
+/* the counts */
+:is(.apphub_CardRating, .apphub_CardCommentCount, .apphub_Card .review_award_aggregated) { color: var(--gd-ink-soft); font: 13px/22px "Motiva Sans", Arial, sans-serif; font-variant-numeric: tabular-nums; }
+
+/* ═══════════════ pictures, videos, broadcasts ═══════════════ */
+
+/* Lines as high as each other, filled edge to edge: a picture takes the width its shape asks for. */
+[data-gd-cards="pictures"] { display: flex; flex-wrap: wrap; gap: 14px; &::after { content: ''; flex: 1000 1 0; } }
+.apphub_Card:is(.ugc, .Broadcast_Card) {
+  display: flex;
+  flex-direction: column;
+  flex: calc(var(--gd-r, 1.78) * 100) 1 calc(var(--gd-r, 1.78) * 236px);
+  .apphub_CardContentPreviewImageBorder { padding: 0; }
+  .apphub_CardContentMain { position: relative; width: 100%; height: auto !important; margin: 0; overflow: hidden; aspect-ratio: var(--gd-r, 1.78); background-color: rgba(6, 8, 14, .6); background-position: center; background-size: cover; }
+  .apphub_CardContentPreviewImage { position: static; width: 100% !important; height: 100% !important; max-width: none; margin: 0 !important; object-fit: cover; transition: transform .3s ease; }
+  &:hover .apphub_CardContentPreviewImage { transform: scale(1.025); }
+  &.ugc .apphub_CardContentPreviewImage { display: block; }
+  .apphub_CardContentPlayVideoIcon { z-index: 1; }
+  .apphub_CardMetaData { position: static; box-sizing: border-box; width: auto; height: auto; padding: 10px 16px 0; background: none; }
+  .apphub_CardControls { position: static; display: block; height: 0; margin: 0; padding: 0; }
+  .apphub_CardContentTitle { margin: 0 0 4px; padding: 0; color: var(--gd-ink); font: 500 14px/1.4 "Motiva Sans", Arial, sans-serif; &[data-gd-bare] { display: none; } }
+  .apphub_CardContentViewers { float: inline-end; padding: 0; color: var(--gd-ink-faint); font: 13px/1.5 "Motiva Sans", Arial, sans-serif; }
+  /* the counts stand across from the author; the votes over the picture, when the pointer is on it */
+  .apphub_CardRightData { position: absolute; z-index: 1; right: 16px; bottom: 16px; display: flex; align-items: center; gap: 10px; margin: 0; padding: 0; float: none; > * { float: none; position: static; margin: 0; } }
+  .apphub_CardContentAuthorBlock { margin-top: auto; padding-inline-end: 150px; }
+  &.Broadcast_Card { max-width: none; .apphub_CardContentAuthorBlock { padding-inline-end: 16px; } }
+  .apphub_CardRatingButtons { position: absolute; z-index: 2; top: 10px; right: 10px; display: flex; gap: 4px; width: auto; margin: 0; padding: 4px; border-radius: 999px; background: rgba(16, 18, 29, .82); opacity: 0; transition: opacity .16s ease; > a { float: none; margin: 0; } }
+  &:is(:hover, :focus-within) .apphub_CardRatingButtons { opacity: 1; }
+}
+
+/* ═══════════════ reviews ═══════════════ */
+
+[data-gd-cards="reviews"] { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 14px; }
+.apphub_Card:has(.apphub_UserReviewCardContent) {
+  display: flex;
+  flex-direction: column;
+  .apphub_CardContentMain { flex: 1; height: auto !important; padding: 0; }
+  .apphub_UserReviewCardContent { padding: 18px 20px 14px; }
+  .found_helpful { position: relative; margin: 0 0 12px; padding: 0; color: var(--gd-ink-faint); font: 13px/1.5 "Motiva Sans", Arial, sans-serif; }
+  .vote_header { margin: 0 0 12px; padding: 0; background: none; .reviewInfo { float: none; display: grid; grid-template-columns: auto 1fr auto; gap: 0 12px; align-items: center; width: auto; } .thumb { float: none; width: auto; height: auto; img { display: block; width: 36px; height: 36px; border-radius: 10px; } } }
+  .vote_header .title { padding: 0; color: var(--gd-ink); font: 500 16px/1.4 "Motiva Sans", Arial, sans-serif; }
+  .vote_header .hours { padding: 0; color: var(--gd-ink-faint); font: 13px/1.4 "Motiva Sans", Arial, sans-serif; }
+  .apphub_CardTextContent { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 11; overflow: hidden; padding: 0; color: var(--gd-ink-soft); font: 14px/1.55 "Motiva Sans", Arial, sans-serif; }
+  .date_posted { padding: 0 0 4px; color: var(--gd-ink-faint); font-size: 12.5px; text-transform: none; }
+  .early_access_review { padding: 0 0 4px; color: var(--gd-com-gold); font-size: 12.5px; text-transform: none; }
+}
+.apphub_UserReviewCardStats { position: static; float: none; flex: none; width: auto; margin: 0; padding: 0; > * { position: static; margin: 0; } }
+
+/* ═══════════════ news ═══════════════ */
+
+[data-gd-cards="news"] { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; > * > .apphub_CardRow > .apphub_Card[data-gd-first] { grid-area: span 2 / span 2; .apphub_CardContentMain { flex: 1 1 0; height: 0 !important; min-height: 460px; } .apphub_CardContentNewsTitle { font-size: 30px; } } }
+.Announcement_Card {
+  display: flex;
+  flex-direction: column;
+  .apphub_CardContentMain { flex: none; box-sizing: border-box; height: 344px !important; margin: 0; padding: 20px 22px 0; overflow: hidden; background: none; -webkit-mask-image: linear-gradient(#000 calc(100% - 70px), transparent); }
+  .apphub_CardContentNewsTitle { width: auto; max-width: none; margin: 0; padding: 0 24px 0 0; color: var(--gd-ink); font: 300 21px/1.3 "Motiva Sans", Arial, sans-serif; text-shadow: none; }
+  .apphub_CardContentNewsDate { margin: 4px 0 12px; padding: 0; color: var(--gd-ink-faint); font: 13px/1.4 "Motiva Sans", Arial, sans-serif; }
+  .apphub_CardContentNewsDesc { margin: 0; padding: 0; color: var(--gd-ink-soft); font: 14.5px/1.6 "Motiva Sans", Arial, sans-serif; img { max-width: 100%; height: auto; border-radius: 12px; } a { color: var(--gd-ink); } .bb_link_host { display: none; } :is(.bb_h1, .bb_h2, .bb_h3, h1, h2, h3) { margin: 0 0 8px; border: 0; color: var(--gd-ink); font: 500 15.5px/1.5 "Motiva Sans", Arial, sans-serif; } }
+  .apphub_CardContentAuthorBlock { justify-content: flex-start; height: 52px; padding: 0 150px 0 22px; .apphub_CardContentAuthorName { position: static; float: none; flex: 1; min-width: 0; padding: 0; color: var(--gd-ink-faint); text-align: start; } }
+  .appHubNewsIconHolder { position: static; flex: none; float: none; width: auto; height: auto; padding: 0; background: none; img { display: block; width: auto; height: 22px; border-radius: 6px; } }
+  .apphub_NewsCardStats { position: absolute; right: 22px; bottom: 15px; width: auto; height: auto; margin: 0; padding: 0; background: none; .apphub_CardControls { position: static; display: flex; gap: 12px; width: auto; height: auto; padding: 0; > * { position: static; float: none; margin: 0; } } }
+}
+.apphub_CardPinnedIcon { opacity: .6; }
+
+/* ═══════════════ guides ═══════════════ */
+
+.apphub_Guides#ig_bottom { width: var(--gd-com-wide); max-width: none; margin: 0 auto; padding: 0; background: none; }
+.apphub_Guides .subtitle_ctn { gap: 20px; align-items: center; margin: 18px 0 0; padding: 0 6px; background: none; .subtitle { width: auto; flex: 1; padding: 0; color: var(--gd-ink-soft); font: 15px/1.5 "Motiva Sans", Arial, sans-serif; } }
+#guides_content_ctn { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; align-items: start; width: auto; margin: 18px 0 0; > div[style*="clear"] { display: none; } }
+#guides_content_ctn > .apphub_ContentGuides { grid-area: 1 / 1; float: none; width: auto; max-width: none; margin: 0; }
+#guides_content_ctn > #rightContents { grid-area: 1 / 2; float: none; width: auto; margin: 0; padding: 0; .sidebar { display: flex; flex-direction: column; gap: 14px; float: none; box-sizing: border-box; width: 100%; max-width: none; margin: 0; padding: 0; > * { flex: none; top: 0; margin: 0 !important; } } }
+#ig_bottom #rightContents .searchTextContainer { position: relative; top: auto; right: auto; display: flex; align-items: center; float: none; box-sizing: border-box; width: auto; max-width: none; height: 42px; margin: 0 0 14px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--gd-com-glass); box-shadow: var(--gd-com-line); .searchText { position: static; flex: 1; width: auto; min-width: 0; max-width: none; height: auto; padding: 0; border: 0; outline: 0; background: none !important; color: var(--gd-ink); font: 14px/1.4 "Motiva Sans", Arial, sans-serif; } .searchTextSubmitImg { position: static; float: none; margin: 0; opacity: .7; } &:focus-within { box-shadow: 0 0 0 2px var(--gd-accent); } }
+#ig_bottom.apphub_Guides #rightContents .sidebar > .panel { box-sizing: border-box; width: auto; margin: 0 0 14px; padding: 18px 20px; border: 0; border-radius: 20px; background: var(--gd-com-glass); box-shadow: var(--gd-com-line); overflow: hidden; .rightSectionTopTitle { margin: 0; padding: 0 0 8px; color: var(--gd-ink-soft); font: 500 13px/1.5 "Motiva Sans", Arial, sans-serif; } .rightDetailsBlock { padding: 0; } .rightSectionDivider { display: none; } .content { padding: 10px 0 0; } }
+#ig_bottom.apphub_Guides #rightContents .guide_category_tags.collapsed { height: 56px; padding-block: 0; .guide_category_tags_title { line-height: 56px; } }
+.guide_category_tags_title { height: auto; padding: 0; color: var(--gd-ink); font: 500 14px/1.6 "Motiva Sans", Arial, sans-serif; text-transform: none; cursor: pointer; .rightSectionBrowseBarArrow { margin: 19px 0 0; } }
+.guide_category_tags:not(.collapsed) .guide_category_tags_title .rightSectionBrowseBarArrow { margin: 0; }
+.browseOption { height: auto; margin: 0 -10px; padding: 0 10px; border-radius: 10px; color: var(--gd-ink-soft); font: 14px/36px "Motiva Sans", Arial, sans-serif; a { color: inherit !important; } .rightbox_list_option_content { width: auto; height: auto; padding: 0; } &.notSelected:hover { background: rgba(255, 255, 255, .07); color: var(--gd-ink); } &.selected { background: rgba(255, 255, 255, .11); color: var(--gd-ink); } }
+.apphub_ContentGuides .detailBox:not(:empty) { width: auto; height: auto; margin: 0 0 14px; padding: 20px 24px; border: 0; border-radius: 20px; background: var(--gd-com-glass); box-shadow: var(--gd-com-line); }
+.guides_home_section_title { height: auto; margin: 0 0 14px; padding: 0; color: var(--gd-ink); font: 300 21px/1.35 "Motiva Sans", Arial, sans-serif; img { display: none; } .guides_home_section_desc { margin-inline-start: 8px; color: var(--gd-ink-faint); font-size: 13.5px; } }
+.guides_home_view_all_link { padding: 4px 0 0; a { text-transform: none; color: var(--gd-ink-soft); font: 500 13px/1.5 "Motiva Sans", Arial, sans-serif; &:hover { color: var(--gd-ink); } } }
+.category_blocks_ctn { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.guide_home_category_selection { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 0 12px; align-content: center; float: none; box-sizing: border-box; width: auto; height: 64px; margin: 0; padding: 0 14px; border: 0; border-radius: 14px; background: rgba(255, 255, 255, .055); box-shadow: none; transition: background .16s ease; &:hover { background: rgba(255, 255, 255, .12); .highlightState { display: none; } .guide_category_icon:not(.highlightState) { display: block; } } .guide_category_icon { grid-row: 1 / 3; align-self: center; float: none; width: 40px; height: 40px; margin: 0; border-radius: 10px; filter: grayscale(1) brightness(1.5); mix-blend-mode: screen; } }
+.guide_home_category_name { position: static; width: auto; height: auto; padding: 0; overflow: hidden; color: var(--gd-ink); font: 500 14px/1.4 "Motiva Sans", Arial, sans-serif; text-overflow: ellipsis; white-space: nowrap; }
+.guide_home_category_count { position: static; width: auto; height: auto; padding: 0; color: var(--gd-ink-faint); font: 13px/1.4 "Motiva Sans", Arial, sans-serif; }
+
+.apphub_Guides .rightSectionTopTitle, .apphub_Guides .tag_category_desc { text-transform: none; }
+.apphub_Guides .tag_category_desc { color: var(--gd-ink-faint); font: 13px/1.6 "Motiva Sans", Arial, sans-serif; }
+.apphub_Guides .guideInfo { box-sizing: border-box; width: auto; height: auto; margin: 0; padding: 0; background: none; :is(a, div, span) { position: static; width: auto; height: auto; margin: 0; padding: 0; background: none; color: var(--gd-ink-soft); font: 14px/1.5 "Motiva Sans", Arial, sans-serif; } a:hover, a:hover * { color: var(--gd-ink); } }
+
+/* a guide in the list, a collection in another */
+.workshopItemCollectionContainer { width: auto; }
+.workshopItemCollection { gap: 16px; box-sizing: border-box; width: auto; margin: 0 -12px; padding: 12px; border: 0; border-radius: 16px; background: none; box-shadow: none; &:hover { background: rgba(255, 255, 255, .06); } .workshopItem, .workshopItemPreviewHolder, .workshopItemPreviewImage { display: block; flex: none; width: 74px; height: 74px; min-height: 0; margin: 0; } .workshopItemPreviewHolder { background: none; box-shadow: none; } .workshopItemPreviewImage { border: 0; border-radius: 14px; object-fit: cover; } .workshopItemDetails { flex: 1; width: auto; min-width: 0; margin: 0; } .workshopItemDetails > .hr, .workshopItemDetails hr { display: none; } .workshopItemTitle { margin: 0; color: var(--gd-ink); font: 500 15.5px/1.4 "Motiva Sans", Arial, sans-serif; } .workshopItemTitle, .workshopItemAuthorLine { border: 0; box-shadow: none; } .workshopItemAuthorLine { padding: 0; color: var(--gd-ink-faint); font: 13px/1.5 "Motiva Sans", Arial, sans-serif; } .workshopItemAuthorName { color: var(--gd-ink-soft); } .workshopItemShortDesc { max-width: 900px; max-height: 3.1em; margin: 0; padding: 4px 0 0; overflow: hidden; color: var(--gd-ink-soft); font: 13.5px/1.5 "Motiva Sans", Arial, sans-serif; white-space: normal; } }
+
+}
+
+@media (max-width: 1150px) { html.DesktopUI:has(.apphub_HomeHeader) { [data-gd-cards="news"] { grid-template-columns: repeat(2, minmax(0, 1fr)); } .category_blocks_ctn { grid-template-columns: repeat(2, minmax(0, 1fr)); } } }

@@ -1,0 +1,28 @@
+/* Glass Dusk — where a hub's «friends who play» and «View Stats» lead: who plays the game, and its leaderboards. */
+
+html.DesktopUI:has(.friends_that_play_content, #leaderHeader) {
+
+#BG_bottom.maincontent { box-sizing: border-box; width: var(--gd-com-wide); max-width: none; margin: 0 auto; padding: 0 0 40px; background: none; }
+.profile_small_header_texture { position: relative; padding-inline-end: 210px; h1, h2 { margin: 0; padding: 0; color: var(--gd-ink); font: 300 32px/1.2 "Motiva Sans", Arial, sans-serif; } h2 { color: var(--gd-ink-soft); font: 15px/1.5 "Motiva Sans", Arial, sans-serif; } }
+.profile_small_header_additional { position: absolute; inset-inline-end: 0; top: 0; height: auto; .gameLogo { width: auto; height: auto; padding: 0; background: none; img { display: block; border-radius: 12px; } } }
+
+/* who plays it */
+#memberList.friends_that_play_content { display: block; width: auto; margin: 0; padding: 0; }
+.mainSectionHeader { height: auto; margin: 26px 0 10px; padding: 0 6px; background: none; color: var(--gd-ink-soft); font: 15px/1.5 "Motiva Sans", Arial, sans-serif; &:first-child { margin-top: 0; } a { color: var(--gd-ink); } .underscoreColor { display: none; } }
+#memberList.friends_that_play_content > .profile_friends { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; width: auto; height: auto; margin: 0; padding: 0; > div[style*="clear"] { display: none; } }
+.profile_friends .friendBlock { position: relative; display: flex; align-items: center; gap: 14px; float: none; box-sizing: border-box; width: auto; height: auto; min-height: 76px; margin: 0; padding: 12px 16px; border: 0; border-radius: 16px; background: var(--gd-com-glass); box-shadow: var(--gd-com-line); &:hover { background: rgba(38, 42, 58, .92); } .playerAvatar { flex: none; float: none; box-sizing: border-box; width: 48px; height: 48px; margin: 0; padding: 0; background: none; img { display: block; width: 48px; height: 48px; border-radius: 12px; background: none; } } }
+.friendBlockContent { flex: 1; min-width: 0; height: auto; margin: 0; padding: 0; overflow: hidden; color: var(--gd-ink); font: 14.5px/1.4 "Motiva Sans", Arial, sans-serif; text-overflow: ellipsis; }
+.friendSmallText { color: var(--gd-ink-faint); font: 12.5px/1.45 "Motiva Sans", Arial, sans-serif; a { color: var(--gd-ink-soft); font-size: 12.5px; &:hover { color: var(--gd-ink); } } }
+
+/* the leaderboards */
+#mainContents, #stats { box-sizing: border-box; width: auto; max-width: none; margin: 0; padding: 0; background: none; }
+#achievementsLink { padding: 0 6px; font: 14px/1.5 "Motiva Sans", Arial, sans-serif; + br { display: none; } }
+#leaderHeader { width: auto; margin: 0 0 12px; padding: 14px 6px 0; color: var(--gd-ink); font: 300 23px/1.4 "Motiva Sans", Arial, sans-serif; form { display: flex; align-items: center; gap: 10px; + br { display: none; } } #lbID { height: 36px; max-width: 420px; margin: 0 0 10px; padding: 0 14px; border: 0; border-radius: 999px; background: rgba(38, 42, 58, .9); color: var(--gd-ink); font: 14px/1 "Motiva Sans", Arial, sans-serif; } #showButton { height: 36px; margin: 0 0 10px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--gd-accent); color: var(--gd-accent-ink); font: 500 14px/1 "Motiva Sans", Arial, sans-serif; cursor: pointer; } }
+#friendBoardLink { float: inline-end; padding: 0; color: var(--gd-ink-faint); font: 14px/36px "Motiva Sans", Arial, sans-serif; a { color: var(--gd-ink); } }
+.infoBar { display: flex; flex-direction: row-reverse; align-items: center; justify-content: space-between; box-sizing: border-box; width: auto; height: auto; margin: 0 0 10px; padding: 0 6px; border: 0; background: none; line-height: 1.6; p, .pageLinks { float: none; margin: 0; padding: 0; color: var(--gd-ink-faint); font: 13px/1.6 "Motiva Sans", Arial, sans-serif; a { color: var(--gd-ink); font-size: 13px; } } }
+.lbentry { display: flex; align-items: center; gap: 16px; box-sizing: border-box; width: auto; height: auto; min-height: 58px; margin: 0 0 6px; padding: 8px 22px 8px 10px; border-radius: 14px; background: var(--gd-com-glass); box-shadow: var(--gd-com-line); > :is(.rightEnd, .globalRank), .rRLeft, .rRRight { display: none; } > * { position: static; float: none; } }
+.relativeRank { flex: none; width: 58px; height: auto; margin: 0; .rR { float: none; width: auto; height: auto; padding: 0; background: none; color: var(--gd-ink-soft); font: 300 20px/1.4 "Motiva Sans", Arial, sans-serif; text-align: center; } }
+.lbentry .player { flex: 1; display: flex; align-items: center; gap: 14px; min-width: 0; width: auto; height: auto; margin: 0; padding: 0; background: none; .friendBlockIcon { float: none; width: 40px; height: 40px; margin: 0; padding: 0; background: none; div { position: static; width: 40px; height: 40px; margin: 0; padding: 0; background: none; } img { display: block; width: 40px; height: 40px; border-radius: 10px; } } .playerLink { float: none; min-width: 0; padding: 0; } .playerName { color: var(--gd-ink); font: 15px/1.4 "Motiva Sans", Arial, sans-serif; } }
+.lbentry .score { width: auto; height: auto; margin: 0 0 0 auto; padding: 0; background: none; color: var(--gd-ink); font: 300 20px/1.4 "Motiva Sans", Arial, sans-serif; }
+
+}

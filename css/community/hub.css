@@ -1,0 +1,174 @@
+/* Glass Dusk — what the pages of a game's hub share: the game's art behind the head, its name, the
+   sections in one bar, the way to the store. The head is the same on a topic, a guide, a picture
+   and an item of the Workshop. js/dusk.js (`hub`) finds the game: --gd-hub-art and its accent. */
+
+html.DesktopUI:not(.in_modal) {
+/* new cards stay out of sight until they are in their places */
+#AppHubCards > [id^="page"] > .apphub_Card { display: none !important; }
+
+/* ═══════════════ the game behind the head ═══════════════ */
+
+&.gd-hub-art body::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: 460px;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(9, 11, 19, .78), rgba(9, 11, 19, .3) 60%, rgba(9, 11, 19, .45)), var(--gd-hub-art) center 28% / cover no-repeat;
+  -webkit-mask-image: linear-gradient(#000 20%, transparent);
+  animation: gd-hub-in .5s ease;
+}
+
+/* ═══════════════ the head ═══════════════ */
+
+:is(.apphub_HomeHeader, .sharedfiles_item_page_header) { width: auto; max-width: none; height: auto; margin: 0; background: none; }
+.apphub_background { background: none !important; }
+.apphub_Content:has(> .apphub_HomeHeader) { width: auto; max-width: none; margin: 0; background: none; }
+.apphub_HomeHeaderContent { width: var(--gd-com-wide); max-width: none; height: auto; margin: 0 auto; padding: 0; background: none; }
+.apphub_HeaderTop {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 18px 20px;
+  align-items: end;
+  height: auto;
+  padding: 34px 0 0;
+  background: none;
+  > div[style*="clear"] { display: none; }
+}
+.apphub_AppDetails { grid-area: 1 / 1; display: flex; align-items: center; gap: 14px; height: auto; margin: 0; padding: 0; }
+.apphub_AppName { float: none; flex: 1; width: auto; max-width: none; padding: 0; color: var(--gd-ink); font: 300 38px/1.2 "Motiva Sans", Arial, sans-serif; letter-spacing: 0; text-shadow: 0 2px 18px rgba(0, 0, 0, .5); }
+.apphub_OtherSiteInfo { grid-area: 1 / 2; float: none; margin: 0; padding: 0; }
+.apphub_OtherSiteInfo > a[class*="btn"] { background: rgba(38, 42, 58, .82); &:hover { background: rgba(62, 67, 90, .92) !important; } }
+.apphub_WorkshopPistonHolder, .apphub_sectionTabsHR, .apphub_HeaderBottomBG_ctn { display: none; }
+
+/* the sections: one bar, the open one is the accent */
+:is(.apphub_HeaderTop .apphub_sectionTabs, .group_tabs > .responsive_hidden, [data-gd-part=sections]) {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  box-sizing: border-box;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  padding: 5px;
+  border: 0;
+  border-radius: 24px;
+  background: rgba(24, 27, 40, .78);
+  box-shadow: var(--gd-com-line);
+  white-space: nowrap;
+}
+:is(.apphub_HeaderTop .apphub_sectionTab, .group_tabs .group_tab, [data-gd-part=sections] a) {
+  height: auto;
+  margin: 0;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--gd-ink-soft);
+  font: 500 14px/36px "Motiva Sans", Arial, sans-serif;
+  text-decoration: none;
+  transition: background .16s ease, color .16s ease;
+  > span { display: inline; padding: 0 !important; border: 0; background: none; color: inherit; font: inherit; }
+  &:hover { background: rgba(255, 255, 255, .1); color: var(--gd-ink); }
+  &.active { padding: 0 18px; background: var(--gd-accent); color: var(--gd-accent-ink); > span { color: inherit; } }
+}
+
+/* ═══════════════ what to show ═══════════════ */
+
+.apphub_SectionFilter { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; width: var(--gd-com-wide); max-width: none; height: auto; margin: 0 auto; padding: 18px 0 0; background: none; > div[style*="clear"] { display: none; } }
+.apphub_HomeHeaderContent .apphub_SectionFilter { width: auto; }
+.apphub_SectionFilterLabel { float: none; margin: 0; padding: 0; color: var(--gd-ink-faint); font: 13.5px/1.4 "Motiva Sans", Arial, sans-serif; text-transform: none; }
+.apphub_SectionFilter .filterselect { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; float: none; box-sizing: border-box; width: auto; min-width: 190px; height: 38px; margin: 0; padding: 0 14px 0 18px; border: 0; border-radius: 999px; background: rgba(38, 42, 58, .82); box-shadow: none; cursor: pointer; transition: background .16s ease; &:hover { background: rgba(62, 67, 90, .92); } .option { float: none; width: auto; height: auto; padding: 0; background: none; color: var(--gd-ink); font: 14px/1.4 "Motiva Sans", Arial, sans-serif; text-transform: none; } .filterselect_subtext { color: var(--gd-ink-faint); font-size: 13px; } }
+.apphub_SectionFilter .filterselect > :is(#filterselect_arrow, .filterselect_arrow) { float: none; flex: none; opacity: .8; }
+
+.apphub_SectionFilter > div:not([class], [style*="flex"]) { display: none; }
+.apphub_SectionFilter :is(.apphub_MostPopularLink, .apphub_MostPopularLink a, .apphub_FollowGameTooltip) { float: none; color: var(--gd-ink-faint); font: 13px/1.4 "Motiva Sans", Arial, sans-serif; }
+.apphub_SectionFilter > div[style*="flex"] { align-items: center; gap: 10px; }
+.apphub_SectionFilter .appHubSearchContainer { box-sizing: border-box; float: none; width: 280px; height: 38px; margin: 0; padding: 0 14px 0 18px; border: 0; border-radius: 999px; background: rgba(38, 42, 58, .82); .appHubSearchTextForm { width: 100%; height: 100%; align-items: center; } .appHubSearchTextInput { flex: 1; min-width: 0; height: auto; padding: 0; border: 0; outline: 0; background: none !important; color: var(--gd-ink); font: 14px/1.4 "Motiva Sans", Arial, sans-serif; } img { opacity: .7; } &:focus-within { box-shadow: 0 0 0 2px var(--gd-accent); } }
+.apphub_SectionFilter .learnMore { float: none; width: auto; margin: 0 0 0 auto; padding: 0; > a { display: block; } }
+
+/* the hub's first page: your friends who play, how many are in the game, its other places */
+.apphub_HeaderBottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 20px;
+  min-height: 0;
+  padding: 16px 6px 0;
+  background: none;
+  .apphub_recentFriendsArea { order: -1; display: flex; align-items: center; gap: 8px; padding: 0; }
+  .apphub_friend_block_row { display: flex; align-items: center; gap: 6px; margin: 0; }
+  .playerAvatar { box-sizing: border-box; width: 28px; height: 28px; margin: 0; padding: 0; background: none; img { display: block; width: 28px; height: 28px; border-radius: 9px; background: none; } }
+  .apphub_Stats { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; float: none; margin-inline-start: auto; padding: 0; color: var(--gd-ink-soft); font: 13.5px/1.4 "Motiva Sans", Arial, sans-serif; a { color: var(--gd-ink); text-decoration: none; &:hover { text-decoration: underline; } } > .responsive_hidden { display: flex; align-items: center; gap: 16px; } }
+  .pipe_separator { display: none; }
+}
+.apphub_HomeHeader ~ * .social_links, .social_links { display: flex; align-items: center; gap: 14px; width: var(--gd-com-wide); margin: 14px auto 0; padding-inline: 6px; box-sizing: border-box; color: var(--gd-ink-faint); div:not(:has(svg, img, a)) { text-transform: none; font: 13.5px/1.4 "Motiva Sans", Arial, sans-serif; } }
+.apphub_AllContentText { box-sizing: border-box; width: var(--gd-com-wide); margin: 14px auto 0; padding: 0 6px; border: 0; background: none; color: var(--gd-ink-faint); font: 13.5px/1.4 "Motiva Sans", Arial, sans-serif; text-align: start; }
+
+.apphub_AllContentText .apphub_MostPopularLink { color: inherit; }
+
+/* a game you do not have: what it is and what it costs */
+.apphub_StoreInfoHeader { display: grid; grid-template-columns: 300px minmax(0, 1fr) auto; gap: 24px; align-items: center; box-sizing: border-box; width: var(--gd-com-wide); max-width: none; min-height: 0; margin: 20px auto 0; padding: 14px 24px 14px 14px; border: 0; border-radius: 20px; background: var(--gd-com-glass); box-shadow: var(--gd-com-line); > div[style*="clear"] { display: none; } }
+.apphub_StoreAppLogo { float: none; display: block; width: 100%; max-width: none; height: auto; margin: 0; border-radius: 12px; }
+.apphub_StoreAppText { width: auto; max-width: 78ch; height: auto; margin: 0; padding: 0; overflow: visible; color: var(--gd-ink-soft); font: 14.5px/1.6 "Motiva Sans", Arial, sans-serif; }
+.apphub_StoreAppData { position: static; display: grid; gap: 10px; justify-items: end; float: none; width: auto; margin: 0; padding: 0; }
+.apphub_StorePrice { position: static; display: flex; border: 0; align-items: center; gap: 10px; float: none; width: auto; min-width: 0; height: auto; margin: 0; padding: 0; background: none; color: var(--gd-ink); font: 500 17px/1.3 "Motiva Sans", Arial, sans-serif; .discount_pct { position: static; width: auto; height: auto; padding: 3px 9px; border-radius: 8px; background: var(--gd-accent); color: var(--gd-accent-ink); font: 600 14px/1.4 "Motiva Sans", Arial, sans-serif; } .discount_prices { position: static; display: flex; align-items: baseline; gap: 8px; height: auto; padding: 0; background: none; } .discount_original_price { position: static; color: var(--gd-ink-faint); font: 13px/1.3 "Motiva Sans", Arial, sans-serif; } .discount_final_price { position: static; color: var(--gd-ink); font: 500 17px/1.3 "Motiva Sans", Arial, sans-serif; } }
+@media (max-width: 1100px) { .apphub_StoreInfoHeader { grid-template-columns: 220px minmax(0, 1fr); } .apphub_StoreAppData { grid-column: 2; display: flex; align-items: center; } }
+
+/* where you are */
+.breadcrumbs { box-sizing: border-box; padding: 0; color: var(--gd-ink-faint); font: 13px/1.5 "Motiva Sans", Arial, sans-serif; a { color: var(--gd-ink-soft); text-decoration: none; &:hover { color: var(--gd-ink); } } }
+.sharedfiles_item_page_header .breadcrumbs { width: var(--gd-com-wide); max-width: none; margin: 20px auto 0; }
+.bottom_breadcrumbs { display: none; }
+
+/* ═══════════════ the column beside ═══════════════ */
+
+/* the lists of a hub, a group and a topic: the page is as wide as the bar, the column is 340 */
+:is(#AppHubContent.apphub_Discussion_Content, .grouppage_content_area) > .maincontent { width: var(--gd-com-wide); max-width: none; margin: 0 auto; }
+#AppHubContent.apphub_Discussion_Content { width: auto; max-width: none; margin: 0; padding: 22px 0 0; background: none; }
+:is(#AppHubContent.apphub_Discussion_Content, .grouppage_content_area) > .maincontent:has(> .leftcol):has(> .rightcol):not(:has(> #memberList)) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 24px;
+  align-items: start;
+  > div[style*="clear"] { display: none; }
+  > :is(.leftcol, .rightcol) { float: none; width: auto; margin: 0; padding: 0; }
+  > .leftcol { grid-area: 1 / 1; min-width: 0; }
+  > .rightcol { grid-area: 1 / 2; }
+}
+/* nothing beside: the comments, the members */
+.grouppage_content_area > .maincontent:is(:has(> #memberList), :not(:has(> .rightcol))) > .leftcol { float: none; width: auto; margin: 0; }
+.rightcol .rightbox {
+  width: auto;
+  margin: 0 0 14px;
+  padding: 18px 20px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--gd-com-glass);
+  box-shadow: var(--gd-com-line);
+  .content { padding: 0; }
+  .content + .content, .rule + .content { margin-top: 14px; }
+  .rule { height: 0; margin: 0; border: 0; background: none; }
+}
+.rightcol .rightbox_list_header { display: flex; flex-direction: row-reverse; justify-content: space-between; margin: 0; padding: 0 0 6px; background: none; color: var(--gd-ink-faint); font: 13px/1.5 "Motiva Sans", Arial, sans-serif; letter-spacing: 0; text-transform: none; }
+.rightbox_list_option {
+  box-sizing: border-box;
+  width: auto;
+  height: auto;
+  margin: 0 -10px;
+  padding: 0 10px;
+  border-radius: 10px;
+  color: var(--gd-ink-soft);
+  font: 14px/34px "Motiva Sans", Arial, sans-serif;
+  transition: background .16s ease;
+  a, div { color: inherit; }
+  &:hover { background: rgba(255, 255, 255, .07); color: var(--gd-ink); }
+  &.selected { background: rgba(255, 255, 255, .11); color: var(--gd-ink); font-weight: 500; }
+}
+.rightbox_list_selection_background { display: none !important; }
+
+}
+
+@keyframes gd-hub-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { html.gd-hub-art body::after { animation: none; } }

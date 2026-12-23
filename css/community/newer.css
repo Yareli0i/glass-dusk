@@ -67,7 +67,7 @@ html.DesktopUI {
 [data-gd-wide] { width: var(--gd-com-wide); max-width: none; margin-inline: auto; padding-inline: 0; }
 [data-gd-wide=in] { width: 100%; margin-inline: 0; }
 /* the market's drifting pixels and the picture they belong to */
-#CommunityTemplate[data-gd-market] [style*="--origin-x"], #CommunityTemplate[data-gd-market] div:has(> [style*="--origin-x"] + a[href$="/market/"]) { display: none; }
+#CommunityTemplate[data-gd-market] [style*="--origin-x"], #CommunityTemplate[data-gd-market] [data-gd-hero] { display: none; }
 :is(#CommunityTemplate button, [data-gd-btn]) { border-radius: 999px; font-family: "Motiva Sans", Arial, sans-serif; text-transform: none; }
 #CommunityTemplate form input { background: none; box-shadow: none; }
 #CommunityTemplate :is(form, form + div) span { font-style: normal; }
@@ -77,6 +77,28 @@ html.DesktopUI {
 #CommunityTemplate[data-gd-market] div:has(> a[href*="/market/"]:empty) { border-radius: 14px; background: rgba(255, 255, 255, .045); overflow: hidden; > div:has(+ a:empty) { border: 0; background: none; } &:hover { background: rgba(255, 255, 255, .09); } }
 /* an item as a card: its quality is the colour of the edge and of the glow above */
 #CommunityTemplate[data-gd-market] a[href*="/market/listings/"] > div { border-radius: 18px; overflow: hidden; background-color: var(--gd-com-glass); > div > div:first-child { border-radius: 18px; } }
+
+/* ── a game's Workshop ── */
+#CommunityTemplate[data-gd-shop] {
+  [data-gd-part=top] { padding: 10px 0 14px; background: none; h1 { font-size: 38px; line-height: 1.2; text-shadow: 0 2px 18px rgba(0, 0, 0, .5); } > :first-child { align-items: flex-end; } }
+  [data-gd-part=store] { height: auto; padding: 7px 16px; border-radius: 999px; background: rgba(38, 42, 58, .82); color: var(--gd-ink); font: 500 13px/1.4 "Motiva Sans", Arial, sans-serif; &:hover { background: rgba(62, 67, 90, .92); } }
+  [data-gd-part=sections] { margin-top: 18px; > div { height: auto; padding: 0; border: 0; } > div::after { display: none; } a { display: block; } > [data-gd-on] a { background: var(--gd-accent); color: var(--gd-accent-ink); } }
+  /* the lists of the menu stand inside it: nothing here may cut them off */
+  [data-gd-part=menu] { gap: 4px; width: fit-content; max-width: 100%; height: auto; margin: 14px 0 0; padding: 5px; border-radius: 24px; background: rgba(24, 27, 40, .78); box-shadow: var(--gd-com-line); clip-path: none; overflow: visible; > :is(a, .Panel) { height: 36px; padding: 0 18px; border: 0; box-shadow: none; &::after { display: none; } border-radius: 999px; background: none; color: var(--gd-ink-soft); font: 500 14px/36px "Motiva Sans", Arial, sans-serif; cursor: pointer; &:hover { background: rgba(255, 255, 255, .1); color: var(--gd-ink); } } > div:not(.Panel) > div { padding: 18px 22px; > .Panel { margin: 0; padding: 0; background: none; } } }
+  /* the word of the game's authors */
+  [data-gd-part=panel]:has(> img) { overflow: hidden; }
+  /* an item: a picture over its name, or beside it */
+  .Panel[data-gd-tile] { overflow: hidden; border-radius: 18px; background: rgba(255, 255, 255, .05); box-shadow: none; transition: background .16s ease; &:hover { background: rgba(255, 255, 255, .1); } > [class*="aspectratio_"] { border-radius: 0; background-color: rgba(6, 8, 14, .6); } }
+  [data-gd-part=menu] > [data-gd-on] { background: rgba(255, 255, 255, .13) !important; color: var(--gd-ink); }
+  [data-gd-part=panel]:not(:has(img)) { box-sizing: border-box; padding: 18px 18px 20px; }
+  div[style*="position: fixed"] > div { border-radius: 18px; background: var(--gd-com-pop); box-shadow: 0 18px 44px rgba(0, 0, 0, .55), inset 0 0 0 1px rgba(255, 255, 255, .08); }
+  [data-gd-part=note] { color: var(--gd-ink); text-transform: none; }
+  [data-gd-part=pick] { box-sizing: border-box; min-height: 38px; padding: 0 16px; border-radius: 999px; background: rgba(38, 42, 58, .82); &:hover { background: rgba(62, 67, 90, .92); } }
+  [data-gd-part=tabs] { margin: 0 0 12px; > .Panel { cursor: pointer; } }
+  [data-gd-part=panel]:not(:has(img)) * { text-transform: none; }
+  form > div { border-radius: 999px; background: rgba(38, 42, 58, .82); }
+  form + .Panel { border-radius: 999px; background: rgba(38, 42, 58, .82); &:hover { background: rgba(62, 67, 90, .92); } }
+}
 
 /* ── the market's head ── */
 #CommunityTemplate h1 { font-weight: 300; font-size: 32px; line-height: 1.25; letter-spacing: 0; }
@@ -113,9 +135,9 @@ html.DesktopUI {
   flex-wrap: wrap;
   gap: 8px;
   height: auto;
-  > a { margin: 0; padding: 0 18px; border: 0; border-radius: 999px; background: rgba(255, 255, 255, .07); color: var(--gd-ink-soft); font: 500 14px/36px "Motiva Sans", Arial, sans-serif; text-decoration: none; transition: background .16s ease; span { color: inherit; } }
-  > a:hover { background: rgba(255, 255, 255, .14); color: var(--gd-ink); }
-  > a[data-gd-on] { background: var(--gd-accent); color: var(--gd-accent-ink); }
+  > :is(a, .Panel) { margin: 0; padding: 0 18px; border: 0; border-radius: 999px; background: rgba(255, 255, 255, .07); color: var(--gd-ink-soft); font: 500 14px/36px "Motiva Sans", Arial, sans-serif; text-decoration: none; transition: background .16s ease; span { color: inherit; } }
+  > :is(a, .Panel):hover { background: rgba(255, 255, 255, .14); color: var(--gd-ink); }
+  > :is(a, .Panel)[data-gd-on] { background: var(--gd-accent); color: var(--gd-accent-ink); }
   ~ #tabs_baseline { visibility: hidden; }
 }
 /* a row of the list; Steam's script places the rows by their height, so it is kept */

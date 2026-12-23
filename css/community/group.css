@@ -1,0 +1,109 @@
+/* Glass Dusk — a group's pages: the head with the members' faces far behind it, the overview,
+   the announcements, the members, the events. Its forum is in forum.css, the bar of its tabs and
+   the grid with the column beside in hub.css. */
+
+html.DesktopUI {
+
+/* ═══════════════ the head ═══════════════ */
+
+.maincontent.grouppage_header_content { width: var(--gd-com-wide); max-width: none; margin: 18px auto 0; padding: 0; }
+.grouppage_header { height: auto; margin: 0; background: none; }
+.grouppage_header > .responsive_hidden { position: relative; isolation: isolate; overflow: hidden; border-radius: 26px; background: var(--gd-com-glass); box-shadow: var(--gd-com-line); }
+/* the members are Steam's own picture of the group: here it is only colour */
+.grouppage_member_tiles { position: absolute; inset: -30px; z-index: -1; height: auto; padding: 0; filter: blur(22px) saturate(1.25); opacity: .42; }
+.grouppage_member_tiles .member_tile_row { display: flex; width: 100%; }
+img.member_tile { flex: 1; float: none; width: 0; min-width: 0; height: 150px; object-fit: cover; }
+.grouppage_membertiles_overlay { inset: 0; width: auto; height: auto; background: linear-gradient(90deg, rgba(13, 15, 25, .72), rgba(13, 15, 25, .2)); }
+.grouppage_header_top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: 1fr auto auto auto 1fr; gap: 0 26px; align-items: center; padding: 24px 28px; }
+.grouppage_logo { position: static; grid-area: 1 / 1 / -1 / 2; width: auto; height: auto; padding: 0; background: none; line-height: 0; img { width: 132px; height: 132px; border-radius: 22px; object-fit: cover; box-shadow: 0 18px 44px rgba(0, 0, 0, .45); } }
+.grouppage_header_top :is(.grouppage_header_label, .grouppage_header_name) { position: static; width: auto; max-width: none; height: auto; padding: 0; background: none; }
+.grouppage_header_top .grouppage_header_label { grid-area: 2 / 2; color: var(--gd-ink-soft); font: 14px/1.4 "Motiva Sans", Arial, sans-serif; letter-spacing: 0; text-transform: none; }
+.grouppage_header_top .grouppage_header_name { grid-area: 3 / 2; overflow: hidden; color: var(--gd-ink); font: 300 38px/1.25 "Motiva Sans", Arial, sans-serif !important; text-overflow: ellipsis; }
+.grouppage_header_abbrev { margin-inline-start: 8px; color: var(--gd-ink-faint); font-size: 20px !important; }
+.grouppage_header_top > .responsive_local_menu { grid-area: 1 / 3 / -1 / 4; }
+.grouppage_join_area, .grouppage_join_area.pending_invite { position: static; max-width: 300px; margin: 0; padding: 0; background: none; box-shadow: none; color: var(--gd-ink-soft); }
+.grouppage_friendsingroup { position: static; grid-area: 4 / 2; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; width: auto; max-width: none; height: auto; margin-top: 12px; padding: 0; background: none; > div[style*="clear"] { display: none; } .friendavatar { float: none; display: block; width: 32px; height: 32px; border: 0; border-radius: 9px; } }
+.grouppage_friendsingroup_title { order: 1; float: none; padding: 0 0 0 6px; color: var(--gd-ink-faint); font: 13.5px/1.4 "Motiva Sans", Arial, sans-serif; text-align: start; br { display: none; } > * { margin-inline-end: 4px; } .friendsingroup_count { color: var(--gd-ink); } }
+.group_tabs { position: static; width: auto; height: auto; margin: 14px 0 0; padding: 0; border: 0; background: none; }
+
+/* ═══════════════ the overview ═══════════════ */
+
+.grouppage_content_area { padding: 22px 0 0; background: none; }
+.group_content_rule { display: none; }
+:is(.grouppage_content_area .leftcol) :is(.group_content, .group_content.group_summary, .group_content.bottomless) { max-width: none; min-height: 0; margin: 0 0 14px; padding: 22px 26px; border-radius: 20px; background: var(--gd-com-glass); box-shadow: var(--gd-com-line); &:empty { display: none; } }
+/* Steam writes these in capitals itself, so they are small */
+.group_content_header { margin: 0 0 12px; padding: 0; color: var(--gd-ink-soft); font: 500 13px/1.5 "Motiva Sans", Arial, sans-serif; letter-spacing: .03em; text-transform: none; a { color: var(--gd-ink-soft); &:hover { color: var(--gd-ink); text-decoration: none; } } .group_content_header_viewmore { color: var(--gd-ink-faint); } }
+.group_content.group_summary { .group_content_header { display: none; } h1 { color: var(--gd-ink); font: 300 28px/1.3 "Motiva Sans", Arial, sans-serif; } }
+.formatted_group_summary { max-width: 1000px; margin: 10px 0 0; color: var(--gd-ink-soft); font: 15px/1.6 "Motiva Sans", Arial, sans-serif; a { color: var(--gd-ink); text-decoration-color: rgba(255, 255, 255, .35); text-underline-offset: 3px; } }
+.grouppage_content_area :is(h2, a.large_title, .headline, a.headlineLink), a.large_title { color: var(--gd-ink); font: 300 23px/1.35 "Motiva Sans", Arial, sans-serif; &:hover { color: #fff; } }
+.group_overview_announcement, .group_overview_announcement.first { margin: 0; padding: 14px 0 6px; & + .group_overview_announcement { border-top: 1px solid rgba(255, 255, 255, .07); } }
+.group_overview_announcement_content { height: 150px; margin: 0; -webkit-mask-image: linear-gradient(#000 78%, transparent); > p { max-width: 1000px; } }
+.group_overview_announcement_fade { display: none; }
+.group_overview_announcement_footer, .announcement_byline { margin: 0; padding: 2px 0 0; color: var(--gd-ink-faint); font: 13px/1.5 "Motiva Sans", Arial, sans-serif; text-transform: none; a.whiteLink { color: var(--gd-ink-soft); } }
+.group_overview_announcement_readmore { border: 0; }
+a.readmore_link { color: var(--gd-ink-soft); font: 500 13.5px/1.6 "Motiva Sans", Arial, sans-serif; text-transform: none; &:hover { color: var(--gd-ink); } }
+.announcement { margin: 0 0 14px; padding: 22px 26px; border-radius: 20px; background: var(--gd-com-glass); box-shadow: var(--gd-com-line); }
+.announcement_body { max-width: 1000px; color: var(--gd-ink-soft); font: 15px/1.6 "Motiva Sans", Arial, sans-serif; }
+.announcement_control_container { padding: 10px 14px; border-radius: 14px; background: rgba(255, 255, 255, .05); }
+
+/* ═══════════════ the column beside ═══════════════ */
+
+.rightcol .rightbox .rightbox_content_header { margin: 0; padding: 0 0 8px; background: none; color: var(--gd-ink-soft); font: 500 13px/1.5 "Motiva Sans", Arial, sans-serif; letter-spacing: .03em; text-transform: none; }
+.membercounts { display: flex; justify-content: space-between; margin: 0 0 14px; > div[style*="clear"] { display: none; } .membercount { float: none; width: auto; text-align: start; } }
+.membercount .count, .membercount .count.oversized { color: var(--gd-ink); font: 300 24px/1.2 "Motiva Sans", Arial, sans-serif; font-variant-numeric: tabular-nums; }
+.membercount .label { color: var(--gd-ink-faint); font: 13px/1.5 "Motiva Sans", Arial, sans-serif; text-transform: none; }
+.membercount.ingame .count { color: #b9e26a; }
+.membercount.online .count { color: #7ec8f5; }
+.joinchat_bg { display: flex; flex-direction: row-reverse; align-items: center; justify-content: space-between; gap: 12px; width: auto; height: auto; background: none; .joinchat_membercount, .joinchat_button { position: static; width: auto; height: auto; } }
+.joinchat_bg .joinchat_membercount { color: var(--gd-ink-faint); font: 13px/1.4 "Motiva Sans", Arial, sans-serif; text-align: end; text-transform: none; .count { color: var(--gd-ink); font-size: 14px; vertical-align: baseline; } .joinchat_label { text-transform: none; } }
+.joinchat_bg .joinchat_button { padding: 0 18px; border-radius: 999px; background: rgba(255, 255, 255, .1); color: var(--gd-ink); font: 500 14px/36px "Motiva Sans", Arial, sans-serif; white-space: nowrap; transition: background .16s ease; }
+.joinchat_bg:hover .joinchat_button { background: rgba(255, 255, 255, .2); }
+.groupstat { margin: 0; padding-inline-start: 90px; color: var(--gd-ink); font: 13.5px/1.9 "Motiva Sans", Arial, sans-serif; .label { color: var(--gd-ink-faint); } }
+.group_associated_game { display: flex; align-items: center; gap: 12px; height: auto; margin: 0 -10px; padding: 6px 10px; border-radius: 12px; background: none; color: var(--gd-ink); font: 14px/1.4 "Motiva Sans", Arial, sans-serif; &:hover { background: rgba(255, 255, 255, .07); } }
+.group_associated_game_icon { float: none; flex: none; margin: 0; padding: 0; background: none; img { display: block; border-radius: 8px; } }
+
+/* ═══════════════ the members ═══════════════ */
+
+.search_controls { margin: 0; .smallForm { display: flex; align-items: center; gap: 10px; } .gray_bevel { box-sizing: border-box; width: min(100%, 420px); padding: 0 16px; border: 0; border-radius: 999px; background: var(--gd-field); box-shadow: none; input { width: 100%; height: 38px; padding: 0; border: 0; outline: 0; background: none !important; color: var(--gd-ink); font: 14px/1.4 "Motiva Sans", Arial, sans-serif; } } }
+.group_paging { margin: 18px 0 12px; padding: 0 6px; background: none; color: var(--gd-ink-faint); font: 13px/1.6 "Motiva Sans", Arial, sans-serif; a.pagelink { background: none; color: var(--gd-ink-soft); &:hover { color: var(--gd-ink); } } .page_current { color: var(--gd-ink); font-weight: 600; } .pagebtn { box-sizing: border-box; min-width: 40px; height: 30px; margin: 0 6px; padding: 0 12px; border: 0; border-radius: 999px; line-height: 30px; text-align: center; } }
+#memberList { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; > [style*="clear"] { display: none; } }
+.member_block {
+  float: none;
+  box-sizing: border-box;
+  width: auto;
+  height: auto;
+  min-height: 60px;
+  margin: 0;
+  padding: 0 0 10px;
+  border-radius: 16px;
+  background: var(--gd-com-glass);
+  box-shadow: var(--gd-com-line);
+  color: var(--gd-ink-soft);
+  font: 13px/1.4 "Motiva Sans", Arial, sans-serif;
+  .playerAvatar { top: 11px; inset-inline-start: 12px; box-sizing: border-box; padding: 0; border: 0; background: none; box-shadow: none; img { border-radius: 9px; } }
+  .rank_icon { height: 60px; padding: 0 14px; border-radius: 0; background: none; line-height: 60px; }
+  .friend_icon { height: 60px; line-height: 60px; }
+}
+.member_block_content { padding: 11px 0 0; padding-inline-start: 58px; }
+.member_block .linkFriend { font-size: 14px; font-weight: 500; }
+.membergrid .playerAvatar { box-sizing: border-box; margin: 0 10px 10px 0; padding: 0; border: 0; background: none; box-shadow: none; img { border-radius: 9px; } }
+.member_sectionheader { color: var(--gd-ink-faint); font-size: 13px; }
+
+/* ═══════════════ the events ═══════════════ */
+
+.eventDateHeaderText { padding: 0 0 10px; color: var(--gd-ink); font: 300 20px/1.3 "Motiva Sans", Arial, sans-serif; }
+.grouppage_content_area .greyHR { display: none; }
+.eventBlock { display: flex; align-items: center; gap: 16px; margin: 0 0 8px; padding: 12px 20px; border-radius: 16px; background: var(--gd-com-glass); box-shadow: var(--gd-com-line); > br { display: none; } }
+.eventLeftBlock { display: none; }
+.eventDateBlock { float: none; flex: 0 0 130px; width: auto; color: var(--gd-ink); font: 500 14px/1.4 "Motiva Sans", Arial, sans-serif; .eventDateTime { color: var(--gd-ink-faint); font-size: 13px; } }
+.eventBlockIcon { float: none; flex: none; margin: 0; }
+.eventBlockTitle { min-width: 0; color: var(--gd-ink-faint); font: 13.5px/1.6 "Motiva Sans", Arial, sans-serif; a.headlineLink { font: 500 15px/1.5 "Motiva Sans", Arial, sans-serif; } a { color: var(--gd-ink-soft); } }
+/* Steam sets the days by floats and breaks, seven to a line */
+.calendarBox { box-sizing: border-box; width: auto; height: auto; margin: 0; padding: 18px 20px; border: 0; border-radius: 20px; background: var(--gd-com-glass); box-shadow: var(--gd-com-line); }
+.monthRow { display: flex; flex-direction: row-reverse; align-items: center; justify-content: space-between; width: auto; height: auto; margin: 0 0 12px; padding: 0; background: none; .monthNav { display: flex; gap: 8px; float: none; margin: 0; padding: 0; img { display: block; opacity: .75; } } .monthTitle { float: none; width: auto; margin: 0; padding: 0; color: var(--gd-ink); font: 300 20px/1.3 "Motiva Sans", Arial, sans-serif; } }
+/* seven columns: the days come one after another, with a line break for each week */
+:is(.weekHead, .calendarBox .days) { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; width: auto; height: auto; margin: 0; padding: 0; border: 0; background: none; > br { display: none; } > :is(.day, a) { float: none; box-sizing: border-box; width: auto; height: 36px; margin: 0; padding: 0; border: 0; border-radius: 10px; background: none; color: var(--gd-ink-soft); font: 13px/36px "Motiva Sans", Arial, sans-serif; text-align: center; } }
+.weekHead > .day { height: 24px; color: var(--gd-ink-faint); line-height: 24px; }
+.calendarBox .days > a { &.otherMonth { opacity: .4; } &.isExpired { color: var(--gd-ink-faint); } &:is(.hasEvent, .hasExpiredEvent) { background: rgba(255, 255, 255, .1); color: var(--gd-ink); } &.hasEvent { box-shadow: inset 0 0 0 1px var(--gd-accent); } &:is(.isCurrent, .today) { background: var(--gd-accent); color: var(--gd-accent-ink); } &:hover { background: rgba(255, 255, 255, .16); color: var(--gd-ink); } }
+
+}
