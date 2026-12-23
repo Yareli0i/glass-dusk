@@ -2,6 +2,12 @@
 
 Versions follow [semantic versioning](https://semver.org). The repository starts at 1.2.0. The two earlier versions were built before it existed, and they are described from the development notes.
 
+## 2.1.3 — 2026-12-23
+
+**Store**
+- The filters over a game's reviews (*Review Type*, *Language*, *Playtime* and the rest): the letters came out doubled. Steam's lists are light and give their dark letters a white edge, which stayed under the theme's light ones (#51). The buttons, the slider and the circles in them are the theme's as well, and so is the typeface.
+- The note at a *?* in those lists can be read, where it was light grey on light grey.
+
 ## 2.1.2 — 2026-12-22
 
 **Community**

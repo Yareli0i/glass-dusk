@@ -22,11 +22,39 @@
   border-radius: 12px !important;
   box-shadow: 0 24px 50px -18px rgba(0, 0, 0, .9) !important;
   color: var(--gd-ink-soft) !important;
+  font-family: "Motiva Sans", Arial, sans-serif !important;
+  /* Steam's panel is a light one and its dark letters have a white edge: under light letters that reads as print set twice (#51) */
+  text-shadow: none !important;
 }
 [data-gd-rv-pop] div,
 [data-gd-rv-pop] label,
 [data-gd-rv-pop] label > span { color: var(--gd-ink-soft) !important; border-color: rgba(255, 255, 255, .1) !important; }
-[data-gd-rv-pop] input { accent-color: var(--gd-accent); }
+[data-gd-rv-pop] input { position: relative; top: -2px; accent-color: var(--gd-accent); color-scheme: dark; }
+/* how many reviews stand behind a choice; the rating before it has a second class and keeps its colour */
+[data-gd-rv-pop] label > span > span:not([class*=" "]) { color: var(--gd-ink-faint) !important; }
+[data-gd-rv-pop] label svg { color: var(--gd-ink-faint) !important; }
+/* "Customize", "Show graph": Steam's blue buttons. A link in the text has the one class only */
+[data-gd-rv-pop] :is(a, button)[class*=" "] {
+  display: inline-block;
+  padding: 0 12px !important;
+  background: var(--gd-field) !important;
+  border-radius: 999px !important;
+  color: var(--gd-ink) !important;
+  line-height: 24px !important;
+}
+[data-gd-rv-pop] :is(a, button)[class*=" "]:hover { background: rgba(255, 255, 255, .16) !important; }
+[data-gd-rv-pop] a:not([class*=" "]) { color: var(--gd-accent) !important; }
+/* the note at a "?" opens inside the list and took its light letters, on a light plate of its own */
+[data-gd-rv-pop] .HelperTooltip > div > div > div {
+  background: #262c3d !important;
+  border: 1px solid rgba(255, 255, 255, .1);
+  border-radius: 10px;
+  color: var(--gd-ink) !important;
+  text-shadow: none !important;
+}
+/* the playtime slider: white, and Steam's blue between the handles */
+[data-gd-rv-track] { background: rgba(255, 255, 255, .16) !important; }
+[data-gd-rv-track] > [style*="--pct-left"] { background: var(--gd-accent) !important; }
 
 /* ═══════════════ a game's page: customer reviews ═══════════════
    What has a stable name (the wrapper, .DialogButton, hr) is touched by it, the rest by its

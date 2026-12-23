@@ -1486,6 +1486,7 @@
       const RV_MARKS = [
         ['rv', '[role=listitem]', 'data-gd-rv-filter'],                       // a filter (Review Type, Language…)
         ['rv', '[role=listitem] > button + .Panel', 'data-gd-rv-pop'],        // its open panel
+        ['rv', '[data-gd-rv-pop] div:has(> [style*="--pct-left"])', 'data-gd-rv-track'],   // the playtime slider's line
         ['ctn', 'div:not(.Panel) > .Panel.Focusable', 'data-gd-rv-card'],     // a review
         ['ctn', '.Panel.Focusable > div > div:empty:last-child:not(:only-child)', 'data-gd-rv-fade'],   // the fade over a long one
         ['ctn', 'button.Focusable:not(.DialogButton)', 'data-gd-rv-chip'],    // the active-filter chip
