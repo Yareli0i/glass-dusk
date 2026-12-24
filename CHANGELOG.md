@@ -2,6 +2,17 @@
 
 Versions follow [semantic versioning](https://semver.org). The repository starts at 1.2.0. The two earlier versions were built before it existed, and they are described from the development notes.
 
+## 2.2.1 — 2026-12-24
+
+**Community**
+- Badges that are earned by tasks, such as Community Ambassador: their icons stood in one column, up to 28 of them, and stretched the badge and the one beside it over several screens (#52). They are lines of small icons under the badge now.
+
+**Library**
+- *Game list: hide button* leaves nothing behind (#53). With the list away its strip of glass is gone and the page goes on to the window's edge; the button comes out there when you point at the edge, at any height. With the list open the button is hidden until the pointer is near it. The list comes back where it was scrolled to.
+
+**Settings**
+- The theme's settings open as a window in the middle, wide enough for a description to fit on a line or two, where they were a narrow panel at the side (from Discord). The panel that leads to them is on the theme's dark ground.
+
 ## 2.2.0 — 2026-12-23
 
 **Community**

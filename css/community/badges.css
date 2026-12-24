@@ -102,7 +102,10 @@ html.DesktopUI:has(.profile_xp_block, .badge_gamecard_page, .badge_row) {
 .badge_progress_info { order: 3; flex: 1 0 100%; float: none; width: auto; margin: 0; padding: 0; color: var(--gd-ink-soft); font-size: 13px; text-align: start; .progress_info_bold { color: var(--gd-ink); } }
 .badge_craft_button { order: 3; border: 0; border-radius: 999px; background: var(--gd-accent); color: var(--gd-accent-ink); font-size: 14px; font-weight: 500; text-shadow: none; &:hover { background: var(--gd-accent); filter: brightness(1.12); } }
 .badge_progress_info .badge_craft_button { display: inline-block; height: 36px; padding: 0 18px; line-height: 36px; }
-.badge_progress_task { float: none; margin: 0; }
+/* a badge earned by tasks (Community Ambassador and its kin) has their icons there instead of cards,
+   up to 28: lines of small icons under the badge, not a column of them (#52) */
+.badge_progress_tasks:not(.badge_cards) { display: flex; flex: 1 0 100%; flex-wrap: wrap; gap: 6px; }
+.badge_progress_task { float: none; margin: 0; .quest_icon { display: block; width: 36px; height: 36px; border-radius: 7px; } }
 
 .pageLinks, .profile_paging { color: var(--gd-ink-soft); }
 

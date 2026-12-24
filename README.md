@@ -31,7 +31,7 @@ A [Millennium](https://steambrew.app) theme for the Steam desktop client. Smoked
 
 ## Settings
 
-Millennium → Themes → Glass Dusk → ⋯ → Settings. Changes apply after Steam restarts.
+Press Ctrl+2 in Steam's main window and choose Glass Dusk, or go through Millennium → Themes → Glass Dusk → ⋯ → Settings. The tabs (Look, Library, Big Picture & overlay, Plugins, Colors) are in the list at the top. Changes apply after Steam restarts.
 
 | Setting | Values | What it does |
 |---|---|---|
@@ -60,7 +60,7 @@ Millennium → Themes → Glass Dusk → ⋯ → Settings. Changes apply after S
 | What's New shelf | on · **off** | Steam's What's New shelf on the home page. |
 | Add shelf button | **on** · off | Steam's *Add shelf* row on the home page. |
 | Game list side | **Right** · Left | Where the game list sits. |
-| Game list: hide button | on · **off** | A button on the game list's edge tucks the list away to a thin strip and brings it back. Remembered between sessions. |
+| Game list: hide button | on · **off** | A button on the game list's edge, there when you point near it, puts the list away; at the window's edge the same button brings it back. Remembered between sessions. |
 | Friends list side | **Right** · Left | Where the Friends Panel plugin docks your friends list, if you use it. |
 | Store: game list | **Off** · Pinned · On hover · Rail | Your game list beside the store and other web pages of the client: pinned there, coming out when you point at the window's edge, or a rail of your last games' covers with a button that opens the list. It is Steam's own list, with its collections, search and filters. |
 | Store: front page | **Theme** · Steam | The store's front page as the theme lays it out: a scene with one game, sections of covers under it, your deals and a mosaic of lists, with the rest of Steam's page a button away at the end. *Steam*: Steam's own page in the theme's colours. |

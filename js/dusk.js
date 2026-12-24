@@ -5991,7 +5991,7 @@
     if (!list) slPrime();   // at start, whatever the mode: opening the rail later then reloads nothing
     if (list) {
       const w = Math.round(list.getBoundingClientRect().width);
-      // tucked away beside the store (pinned), the list is a strip: its width is not Steam's setting
+      // tucked away beside the store (pinned), the list has no width: what is there is not Steam's setting
       if (w > 0 && !(mode === 'pinned' && root.classList.contains('gd-ll-tucked'))) root.style.setProperty('--gd-list-w', w + 'px');
     }
     const o = shared();
@@ -6001,11 +6001,18 @@
   /* ═════════════ the game list tucked away ═════════════ */
 
   // Switch «Game list: hide button» (css/options/list-tuck.css → --gd-list-tuck): a button on the game
-  // list's inner edge tucks the list away to a strip of its glass, and brings it back (#37). Marks on
+  // list's inner edge tucks the list away, and brings it back (#37). Marks on
   // <html>: gd-ll-on while the switch is on, gd-ll-tucked while the list is away, kept between
-  // sessions. Steam may build the list anew; the button goes back on it.
+  // sessions; gd-ll-hint for a moment after it goes; gd-near on the button while the pointer is
+  // about it (#53). Steam may build the list anew; the button goes back on it.
   const llKept = () => { try { return localStorage.getItem('gd-ll-tucked') === '1'; } catch (e) { return false; } };
-  let llOn = false;
+  let llOn = false, llHint = 0;
+  const llNear = e => {
+    const btn = document.getElementById('gd-ll-toggle');
+    if (!btn) return;
+    const b = btn.getBoundingClientRect();
+    btn.classList.toggle('gd-near', e.type !== 'pointerleave' && Math.abs(e.clientX - b.x - b.width / 2) < 64 && Math.abs(e.clientY - b.y - b.height / 2) < 130);
+  };
   const listTuck = () => {
     const on = getComputedStyle(root).getPropertyValue('--gd-list-tuck').trim() === '1';
     if (on !== llOn) {
@@ -6024,11 +6031,21 @@
       btn.addEventListener('click', e => {
         e.stopPropagation();
         const away = !root.classList.contains('gd-ll-tucked');
+        const l = btn.parentElement;
+        if (away && l) root.style.setProperty('--gd-ll-w', l.offsetWidth + 'px');
         root.classList.toggle('gd-ll-tucked', away);
+        btn.classList.remove('gd-near');
+        root.classList.toggle('gd-ll-hint', away);
+        clearTimeout(llHint);
+        if (away) llHint = setTimeout(() => root.classList.remove('gd-ll-hint'), 1800);
         try { localStorage.setItem('gd-ll-tucked', away ? '1' : '0'); } catch (err) { /* not kept */ }
       });
     }
-    if (btn.parentElement !== list) list.appendChild(btn);
+    if (btn.parentElement !== list) {
+      list.appendChild(btn);
+      list.addEventListener('pointermove', llNear, { passive: true });
+      list.addEventListener('pointerleave', llNear, { passive: true });
+    }
     const say = root.classList.contains('gd-ll-tucked') ? W().slOpen : W().slClose;
     if (btn.title !== say) { btn.title = say; btn.setAttribute('aria-label', say); }
   };

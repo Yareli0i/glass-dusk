@@ -1790,9 +1790,12 @@ html.gd-on-web.gd-sl-rail.gd-sl-open #gd-rail-close {
 /* ═══════════════ the game list tucked away ═══════════════
    Switch «Game list: hide button» (#37, css/options/list-tuck.css). js/dusk.js puts #gd-ll-toggle on
    the list's inner edge and marks <html>: gd-ll-on while the switch is on, gd-ll-tucked while the
-   list is away (kept between sessions). Away, the list keeps a strip of its glass at the window's
-   side with the button in it, and the page takes the rest of the width in one step: a sliding width
-   would lay a game page out again on every frame. Beside the store («Store: game list») only when
+   list is away (kept between sessions). The button shows only while the pointer is near it, which
+   js/dusk.js marks with gd-near (#53). Away, nothing of the list stays: the page goes on to the
+   gap it has on its other side, and the button comes out in that gap when the pointer is at the
+   window's edge, at any height. For a moment after the list goes it shows by itself (gd-ll-hint),
+   so the way back has been seen. The page takes the width in one step: a sliding width would lay a
+   game page out again on every frame. Beside the store («Store: game list») only when
    the list is pinned there: On hover and Rail put it away by themselves. Away in one place, it is
    away in the other (Discord). */
 #gd-ll-toggle { display: none; }
@@ -1816,28 +1819,52 @@ html.gd-ll-on:is(:not(.gd-on-web), .gd-sl-pinned) #gd-ll-toggle {
   cursor: pointer;
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
-  opacity: .55;
+  opacity: 0;
   transition: opacity .15s ease, background-color .15s ease, color .15s ease;
 }
-html.gd-ll-on:is(:not(.gd-on-web), .gd-sl-pinned) .LeftListSizableContainer:hover #gd-ll-toggle,
-html.gd-ll-on:is(:not(.gd-on-web), .gd-sl-pinned) #gd-ll-toggle:focus-visible,
-html.gd-ll-tucked:is(:not(.gd-on-web), .gd-sl-pinned) #gd-ll-toggle { opacity: 1; }
+/* a finger has nothing to come near with */
+@media (hover: none) { html.gd-ll-on:is(:not(.gd-on-web), .gd-sl-pinned) #gd-ll-toggle { opacity: .7; } }
+html.gd-ll-on:is(:not(.gd-on-web), .gd-sl-pinned) #gd-ll-toggle:is(.gd-near, :hover, :focus-visible),
+html.gd-ll-tucked:is(:not(.gd-on-web), .gd-sl-pinned) .LeftListSizableContainer:hover #gd-ll-toggle,
+html.gd-ll-tucked.gd-ll-hint:is(:not(.gd-on-web), .gd-sl-pinned) #gd-ll-toggle { opacity: 1; }
 html.gd-ll-on #gd-ll-toggle:hover { background: color-mix(in srgb, var(--gd-accent, var(--gd-house)) 45%, transparent); color: var(--gd-ink); }
 html.gd-ll-on #gd-ll-toggle:focus-visible { outline: 2px solid var(--gd-ink); outline-offset: 1px; }
 #gd-ll-toggle svg { width: 14px; height: 14px; }
 html.gd-ll-tucked #gd-ll-toggle svg { transform: scaleX(-1); }
-/* away: 26 px of the list's glass, nothing in it but the button; nothing to drag for its width */
+/* away: --gd-ll-gap from the page to the window's edge. In the library 8 px of it are there already:
+   the page's own 6 and Steam's divider. The list keeps its width out of sight, over the page and
+   taking no clicks, so it is not laid out anew and comes back where it was scrolled to */
+html.gd-ll-tucked { --gd-ll-gap: 16px; }
 html.gd-ll-tucked:is(:not(.gd-on-web), .gd-sl-pinned) .LeftListSizableContainer {
-  width: 46px !important;
-  min-width: 46px !important;
-  max-width: 46px !important;
+  width: calc(var(--gd-ll-gap) - 8px) !important;
+  min-width: 0 !important;
+  max-width: none !important;
   flex: none !important;
 }
+html.gd-on-web.gd-sl-pinned.gd-ll-tucked .LeftListSizableContainer { width: var(--gd-ll-gap) !important; }
+html.gd-ll-tucked:is(:not(.gd-on-web), .gd-sl-pinned) .LeftListSizableContainer > .Container {
+  position: absolute !important;
+  top: 0;
+  right: 0;
+  box-sizing: border-box;
+  width: calc(var(--gd-ll-w, 320px) - 20px) !important;
+  pointer-events: none !important;
+}
+html.gd-ll-tucked:is(:not(.gd-on-web), .gd-sl-pinned) .LeftListSizableContainer > .Container,
 html.gd-ll-tucked:is(:not(.gd-on-web), .gd-sl-pinned) .LeftListSizableContainer > .Container > * { visibility: hidden !important; }
+/* where the pointer calls the button: the whole gap, the window's height */
+html.gd-ll-tucked:is(:not(.gd-on-web), .gd-sl-pinned) .LeftListSizableContainer::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: var(--gd-ll-gap);
+}
 html.gd-ll-tucked:is(:not(.gd-on-web), .gd-sl-pinned) .LibraryWindowDivider { pointer-events: none; }
-html.gd-ll-tucked:is(:not(.gd-on-web), .gd-sl-pinned) #gd-ll-toggle { left: 50%; margin-left: -9px; }
+html.gd-ll-tucked:is(:not(.gd-on-web), .gd-sl-pinned) #gd-ll-toggle { left: auto; right: 1px; width: 14px; height: 64px; margin-top: -32px; }
 /* beside the store the page takes the width the list gave up */
-html.gd-on-web.gd-sl-pinned.gd-ll-tucked .BrowserWrapper { width: calc(100% - 46px - var(--gd-fp-page, 0px)) !important; }
+html.gd-on-web.gd-sl-pinned.gd-ll-tucked .BrowserWrapper { width: calc(100% - var(--gd-ll-gap) - var(--gd-fp-page, 0px)) !important; }
 
 /* ═══════════════ Friends Panel (a Millennium plugin) ═══════════════
    The plugin docks Steam's own friends list at the window's right side (#friends-panel-host) and
@@ -1962,6 +1989,35 @@ html.gd-still #friends-panel-host.fp-fdock {
   color: var(--gd-ink) !important;
 }
 .MillenniumSettings .Field { background: var(--gd-soft) !important; border-radius: var(--gd-r-md, 12px) !important; }
+/* The panel of settings Millennium slides out at the window's right side (Ctrl+2): on the theme's dark
+   ground, where it was Steam's slate. A theme's own settings are a window in the middle there: at the
+   panel's 350 px every description ran down a column a few words wide (from Discord). Millennium hides
+   the store's view behind a picture of it while the panel is out, so nothing covers the window. A
+   plugin's settings keep the panel they were made for. */
+.MillenniumDesktopSidebar {
+  background: var(--gd-grain), linear-gradient(165deg, color-mix(in srgb, var(--gd-accent, var(--gd-house)) 15%, #0e1119), #0b0d14 58%) !important;
+  color: var(--gd-ink);
+}
+.MillenniumDesktopSidebar_Title { background: none !important; box-shadow: none !important; }
+.MillenniumDesktopSidebar_EditorHeader { box-shadow: none !important; }
+.MillenniumDesktopSidebar[data-focused-item-type="THEME"] {
+  --sidebar-width: 28px;   /* how far it slides as it comes and goes */
+  inset: 34px 0 0;
+  box-sizing: border-box;
+  width: min(1040px, calc(100vw - 80px));
+  height: min(900px, calc(100vh - 98px));
+  margin: auto;
+  border: var(--gd-glass-edge);
+  border-top-color: var(--gd-glass-lit);
+  border-left-color: var(--gd-glass-lit);
+  border-radius: var(--gd-r-xl);
+  box-shadow: 0 30px 90px rgba(0, 0, 0, .55);
+}
+.MillenniumDesktopSidebar[data-focused-item-type="THEME"] .MillenniumDesktopSidebar_Title { padding: 20px 24px 0; }
+.MillenniumDesktopSidebar[data-focused-item-type="THEME"] .MillenniumDesktopSidebar_EditorHeader { margin-top: 4px; padding: 12px 24px; }
+.MillenniumDesktopSidebar[data-focused-item-type="THEME"] .MillenniumDesktopSidebar_EditorContent { padding: 0 14px 20px 24px; }
+.MillenniumDesktopSidebar[data-focused-item-type="THEME"] .MillenniumDesktopSidebar_EditorHeader .DialogDropDown,
+.MillenniumDesktopSidebar[data-focused-item-type="THEME"] .DialogBody > * { background: var(--gd-soft) !important; border-radius: var(--gd-r-md, 12px) !important; }
 
 /* ═══════════════ the still ═══════════════
    Switch «When idle» (css/options/still-*.css). Steam left alone on the library becomes the

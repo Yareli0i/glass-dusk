@@ -20,7 +20,11 @@ html:root.gd-fp-left.gd-on-web.gd-sl-rail.gd-sl-open #gd-rail-close { right: aut
 html:root.gd-ll-on:is(:not(.gd-on-web), .gd-sl-pinned) #gd-ll-toggle { left: auto; right: 1px; }
 html:root.gd-ll-on #gd-ll-toggle svg { transform: scaleX(-1); }
 html:root.gd-ll-tucked #gd-ll-toggle svg { transform: none; }
-html:root.gd-ll-tucked:is(:not(.gd-on-web), .gd-sl-pinned) #gd-ll-toggle { right: auto; left: 50%; }
+html:root.gd-ll-tucked:is(:not(.gd-on-web), .gd-sl-pinned) #gd-ll-toggle { right: auto; left: 1px; }
+/* on this side the page keeps no gap of its own: there is only Steam's divider */
+html:root.gd-ll-tucked:not(.gd-on-web) .LeftListSizableContainer { width: calc(var(--gd-ll-gap) - 2px) !important; }
+html:root.gd-ll-tucked:is(:not(.gd-on-web), .gd-sl-pinned) .LeftListSizableContainer::before,
+html:root.gd-ll-tucked:is(:not(.gd-on-web), .gd-sl-pinned) .LeftListSizableContainer > .Container { right: auto; left: 0; }
 html:root.gd-on-web.gd-sl-hover:not(.gd-sl-open) .LocalContentContainer .LeftListSizableContainer { transform: translateX(calc(-100% + 26px)); }
 html:root.gd-on-web.gd-sl-hover .LocalContentContainer::after { right: auto; left: 8px; }
 html:root.gd-on-web.gd-sl-rail:not(.gd-sl-open) .LocalContentContainer .LeftListSizableContainer { transform: translateX(calc(-100% - 24px)); }
