@@ -174,7 +174,7 @@ body.DesktopUI,
 .RootMenuButton > div { color: var(--gd-ink-soft) !important; transition: color .15s ease; }
 .RootMenuButton:hover > div { color: var(--gd-ink) !important; }
 .TitleBarControls .Button,
-.AccountMenu { border-radius: 999px !important; transition: background .18s ease; }
+.AccountMenu { border-radius: var(--gd-r-pill, 999px) !important; transition: background .18s ease; }
 .TitleBarControls .Button:hover,
 .AccountMenu:hover { background: var(--gd-hover) !important; }
 .windowControlButton:hover .title-area-icon-inner { background: var(--gd-hover) !important; }
@@ -197,7 +197,7 @@ body.DesktopUI,
   height: 32px !important;
   padding: 0 16px !important;
   color: var(--gd-ink-soft) !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   transition: background .18s ease, color .18s ease;
 }
 .SuperNavMenu:hover .MenuButton { color: var(--gd-ink) !important; background: var(--gd-hover) !important; }
@@ -221,19 +221,19 @@ body.DesktopUI,
 .URLBarText {
   background: var(--gd-field) !important;
   border: none !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
 }
 .URLBarText .URL,
 .URLBar .URL { color: var(--gd-ink-soft) !important; }
 .URLBar svg { opacity: .62; }
 .URLBar .Button,
-.URLBar :is([class*=Button], .ReloadButton) { border-radius: 999px !important; }
+.URLBar :is([class*=Button], .ReloadButton) { border-radius: var(--gd-r-pill, 999px) !important; }
 .URLBar .Button:hover,
 .URLBar :is([class*=Button], .ReloadButton):hover { background: var(--gd-hover) !important; }
 .URLBarReplacement .DialogInput {
   background: var(--gd-field) !important;
   border: none !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   color: var(--gd-ink) !important;
 }
 
@@ -298,7 +298,7 @@ body.DesktopUI,
 .AdvancedSearchButton {
   background: var(--gd-field) !important;
   border: none !important;
-  border-radius: var(--gd-r-md) !important;
+  border-radius: min(var(--gd-r-md), var(--gd-r-pill, 999px)) !important;
   color: var(--gd-ink) !important;
 }
 /* the field has a wrapper of the same size, and the input ran 7 px past it: two see-through
@@ -308,7 +308,7 @@ body.DesktopUI,
 /* The field and the Library Filters button beside it stood flush: two rounded plates with a
    notch where their corners met (from Discord). The 8 px that part the Home bar from its button
    part these two as well; the field gives up the room. */
-.SearchInput { flex: 1 1 auto !important; min-width: 0; }
+.SearchInput { flex: 1 1 auto !important; min-width: 0; border-radius: min(4px, var(--gd-r-pill, 999px)) !important; }
 .SearchInput + div { margin-left: 8px; }
 .AdvancedSearchButton:hover { background: rgba(255, 255, 255, .14) !important; }
 .HomeBox .Bar:is(.Selected, .BEV02P-kgMM-) {
@@ -428,7 +428,7 @@ body.DesktopUI,
   height: 44px;
   padding: 0 26px 0 20px;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--gd-r-pill, 999px);
   background: var(--gd-accent-fill);
   color: var(--gd-accent-ink);
   font-size: 16px;
@@ -543,7 +543,7 @@ body.DesktopUI,
 /* the round "back to top" button in the game list — the fill sits on the svg */
 .ScrollToTop,
 .ScrollToTop svg,
-svg#arrowBase { background: var(--gd-field) !important; border-radius: 999px !important; }
+svg#arrowBase { background: var(--gd-field) !important; border-radius: var(--gd-r-pill, 999px) !important; }
 .ScrollToTop:hover svg { background: rgba(255, 255, 255, .16) !important; }
 /* Steam's own hairline around the details pane, on top of our glass edge */
 .AppDetailsMain { border: 0 !important; }
@@ -588,7 +588,7 @@ svg#arrowBase { background: var(--gd-field) !important; border-radius: 999px !im
    The grip sits at the middle of the whole heading, which is not
    the middle of the bar it comes up on: anchored to that bar it is, 2 px for the picture's own
    margin. The page arrows filled their round buttons. */
-:is(.ShowcaseHeader, .CollectionOptions) .DialogDropDown { padding: 1px 6px 1px 10px !important; border-radius: 999px !important; }
+:is(.ShowcaseHeader, .CollectionOptions) .DialogDropDown { padding: 1px 6px 1px 10px !important; border-radius: var(--gd-r-pill, 999px) !important; }
 :is(.ShowcaseHeader, .CollectionOptions) .DialogDropDown_CurrentDisplay { padding: 0 4px 0 0 !important; }
 .ShowcaseHeader .Rule { anchor-name: --gd-shelf-rule; border-radius: 999px; }
 .ShowcaseHeader .DragHandle {
@@ -762,7 +762,7 @@ svg#arrowBase { background: var(--gd-field) !important; border-radius: 999px !im
   -webkit-backdrop-filter: blur(12px) saturate(1.2);
   backdrop-filter: blur(12px) saturate(1.2);
   border: 1px solid rgba(255, 255, 255, .14) !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   color: var(--gd-ink, #eef1f8) !important;
   font-size: 11px !important;
   font-weight: 600;
@@ -791,7 +791,7 @@ svg#arrowBase { background: var(--gd-field) !important; border-radius: 999px !im
   height: 32px;
   padding: 0;
   border: 1px solid rgba(255, 255, 255, .14);
-  border-radius: 999px;
+  border-radius: var(--gd-r-pill, 999px);
   background: rgba(10, 12, 20, .52);
   -webkit-backdrop-filter: blur(12px) saturate(1.2);
   backdrop-filter: blur(12px) saturate(1.2);
@@ -883,7 +883,7 @@ svg#arrowBase { background: var(--gd-field) !important; border-radius: 999px !im
    for .Green left them as Steam's blue slab with square corners. */
 .PlayButtonContainer,
 .PlayButtonContainer .PlayButton {
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   color: var(--gd-accent-ink) !important;
 }
 /* the pill alone wears the accent, so its two colours run across the whole of it, the arrow
@@ -902,7 +902,7 @@ svg#arrowBase { background: var(--gd-field) !important; border-radius: 999px !im
 .PlayButton .SVGIcon_Play path { fill: var(--gd-play-ink, var(--gd-accent-ink)) !important; color: var(--gd-play-ink, var(--gd-accent-ink)) !important; }
 .PlayButtonContainer .StreamingSelector {
   background: rgba(0, 0, 0, .24) !important;
-  border-radius: 0 999px 999px 0 !important;
+  border-radius: 0 var(--gd-r-pill, 999px) var(--gd-r-pill, 999px) 0 !important;
 }
 .PlayButtonContainer .StreamingSelector svg,
 .PlayButtonContainer .StreamingSelector polygon { fill: var(--gd-play-ink, var(--gd-accent-ink)) !important; }
@@ -923,7 +923,7 @@ svg#arrowBase { background: var(--gd-field) !important; border-radius: 999px !im
   color: var(--gd-ink) !important;
 }
 .PlayButtonContainer:has(.SVGIcon_X_Line) .StreamingSelector { background: rgba(0, 0, 0, .22) !important; }
-.AppButtonsContainer .MenuButton { border-radius: 999px !important; }
+.AppButtonsContainer .MenuButton { border-radius: var(--gd-r-pill, 999px) !important; }
 .AppButtonsContainer .MenuButton:hover { background: var(--gd-hover) !important; }
 /* "Change preferred copy", under the bar of a game more than one of the family owns: Steam's light blue */
 .SharedLibrary .ChooseButton { color: color-mix(in srgb, var(--gd-accent, var(--gd-house)) 72%, #fff) !important; }
@@ -969,7 +969,7 @@ svg#arrowBase { background: var(--gd-field) !important; border-radius: 999px !im
 .LinksSection .Links.Panel { display: flex !important; flex-wrap: wrap; gap: 8px; }
 .LinksSection .LinkInner {
   padding: 6px 16px !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   background: var(--gd-soft) !important;
   color: var(--gd-ink-soft) !important;
   white-space: nowrap;
@@ -981,7 +981,7 @@ svg#arrowBase { background: var(--gd-field) !important; border-radius: 999px !im
 .LinksSection a,
 .LinksSection .AppDetailsButton,
 .LinksSection .DialogButton {
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   background: var(--gd-field) !important;
   color: var(--gd-ink-soft) !important;
   transition: background .15s ease, color .15s ease;
@@ -1007,7 +1007,7 @@ svg#arrowBase { background: var(--gd-field) !important; border-radius: 999px !im
 .EmoticonButton {
   background: var(--gd-field) !important;
   border: none !important;
-  border-radius: var(--gd-r-md) !important;
+  border-radius: min(var(--gd-r-md), var(--gd-r-pill, 999px)) !important;
   color: var(--gd-ink) !important;
 }
 .PartnerEventFeaturedHeader {
@@ -1073,7 +1073,7 @@ svg#arrowBase { background: var(--gd-field) !important; border-radius: 999px !im
 }
 .ControlSection + div > .PartnerEvent .DiscussionButton {
   background: rgba(255, 255, 255, .09) !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   box-shadow: none !important;
   color: var(--gd-ink) !important;
 }
@@ -1101,7 +1101,7 @@ svg#arrowBase { background: var(--gd-field) !important; border-radius: 999px !im
 .PartnerEvent .WidgetTag {
   padding: 0 8px !important;
   background: var(--gd-field) !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   color: var(--gd-ink-soft) !important;
 }
 .PartnerEvent .WidgetTag:hover { background: rgba(255, 255, 255, .16) !important; color: var(--gd-ink) !important; }
@@ -1122,7 +1122,7 @@ svg#arrowBase { background: var(--gd-field) !important; border-radius: 999px !im
   border: 1px solid var(--gd-line) !important;
   box-shadow: 0 12px 30px -12px rgba(0, 0, 0, .8) !important;
 }
-.ControlSection .ScrollButton { border-radius: 999px !important; }
+.ControlSection .ScrollButton { border-radius: var(--gd-r-pill, 999px) !important; }
 .ControlSection .ScrollButton.GameArt { border-radius: var(--gd-r-sm) !important; overflow: hidden; }
 .ControlSection .CloseButton:hover,
 .ControlSection .ScrollButton:hover,
@@ -1163,11 +1163,11 @@ svg#arrowBase { background: var(--gd-field) !important; border-radius: 999px !im
 .CommunityItem .AuthorSection .avatar { border-color: transparent !important; }
 /* under the pointer: the gear, and the chips with the rating and the comments (their icons are
    Steam's blue, as an svg in one chip and a sprite in the others, hence the filter) */
-.CommunityItem > div > .MenuButton { background: rgba(8, 10, 17, .78) !important; border-radius: 999px !important; }
+.CommunityItem > div > .MenuButton { background: rgba(8, 10, 17, .78) !important; border-radius: var(--gd-r-pill, 999px) !important; }
 .CommunityItem .Controls .Control {
   background: rgba(14, 17, 27, .94) !important;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12);
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
 }
 .CommunityItem .Controls .Count { color: var(--gd-ink) !important; }
 .CommunityItem .Controls .Button > * { filter: grayscale(1) brightness(2.1); }
@@ -1294,7 +1294,7 @@ body.DesktopUI,
 /* the game under a tile: a chip */
 .UpdatesContainer .GameIconAndName {
   background: var(--gd-field) !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   padding-right: 10px !important;
 }
 .UpdatesContainer .GameIconAndName:hover { background: rgba(255, 255, 255, .16) !important; }
@@ -1398,15 +1398,15 @@ body.DesktopUI,
 }
 .ReviewThumbButton {
   background: var(--gd-field) !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   color: var(--gd-ink-soft) !important;
 }
 .ReviewThumbButton:hover { background: rgba(255, 255, 255, .16) !important; }
 /* the like buttons under a post: their hover was square at the end of a rounded bar */
-.RatingContainer .LikeButton { border-radius: var(--gd-r-md) !important; }
+.RatingContainer .LikeButton { border-radius: min(var(--gd-r-md), var(--gd-r-pill, 999px)) !important; }
 /* the zoom button on a screenshot, and the buttons of the alert at the window's foot */
-.ZoomInButton { border-radius: 8px !important; }
-.AlertButton { border-radius: 999px !important; }
+.ZoomInButton { border-radius: min(8px, var(--gd-r-pill, 999px)) !important; }
+.AlertButton { border-radius: var(--gd-r-pill, 999px) !important; }
 /* Steam's information strip is a flat blue band */
 .AppDetailsMain .Alert {
   background: color-mix(in srgb, var(--gd-accent, var(--gd-house)) 22%, transparent) !important;
@@ -1436,7 +1436,7 @@ body.DesktopUI,
   width: 32px !important;
   height: 32px !important;
   border: none !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   background: var(--gd-field) !important;
   display: flex !important;
   align-items: center;
@@ -1467,7 +1467,7 @@ body.DesktopUI,
 .CollectionsButton .Bar.CollectionButton:hover .CollectionIconBox { opacity: 1; }
 .SearchInput input::placeholder,
 .HomeBox input::placeholder { color: var(--gd-ink-faint) !important; }
-.MenuHeader { background: var(--gd-soft) !important; border-radius: var(--gd-r-sm) !important; }
+.MenuHeader { background: var(--gd-soft) !important; border-radius: min(var(--gd-r-sm), var(--gd-r-pill, 999px)) !important; }
 /* Library Filters, the button next to the game list's search. Steam opens the panel to the
    right of the button: with the list on the right that is past the edge of the window, and
    the list's own glass cut off whatever stuck out of it on either side. The panel now opens
@@ -1510,7 +1510,7 @@ body.DesktopUI,
 .AdvancedSearchPane .FilterStoreTag {
   background: color-mix(in srgb, var(--gd-accent, var(--gd-house)) 30%, transparent) !important;
   color: var(--gd-ink) !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
 }
 
 /* Steam sets the game description on a dark slab of its own, and its edge reads as a border */
@@ -1729,7 +1729,7 @@ html.gd-on-web.gd-sl-rail.gd-sl-open #gd-rail-close {
   flex: none;
   width: 40px;
   height: 30px;
-  border-radius: 999px;
+  border-radius: var(--gd-r-pill, 999px);
   background: var(--gd-field);
   display: flex;
   align-items: center;
@@ -1813,7 +1813,7 @@ html.gd-ll-on:is(:not(.gd-on-web), .gd-sl-pinned) #gd-ll-toggle {
   margin-top: -26px;
   padding: 0;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--gd-r-pill, 999px);
   background: var(--gd-field);
   color: var(--gd-ink-soft);
   cursor: pointer;

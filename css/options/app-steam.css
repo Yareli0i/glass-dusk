@@ -1,0 +1,2 @@
+/* Store: game page → Steam: a game's page in Steam's own layout and the theme's colours. js/dusk.js reads the variable there. */
+:root { --gd-app-page: steam; }

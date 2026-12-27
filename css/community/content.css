@@ -1,7 +1,8 @@
 /* Glass Dusk — what a person has made: screenshots, artwork, videos, workshop items, guides.
    Steam's script lays the picture wall out by its width, so the wall is simply wider here. */
 
-html.DesktopUI:has(#mainContents_sharedfiles) {
+html.DesktopUI:has(#mainContents_sharedfiles) { --gd-on-content: 1; }
+@container style(--gd-on-content: 1) { html.DesktopUI:is(html, #mainContents_sharedfiles) {
 
 .sharedfiles_header_ctn { width: var(--gd-com-wide); max-width: none; margin: 26px auto 18px; }
 #BG_top_sharedfiles { align-items: center; gap: 18px; height: auto; min-height: 68px; padding: 0; background: none; }
@@ -29,7 +30,7 @@ div.sharedfiles_filterselect, #sharedfiles_view {
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--gd-r-pill, 999px);
   background: rgba(255, 255, 255, .08);
   color: var(--gd-ink);
   font-size: 13.5px;
@@ -48,7 +49,7 @@ div.sharedfiles_filterselect_options div.option { padding: 6px 14px; &:hover { b
   margin: 0;
   padding: 0 18px;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--gd-r-pill, 999px);
   background: rgba(255, 255, 255, .1);
   color: var(--gd-ink);
   font: 500 13.5px/32px "Motiva Sans", Arial, sans-serif;
@@ -111,10 +112,10 @@ a.profile_media_item.auto_height .imgWallHoverBottom { inset-inline: 5px; bottom
 .image_grid_rule { border-color: rgba(255, 255, 255, .08); }
 .image_grid_dates { width: auto; }
 :is(.imgWall_GetMoreContent, .imgWall_GetMoreContentWait) { width: auto; max-width: none; border: 0; border-radius: 18px; background: var(--gd-com-glass); color: var(--gd-ink-soft); font-size: 15px; }
-.imgWall_BackToTop { inset-inline: auto 28px; bottom: 26px; overflow: hidden; border-radius: 999px; background: var(--gd-com-pop); box-shadow: 0 12px 30px rgba(0, 0, 0, .5), inset 0 0 0 1px rgba(255, 255, 255, .08); > a { height: auto; } }
+.imgWall_BackToTop { inset-inline: auto 28px; bottom: 26px; overflow: hidden; border-radius: var(--gd-r-pill, 999px); background: var(--gd-com-pop); box-shadow: 0 12px 30px rgba(0, 0, 0, .5), inset 0 0 0 1px rgba(255, 255, 255, .08); > a { height: auto; } }
 .imgWall_BackToTopButton, .imgWall_BackToTop:hover .imgWall_BackToTopButton { height: auto; background: none; line-height: 40px; }
 .imgWall_BackToTopButton.middle { margin: 0; padding: 0 20px; color: var(--gd-ink); font-size: 13.5px; font-weight: 500; }
 #NoItemsContainer, #NoItemsContainer * { border-color: transparent; }
 #NoItemsContainer { box-sizing: border-box; min-height: 0; margin: 0 0 30px; padding: 90px 40px; border-radius: 22px; background: var(--gd-com-glass); box-shadow: var(--gd-com-line); color: var(--gd-ink-soft); font-size: 16px; }
 
-}
+} }

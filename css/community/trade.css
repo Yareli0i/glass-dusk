@@ -1,6 +1,7 @@
 /* Glass Dusk — trade offers and the inventory's history. */
 
-html.DesktopUI:has(.rightcol_controls, .tradeoffer, .inventory_history_pagingrow, .tradehistoryrow) {
+html.DesktopUI:has(.rightcol_controls, .tradeoffer, .inventory_history_pagingrow, .tradehistoryrow) { --gd-on-trade: 1; }
+@container style(--gd-on-trade: 1) { html.DesktopUI:is(html, .tradeoffer) {
 
 .maincontent, #BG_bottom.maincontent { box-sizing: border-box; width: var(--gd-com-wide); max-width: none; margin: 0 auto; border: 0; background: none; box-shadow: none; }
 .maincontent:has(> .profile_leftcol) { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 28px; align-items: start; padding: 0; > div[style] { display: none; } }
@@ -45,9 +46,9 @@ a.right_controls_large_block { margin-bottom: 4px; padding: 9px 12px; border-rad
 .tradehistory_timestamp { color: var(--gd-ink-faint); }
 .tradehistory_items img { border: 0; border-radius: 8px; background: rgba(255, 255, 255, .06); }
 .history_item, a.history_item, a.history_item:hover { color: var(--gd-ink-soft); }
-.inventory_history_active_filter { border: 0; border-radius: 999px; padding: 6px 12px; background: var(--gd-accent); color: var(--gd-accent-ink); }
+.inventory_history_active_filter { border: 0; border-radius: var(--gd-r-pill, 999px); padding: 6px 12px; background: var(--gd-accent); color: var(--gd-accent-ink); }
 .inventory_history_message, .inventory_history_message.inventory_history_message_blue, .inventory_history_unsettled { padding: 14px 18px; border-radius: 16px; background: color-mix(in srgb, var(--gd-com-gold) 20%, rgba(26, 29, 43, .86)); color: var(--gd-ink); }
 .inventory_history_unsettled { height: auto; margin-inline-end: 0; }
-#load_more_button { min-width: 220px; padding: 10px 22px; border-radius: 999px; text-transform: none; }
+#load_more_button { min-width: 220px; padding: 10px 22px; border-radius: var(--gd-r-pill, 999px); text-transform: none; }
 
-}
+} }

@@ -61,13 +61,13 @@
 /* the calendar: "NEW", the pictures, "+2 More" */
 [data-gd-personal-calendar-home] div:has(> .see_more_link) span:not(.see_more_link span) {
   background: var(--gd-accent) !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   color: var(--gd-accent-ink) !important;
 }
 [data-gd-personal-calendar-home] .carousel__inner-slide img { border-radius: 8px !important; }
 [data-gd-personal-calendar-home] .carousel__inner-slide > div > a {
   background: #262a36 !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   color: var(--gd-ink) !important;
 }
 
@@ -92,7 +92,7 @@
 .hero_capsule .hero_data { background: linear-gradient(150deg, #161a28, #0b0e17) !important; }
 .hero_capsule .hero_tag {
   background: rgba(255, 255, 255, .1) !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   color: var(--gd-ink-soft) !important;
   padding: 3px 9px !important;
 }
@@ -129,7 +129,7 @@
 .home_seasonal_banner .home_seasonal_banner_button {
   background: var(--gd-accent) !important;
   border: none !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   color: var(--gd-accent-ink) !important;
   font-weight: 700;
 }

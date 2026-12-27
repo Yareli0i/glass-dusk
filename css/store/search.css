@@ -40,10 +40,10 @@
   letter-spacing: 0;
   text-transform: none;
 }
-.gd-cat-views { flex: none; display: flex; padding: 4px; border-radius: 999px; background: rgba(12, 14, 22, .6); }
+.gd-cat-views { flex: none; display: flex; padding: 4px; border-radius: var(--gd-r-pill, 999px); background: rgba(12, 14, 22, .6); }
 :is(.gd-cat-views, .gd-cat-bar, .gd-cat-cols) button { all: unset; box-sizing: border-box; cursor: pointer; }
 :is(.gd-cat-views, .gd-cat-bar, .gd-cat-cols) button:focus-visible, .gd-cat-see a:focus-visible { outline: 2px solid var(--gd-accent); outline-offset: 2px; }
-.gd-cat-views button { padding: 7px 18px; border-radius: 999px; font: 14px/18px "Motiva Sans", Arial, sans-serif; color: var(--gd-ink-soft); transition: background .16s ease, color .16s ease; }
+.gd-cat-views button { padding: 7px 18px; border-radius: var(--gd-r-pill, 999px); font: 14px/18px "Motiva Sans", Arial, sans-serif; color: var(--gd-ink-soft); transition: background .16s ease, color .16s ease; }
 .gd-cat-views button:hover { color: var(--gd-ink); }
 .gd-cat-views button[aria-pressed=true] { background: rgba(255, 255, 255, .16); color: var(--gd-ink); }
 @keyframes gd-cat-in { from { opacity: 0; } }
@@ -72,7 +72,7 @@
   .gd-cat-bar { grid-area: quick; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 16px; }
   .gd-cat-bar button {
     padding: 9px 18px;
-    border-radius: 999px;
+    border-radius: var(--gd-r-pill, 999px);
     background: rgba(52, 56, 72, .62);
     color: var(--gd-ink-soft);
     font: 14px/18px "Motiva Sans", Arial, sans-serif;
@@ -176,7 +176,7 @@
   height: auto !important;
   max-height: none !important;
   padding: 3px 2px 3px 9px !important;   /* Steam ends the words with two spaces */
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   color: var(--gd-ink-soft) !important;
   font: 12px/16px "Motiva Sans", Arial, sans-serif !important;
   text-transform: lowercase;
@@ -234,7 +234,7 @@
 .gd-cat-line .gd-bad { color: #e07a6a; }
 .gd-cat-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .gd-cat-chips:empty { display: none; }
-.gd-cat-chips span { padding: 3px 10px; border-radius: 999px; background: rgba(255, 255, 255, .09); font-size: 12px; color: var(--gd-ink-soft); }
+.gd-cat-chips span { padding: 3px 10px; border-radius: var(--gd-r-pill, 999px); background: rgba(255, 255, 255, .09); font-size: 12px; color: var(--gd-ink-soft); }
 .gd-cat-shots { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .gd-cat-shots:empty { display: none; }
 .gd-cat-shots img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; background: rgba(255, 255, 255, .05); }
@@ -244,7 +244,7 @@
 .gd-fr-price b { padding: 3px 10px; border-radius: 9px; background: var(--gd-accent); color: var(--gd-accent-ink); font-weight: 700; }
 .gd-fr-price s { font-size: 14px; color: var(--gd-ink-faint); }
 .gd-fr-price i { font-style: normal; font-weight: 600; }
-.gd-cat-see a.gd-cat-go { display: inline-flex; align-items: center; height: 42px; margin-left: auto; padding: 0 24px; border-radius: 999px; background: var(--gd-accent); color: var(--gd-accent-ink); font-size: 15px; font-weight: 600; text-decoration: none; white-space: nowrap; transition: filter .16s ease; }
+.gd-cat-see a.gd-cat-go { display: inline-flex; align-items: center; height: 42px; margin-left: auto; padding: 0 24px; border-radius: var(--gd-r-pill, 999px); background: var(--gd-accent); color: var(--gd-accent-ink); font-size: 15px; font-weight: 600; text-decoration: none; white-space: nowrap; transition: filter .16s ease; }
 .gd-cat-see a.gd-cat-go:hover { filter: brightness(1.12); }
 
 /* Steam's own card for the row under the pointer says what the panel says, and came out on top of

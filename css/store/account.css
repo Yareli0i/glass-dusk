@@ -49,7 +49,7 @@ a.account_manage_link,
 .text_filter_action_link,
 .account_settings_container .queue_customize {
   background: var(--gd-field) !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   color: var(--gd-ink) !important;
 }
 a.account_manage_link:hover,
@@ -65,7 +65,7 @@ a.account_manage_link:hover,
 input.registerkey_input_box_text {
   background: var(--gd-field) !important;
   border: 1px solid rgba(255, 255, 255, .08) !important;
-  border-radius: 8px !important;
+  border-radius: min(8px, var(--gd-r-pill, 999px)) !important;
   box-shadow: none !important;
 }
 .account_settings_container .dselect_container { background: transparent !important; }
@@ -93,7 +93,7 @@ table.wallet_history_table,
 .wht_discounted_price { color: var(--gd-ink) !important; }
 a:is(.license_paginator_next, .license_paginator_prev) {
   background: var(--gd-field) !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   color: var(--gd-ink) !important;
 }
 
@@ -109,7 +109,7 @@ a:is(.license_paginator_next, .license_paginator_prev) {
 }
 .accountInfoBlock a.linkbar {
   background: var(--gd-field) !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
 }
 .accountInfoBlock .block_content_inner { background: none !important; }
 
@@ -118,7 +118,7 @@ a:is(.license_paginator_next, .license_paginator_prev) {
 /* cookies: "Reject All" and "Accept All", then rows with a two-way switch */
 [data-gd-cookie-preferences] .Panel > [role=button].Focusable {
   background: var(--gd-field) !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   color: var(--gd-ink) !important;
 }
 [data-gd-cookie-preferences] .Panel > [role=button].Focusable:last-child {
@@ -154,7 +154,7 @@ a:is(.license_paginator_next, .license_paginator_prev) {
 [data-gd-security-devices] div:has(> div > svg > circle) > .Panel[role=button] { background: color-mix(in srgb, var(--gd-accent) 24%, transparent) !important; }
 [data-gd-security-devices] div:has(> div > svg > circle) > div > svg > circle { fill: var(--gd-accent); }
 /* "Sign out everywhere" stays red */
-[data-gd-security-devices] button.DialogButton { border-radius: 999px !important; }
+[data-gd-security-devices] button.DialogButton { border-radius: var(--gd-r-pill, 999px) !important; }
 
 /* family: the body under the strip, a member's card */
 [data-gd-family-management] div:has(> .account_header_line) + div {

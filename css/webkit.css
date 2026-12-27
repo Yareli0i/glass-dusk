@@ -53,10 +53,57 @@ html:is(.gd-feed, .gd-feed-wait) {
 :where(html.gd-store,
        html:not(.gd-seen):has(> body.widestore:not(.sale_page_background, .promoannounce)),
        html:not(.gd-seen):has(> body > #StoreTemplate)) {
+  --gd-on: 1;
+  background: transparent !important;
+  background-image: none !important;
+  &::-webkit-scrollbar { width: 10px; height: 10px; }
+  &::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, .16);
+    border: 3px solid transparent;
+    background-clip: content-box;
+    border-radius: 999px;
+  }
+  &::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, .3); background-clip: content-box; }
+  &::-webkit-scrollbar-track { background: transparent; }
+  /* the accent for links and Steam's blues: see "links and Steam's blue text" below */
+  &,
+  [data-accent-color] {
+    --gd-link: color-mix(in srgb, var(--gd-accent) 72%, #fff);
+    --color-accent-4: color-mix(in srgb, var(--gd-accent) 22%, #0b0f18) !important;
+    --color-accent-5: color-mix(in srgb, var(--gd-accent) 30%, #0b0f18) !important;
+    --color-accent-6: color-mix(in srgb, var(--gd-accent) 40%, #0b0f18) !important;
+    --color-accent-7: color-mix(in srgb, var(--gd-accent) 58%, #0b0f18) !important;
+    --color-accent-8: var(--gd-accent) !important;
+    --color-accent-9: var(--gd-accent) !important;
+    --color-accent-10: color-mix(in srgb, var(--gd-accent) 86%, #fff) !important;
+    --color-accent-11: var(--gd-link) !important;
+    --color-accent-12: color-mix(in srgb, var(--gd-accent) 32%, #fff) !important;
+    --color-blue-4: color-mix(in srgb, var(--gd-accent) 22%, #0b0f18) !important;
+    --color-blue-5: color-mix(in srgb, var(--gd-accent) 30%, #0b0f18) !important;
+    --color-blue-6: color-mix(in srgb, var(--gd-accent) 40%, #0b0f18) !important;
+    --color-blue-7: color-mix(in srgb, var(--gd-accent) 58%, #0b0f18) !important;
+    --color-blue-8: var(--gd-accent) !important;
+    --color-blue-9: var(--gd-accent) !important;
+    --color-blue-10: color-mix(in srgb, var(--gd-accent) 86%, #fff) !important;
+    --color-blue-11: var(--gd-link) !important;
+    --color-blue-12: color-mix(in srgb, var(--gd-accent) 32%, #fff) !important;
+    --gpColor-Blue: var(--gd-accent) !important;
+    --gpColor-BlueHi: var(--gd-link) !important;
+    --SaleTabActiveColor: var(--gd-link) !important;
+  }
+}
+
+/* The rest asks for the variable and not for the condition. With all of it nested under
+   html:not(.gd-seen):has(…), any change anywhere on a page, a store's or the community's, had
+   Chromium work out the styles of the whole page anew: 32 ms instead of 5 for one small block,
+   and Steam's Activity page puts in hundreds of them (#54). A query of the page's own variable
+   costs nothing until the variable changes. It reaches what is inside html and not html itself,
+   whose own rules are therefore above. */
+@container style(--gd-on: 1) {
+:where(html) {
 
 /* ═══════════════ the ground ═══════════════ */
 
-&,
 body.v6,
 body.v7,
 body.responsive_page,
@@ -121,7 +168,7 @@ header#global_header { display: none !important; }
 #store_nav_search_term {
   background: var(--gd-field) !important;
   border: none !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   color: var(--gd-ink) !important;
 }
 .popup_block_new .popup_body,
@@ -140,7 +187,7 @@ header#global_header { display: none !important; }
 .btn_medium.queue_btn_active {
   background: var(--gd-accent) !important;
   background-image: none !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   color: var(--gd-accent-ink) !important;
   text-shadow: none !important;
 }
@@ -155,13 +202,13 @@ header#global_header { display: none !important; }
    block stays as it is. */
 .btn_green_steamui:not(.game_purchase_action *) {
   background: var(--gd-accent) !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   color: var(--gd-accent-ink) !important;
   text-shadow: none !important;
 }
 .btn_grey_steamui {
   background: var(--gd-field) !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   color: var(--gd-ink) !important;
 }
 .btn_grey_steamui:hover { background: rgba(255, 255, 255, .16) !important; }
@@ -184,7 +231,7 @@ header#global_header { display: none !important; }
 .queue_btn_inactive {
   background: var(--gd-field) !important;
   background-image: none !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   color: var(--gd-ink) !important;
 }
 /* the community button in the title row is a quiet chip */
@@ -208,26 +255,21 @@ header#global_header { display: none !important; }
 /* the queue bar's rounded card sits in a square box of Steam's, dark and exactly as large: its
    corners showed round the card's (from Discord) */
 .queue_ctn { background: none !important; }
-.app_tag { background: var(--gd-field) !important; border-radius: 999px !important; color: var(--gd-ink-soft) !important; }
+.app_tag { background: var(--gd-field) !important; border-radius: var(--gd-r-pill, 999px) !important; color: var(--gd-ink-soft) !important; }
 .game_review_summary.positive { color: #8fd06a !important; }
 .game_review_summary.mixed { color: #e0b757 !important; }
 .game_review_summary.negative { color: #e07a6a !important; }
 
 /* ═══════════════ scrollbars ═══════════════ */
 
-/* & for the page's own scrollbar: nested, a bare ::-webkit-scrollbar reaches descendants only */
-&::-webkit-scrollbar,
 ::-webkit-scrollbar { width: 10px; height: 10px; }
-&::-webkit-scrollbar-thumb,
 ::-webkit-scrollbar-thumb {
   background: rgba(255, 255, 255, .16);
   border: 3px solid transparent;
   background-clip: content-box;
   border-radius: 999px;
 }
-&::-webkit-scrollbar-thumb:hover,
 ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, .3); background-clip: content-box; }
-&::-webkit-scrollbar-track,
 ::-webkit-scrollbar-track { background: transparent; }
 
 /* the price plate behind "Add to Cart" is a black slab on our ground */
@@ -324,7 +366,7 @@ header#global_header { display: none !important; }
 .tab_menu_item,
 .home_tabs_row .tab {
   background: transparent !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   color: var(--gd-ink-soft) !important;
 }
 .tab_menu_item.active,
@@ -349,7 +391,7 @@ header#global_header { display: none !important; }
 .arrow.right,
 :is([data-gd-discounts-and-events], [data-gd-personal-calendar-home], [data-gd-sale-display]) :is(.CarouselBtnLeft, .CarouselBtnRight) {
   background: rgba(255, 255, 255, .08) !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
 }
 /* Discounts & Events and the calendar are React carousels: their arrows are bare chevrons
    in a column as tall as the block, each at its own distance. Here they take the size and
@@ -387,7 +429,7 @@ header#global_header { display: none !important; }
 .ds_options,
 .ds_options_tab {
   background: rgba(12, 15, 24, .8) !important;
-  border-radius: 6px !important;
+  border-radius: min(6px, var(--gd-r-pill, 999px)) !important;
   color: var(--gd-ink-soft) !important;
 }
 .btnv6_white_transparent,
@@ -397,7 +439,7 @@ header#global_header { display: none !important; }
   background: var(--gd-field) !important;
   background-image: none !important;
   border: none !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   color: var(--gd-ink) !important;
 }
 .btnv6_white_transparent:hover,
@@ -408,7 +450,7 @@ header#global_header { display: none !important; }
 .content_hub_capsule_ctn .label_ctn .label,
 .label_ctn > .label {
   background: rgba(12, 15, 24, .72) !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   color: var(--gd-ink) !important;
 }
 /* the blue plate behind store capsule blurbs, the carousel ground and the
@@ -433,7 +475,7 @@ header#global_header { display: none !important; }
 .deep_dive_tag,
 .tab_preview .tags a {
   background: var(--gd-field) !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   color: var(--gd-ink-soft) !important;
 }
 
@@ -488,7 +530,7 @@ dialog [role=dialog] [role=button]:has(> .AppVideoCtn) {
 /* tags: the window, the hubs' main carousel */
 a.Focusable[role=listitem][href*="/tags/"] {
   background: var(--gd-field) !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   color: var(--gd-ink-soft) !important;
   padding-left: 9px !important;
   padding-right: 9px !important;
@@ -496,7 +538,7 @@ a.Focusable[role=listitem][href*="/tags/"] {
 /* the bar under the description: the store page is the action, the rest are quiet */
 dialog [role=dialog] .AppVideoCtn + div > div:last-child a[href*="/app/"] {
   background: var(--gd-accent) !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   color: var(--gd-accent-ink) !important;
   box-shadow: none !important;
 }
@@ -504,7 +546,7 @@ dialog [role=dialog] .AppVideoCtn + div > div:last-child [role=button],
 dialog [role=dialog] .AppVideoCtn + div > div:last-child [aria-label],
 dialog [role=dialog] [role=button][aria-label=Close] {
   background: var(--gd-field) !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   color: var(--gd-ink) !important;
   box-shadow: none !important;
 }
@@ -528,14 +570,14 @@ dialog [role=dialog] [role=button][aria-label=Previous] {
 #additional_search_options input[type=number] {
   background: var(--gd-field) !important;
   border: 1px solid rgba(255, 255, 255, .08) !important;
-  border-radius: 8px !important;
+  border-radius: min(8px, var(--gd-r-pill, 999px)) !important;
   box-shadow: none !important;
   color: var(--gd-ink) !important;
 }
-.searchbar_left input.text { border-radius: 999px !important; padding-left: 14px !important; }
+.searchbar_left input.text { border-radius: var(--gd-r-pill, 999px) !important; padding-left: 14px !important; }
 .dselect_container .trigger {
   background-color: var(--gd-field) !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   color: var(--gd-ink) !important;
 }
 .dselect_container .dropcontainer ul {
@@ -612,7 +654,7 @@ dialog [role=dialog] [role=button][aria-label=Previous] {
 /* what the search is narrowed by, over the results: the term and each picked tag */
 .searchtag.tag_dynamic {
   background: var(--gd-field) !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
 }
 
 /* ═══════════════ shared by the whole store ═══════════════ */
@@ -655,11 +697,11 @@ dialog [role=dialog] [role=button][aria-label=Previous] {
 }
 .AppPartnerEventsBanner + .Panel > div:nth-child(2) > div > .Panel:last-child :is(.Panel[role=button], a.Focusable > div) {
   background: var(--gd-field) !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   color: var(--gd-ink) !important;
 }
 .AppPartnerEventsBanner + .Panel > div:nth-child(2) > div > .Panel:last-child > div:first-child > div > div:first-child { color: var(--gd-accent, var(--gd-house)) !important; }
-.AppPartnerEventsBanner + .Panel > div:first-child div:has(> svg) { background: rgba(12, 15, 24, .84) !important; border-radius: 999px !important; }
+.AppPartnerEventsBanner + .Panel > div:first-child div:has(> svg) { background: rgba(12, 15, 24, .84) !important; border-radius: var(--gd-r-pill, 999px) !important; }
 .AppPartnerEventsBanner + .Panel > div:first-child div:has(> svg):hover { background: rgba(255, 255, 255, .16) !important; }
 
 /* The price plate of the newer pages (hubs, charts, the calendar, the cart, the Discovery
@@ -751,7 +793,7 @@ dialog [role=dialog] [role=button][aria-label=Previous] {
 [data-gd-sale-display] .SaleSectionLabelLinkButton {
   background: var(--gd-field) !important;
   border: 0 !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   color: var(--gd-ink) !important;
 }
 [data-gd-sale-display] .SaleSectionLabelLinkButton:hover { background: rgba(255, 255, 255, .16) !important; }
@@ -768,7 +810,7 @@ dialog [role=dialog] [role=button][aria-label=Previous] {
 [data-gd-sale-display] .LibraryAssetExpandedDisplay div:has(> div > div > .StoreSalePriceWidgetContainer) { background: rgba(0, 0, 0, .34) !important; }
 [data-gd-sale-display] .WidgetTag {
   background: var(--gd-field) !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   color: var(--gd-ink-soft) !important;
   padding-left: 8px !important;
   padding-right: 8px !important;
@@ -777,7 +819,7 @@ dialog [role=dialog] [role=button][aria-label=Previous] {
 [data-gd-sale-display] input.DialogInput {
   background: var(--gd-field) !important;
   border: 1px solid rgba(255, 255, 255, .08) !important;
-  border-radius: 8px !important;
+  border-radius: min(8px, var(--gd-r-pill, 999px)) !important;
   box-shadow: none !important;
   color: var(--gd-ink) !important;
 }
@@ -791,7 +833,7 @@ dialog [role=dialog] [role=button][aria-label=Previous] {
 .topseller_title { color: var(--gd-accent) !important; }
 .store_main_capsule .reason .tags span {
   background: var(--gd-field) !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   color: var(--gd-ink-soft) !important;
 }
 .store_main_capsule .screenshots > div { border-radius: 6px; }
@@ -799,7 +841,7 @@ dialog [role=dialog] [role=button][aria-label=Previous] {
 /* "Send a Gift Card" beside the carousel's title: a blue gradient tab */
 .home_gift_card_link {
   background: var(--gd-field) !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   color: var(--gd-ink) !important;
 }
 .home_gift_card_link:hover { background: rgba(255, 255, 255, .16) !important; }
@@ -853,14 +895,14 @@ body:has(> #StoreTemplate) { background: transparent !important; }
 #StoreTemplate section input.Focusable {
   background: var(--gd-field) !important;
   border: 1px solid rgba(255, 255, 255, .08) !important;
-  border-radius: 8px !important;
+  border-radius: min(8px, var(--gd-r-pill, 999px)) !important;
   box-shadow: none !important;
   color: var(--gd-ink) !important;
 }
 /* Options, Sort by, share */
 #StoreTemplate section .Panel > div > button.Focusable[role=button] {
   background: var(--gd-field) !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   color: var(--gd-ink-soft) !important;
 }
 #StoreTemplate section .Panel > div > button.Focusable[role=button]:hover,
@@ -877,13 +919,13 @@ body:has(> #StoreTemplate) { background: transparent !important; }
 #StoreTemplate section button[aria-expanded] + .Panel > button.Focusable:hover { background: rgba(255, 255, 255, .08) !important; }
 #StoreTemplate section button[aria-expanded] + .Panel a.Focusable > span {
   background: var(--gd-field) !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   color: var(--gd-ink) !important;
 }
 /* Augmented Steam's buttons over the list (Empty, Export, Stats) */
 #StoreTemplate section button[type=button]:not(.Focusable) {
   background: var(--gd-field) !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   color: var(--gd-ink) !important;
 }
 #StoreTemplate section button[type=button].destructive:not(.Focusable) { background: rgba(191, 90, 90, .3) !important; }
@@ -893,12 +935,12 @@ body:has(> #StoreTemplate) { background: transparent !important; }
 /* Steam's two dialog buttons, here and wherever the newer store uses them */
 button.DialogButton.Primary {
   background: var(--gd-accent) !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   color: var(--gd-accent-ink) !important;
 }
 button.DialogButton.Secondary {
   background: var(--gd-field) !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   color: var(--gd-ink) !important;
 }
 button.DialogButton.Primary:hover { filter: brightness(1.08); }
@@ -923,7 +965,7 @@ button.DialogButton.Secondary:hover { background: rgba(255, 255, 255, .16) !impo
 .home_tabs_row .home_tab {
   margin-right: 6px;
   background: var(--gd-field) !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
 }
 .home_tabs_row .home_tab .tab_content { color: var(--gd-ink-soft) !important; }
 .home_tabs_row .home_tab.active { background: var(--gd-accent) !important; }
@@ -960,8 +1002,8 @@ button.DialogButton.Secondary:hover { background: rgba(255, 255, 255, .16) !impo
 .slider_ctn { background: none !important; }
 .slider_ctn .slider,
 .slider_ctn .slider_left,
-.slider_ctn .slider_right { background: var(--gd-field) !important; border-radius: 999px !important; }
-.slider_ctn .slider .handle { background: rgba(255, 255, 255, .3) !important; border-radius: 999px !important; }
+.slider_ctn .slider_right { background: var(--gd-field) !important; border-radius: var(--gd-r-pill, 999px) !important; }
+.slider_ctn .slider .handle { background: rgba(255, 255, 255, .3) !important; border-radius: var(--gd-r-pill, 999px) !important; }
 
 /* the old Discovery Queue page: its stack of cards, the navy boxes around it */
 .dq_item { border-radius: var(--gd-r-md); overflow: hidden; }
@@ -985,7 +1027,7 @@ button.DialogButton.Secondary:hover { background: rgba(255, 255, 255, .16) !impo
 .tabbar .tab { background-image: none !important; }
 .tabbar .tab > div {
   background: var(--gd-field) !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   box-shadow: none !important;
   color: var(--gd-ink-soft) !important;
 }
@@ -997,14 +1039,14 @@ button.DialogButton.Secondary:hover { background: rgba(255, 255, 255, .16) !impo
 /* Popular Among Friends: the two-way switch, the pager, the rows */
 .view_active {
   background: var(--gd-accent) !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   color: var(--gd-accent-ink) !important;
 }
-.view_inactive { background: var(--gd-field) !important; border-radius: 999px !important; color: var(--gd-ink-soft) !important; }
+.view_inactive { background: var(--gd-field) !important; border-radius: var(--gd-r-pill, 999px) !important; color: var(--gd-ink-soft) !important; }
 .pagebtn {
   background: var(--gd-field) !important;
   border: 0 !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   color: var(--gd-ink) !important;
 }
 .pagebtn.disabled { opacity: .4; }
@@ -1032,7 +1074,7 @@ button.DialogButton.Secondary:hover { background: rgba(255, 255, 255, .16) !impo
 
 /* a developer's or publisher's page (and a game's list of DLC): the white tab of its
    navigation, the framed description, the header's fade into Steam's page colour */
-.navigation_bar a { border-radius: 999px !important; }
+.navigation_bar a { border-radius: var(--gd-r-pill, 999px) !important; }
 .navigation_bar a.selected { background: var(--gd-accent) !important; color: var(--gd-accent-ink) !important; }
 .creator_grid_ctn .page_desc {
   background: rgba(255, 255, 255, .05) !important;
@@ -1049,7 +1091,7 @@ button.DialogButton.Secondary:hover { background: rgba(255, 255, 255, .16) !impo
 .reviewed_app .right_col { background: rgba(255, 255, 255, .04) !important; }
 .reviewed_app .view_more a {
   background: var(--gd-field) !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   color: var(--gd-ink-soft) !important;
 }
 .reviewed_app .paging_thumbs { border-top-color: rgba(255, 255, 255, .08) !important; }
@@ -1065,7 +1107,7 @@ button.DialogButton.Secondary:hover { background: rgba(255, 255, 255, .16) !impo
 a.experiment-button,
 [data-gd-discovery-queue-button] a {
   background: var(--gd-field) !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   box-shadow: none !important;
   color: var(--gd-ink) !important;
 }
@@ -1086,7 +1128,7 @@ a.experiment-button,
 form:has(> div > input[type=text]) {
   background: rgba(255, 255, 255, .11) !important;
   border: 1px solid rgba(255, 255, 255, .08) !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   overflow: hidden;
 }
 form:has(> div > input[type=text]) input[type=text] {
@@ -1124,7 +1166,7 @@ form:has(> div > input[type=text]) button { background: var(--gd-accent) !import
   height: 52px;
   margin: 12px auto 0 !important;
   padding: 0 10px 0 12px !important;
-  border-radius: 999px;
+  border-radius: var(--gd-r-pill, 999px);
   background: rgba(12, 14, 22, .58);
   -webkit-backdrop-filter: blur(24px) saturate(1.35);
   backdrop-filter: blur(24px) saturate(1.35);
@@ -1173,16 +1215,16 @@ form:has(> div > input[type=text]) button { background: var(--gd-accent) !import
 /* the cross that clears the field took the search button's accent square */
 .Panel[data-gd-strip] form[role=search] > div > :not(input) { background: none !important; }
 /* "Advanced Search" */
-.Panel[data-gd-strip] form[role=search] + div a[href*="/search/"] { background: var(--gd-field) !important; border-radius: 999px !important; }
+.Panel[data-gd-strip] form[role=search] + div a[href*="/search/"] { background: var(--gd-field) !important; border-radius: var(--gd-r-pill, 999px) !important; }
 
 /* the calendar card in Recommendations: a green "NEW", a bright blue button */
 .Panel[data-gd-strip] a[href*="/personalcalendar"] { border-radius: var(--gd-r-md) !important; overflow: hidden; }
 .Panel[data-gd-strip] a[href*="/personalcalendar"] > div:nth-child(2):not(:last-child) {
   background: var(--gd-accent) !important;
-  border-radius: 999px;
+  border-radius: var(--gd-r-pill, 999px);
   color: var(--gd-accent-ink) !important;
 }
-.Panel[data-gd-strip] a[href*="/personalcalendar"] div[data-gd-calbtn] { background: var(--gd-accent) !important; border-radius: 999px !important; }
+.Panel[data-gd-strip] a[href*="/personalcalendar"] div[data-gd-calbtn] { background: var(--gd-accent) !important; border-radius: var(--gd-r-pill, 999px) !important; }
 .Panel[data-gd-strip] a[href*="/personalcalendar"] div[data-gd-calbtn] > span { color: var(--gd-accent-ink) !important; }
 .Panel[data-gd-strip] a[href*="/personalcalendar"] div[data-gd-calbtn] > svg * { fill: var(--gd-accent-ink) !important; }
 
@@ -1197,7 +1239,7 @@ form:has(> div > input[type=text]) button { background: var(--gd-accent) !import
 /* the Cart button at the strip's end, shown while the cart holds something: Steam's blue */
 .Panel[data-gd-strip] a[href*="/cart/"] {
   background: var(--gd-accent) !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   color: var(--gd-accent-ink) !important;
 }
 .Panel[data-gd-strip] a[href*="/cart/"] :is(div, span) { color: inherit !important; }
@@ -1206,7 +1248,7 @@ form:has(> div > input[type=text]) button { background: var(--gd-accent) !import
 /* tag chips in Categories; "Expand" and "View all tags" */
 .Panel[data-gd-strip] [role=navigation] ~ div a.Focusable:not([role=button]):not(:has(*)) {
   background: var(--gd-field) !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   color: var(--gd-ink-soft) !important;
 }
 .Panel[data-gd-strip] [role=navigation] ~ div a.Focusable:not([role=button]):not(:has(*)):hover { background: rgba(255, 255, 255, .16) !important; color: var(--gd-ink) !important; }
@@ -1269,7 +1311,7 @@ form:has(> div > input[type=text]) button { background: var(--gd-accent) !import
 #review_create .controlblock a { color: var(--gd-ink) !important; }
 #review_create .dselect_container {
   background: var(--gd-field) !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
 }
 #review_create .dselect_container .trigger { color: var(--gd-ink) !important; }
 #review_create input[type=checkbox] { accent-color: var(--gd-accent); }
@@ -1300,15 +1342,15 @@ form:has(> div > input[type=text]) button { background: var(--gd-accent) !import
    picture is rounded itself) */
 [data-gd-gamehighlight-desktopcarousel] > div > div > div:last-child > div:first-child > div,
 [data-gd-gamehighlight-desktopcarousel] > div > div > div:last-child > div:first-child > div > img { border-radius: 6px; }
-[data-gd-gamehighlight-desktopcarousel] > div > div > div:last-child > div:last-child > div { background: var(--gd-field) !important; border-radius: 999px !important; }
-[data-gd-gamehighlight-desktopcarousel] > div > div > div:last-child > div:last-child > div > div { background: rgba(255, 255, 255, .3) !important; border-radius: 999px !important; }
+[data-gd-gamehighlight-desktopcarousel] > div > div > div:last-child > div:last-child > div { background: var(--gd-field) !important; border-radius: var(--gd-r-pill, 999px) !important; }
+[data-gd-gamehighlight-desktopcarousel] > div > div > div:last-child > div:last-child > div > div { background: rgba(255, 255, 255, .3) !important; border-radius: var(--gd-r-pill, 999px) !important; }
 
 /* system requirements: the tabs for each system */
 .sysreq_tabs { background: none !important; }
 .sysreq_tab {
   margin-right: 4px;
   background: var(--gd-field) !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   color: var(--gd-ink-soft) !important;
 }
 .sysreq_tab.active { background: var(--gd-accent) !important; color: var(--gd-accent-ink) !important; }
@@ -1328,7 +1370,7 @@ form:has(> div > input[type=text]) button { background: var(--gd-accent) !import
   padding: 0 16px !important;
   transform: translateX(-50%);
   background: var(--gd-field) !important;
-  border-radius: 999px;
+  border-radius: var(--gd-r-pill, 999px);
   color: var(--gd-ink) !important;
   line-height: 28px !important;
   letter-spacing: .04em;
@@ -1340,7 +1382,7 @@ form:has(> div > input[type=text]) button { background: var(--gd-accent) !import
 /* Buying: until when the price holds; the choice of an amount or a term; the row of what a set
    holds, which faded into black; what a package saves */
 .game_purchase_discount_countdown { color: var(--gd-link) !important; }
-.game_area_purchase_game_dropdown_selection { border-radius: 999px !important; background: var(--gd-field) !important; color: var(--gd-ink) !important; }
+.game_area_purchase_game_dropdown_selection { border-radius: var(--gd-r-pill, 999px) !important; background: var(--gd-field) !important; color: var(--gd-ink) !important; }
 .game_area_purchase_game_dropdown_menu_items_container_background { overflow: hidden; border-radius: var(--gd-r-md) !important; background: #171a28 !important; }
 .game_area_purchase_game_dropdown_menu_item_text:hover { background: var(--gd-accent) !important; color: var(--gd-accent-ink) !important; }
 .package_contents_capsules.package_contents_collapsed { -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent); }
@@ -1374,7 +1416,7 @@ form:has(> div > input[type=text]) button { background: var(--gd-accent) !import
 .steam_curators_block .block_header .right a {
   background: var(--gd-field) !important;
   border: 0 !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   color: var(--gd-ink) !important;
 }
 .steam_curators_block .block_header .right a { padding: 3px 12px !important; }
@@ -1389,7 +1431,7 @@ form:has(> div > input[type=text]) button { background: var(--gd-accent) !import
 [data-gd-store-sale-crosspromo] .SaleSectionForCustomCSS > div:first-child { border-radius: var(--gd-r-md) !important; }
 [data-gd-store-sale-crosspromo] .SaleSectionForCustomCSS > div > a.Focusable:not(:has(img)) {
   background: var(--gd-field) !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   color: var(--gd-ink) !important;
 }
 [data-gd-store-sale-crosspromo] .SaleSectionForCustomCSS > div > a.Focusable:not(:has(img)):hover { background: rgba(255, 255, 255, .16) !important; }
@@ -1399,7 +1441,7 @@ form:has(> div > input[type=text]) button { background: var(--gd-accent) !import
 .game_purchase_options_editions_header_compare_button {
   background: var(--gd-field) !important;
   border: 0 !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   color: var(--gd-ink) !important;
 }
 .game_purchase_options_editions_header_compare_button:hover { background: rgba(255, 255, 255, .16) !important; }
@@ -1421,7 +1463,7 @@ form:has(> div > input[type=text]) button { background: var(--gd-accent) !import
 }
 
 /* the arrow beside "Ignore" and the menu it opens */
-.queue_menu_arrow { margin-left: 3px; border-radius: 999px !important; }
+.queue_menu_arrow { margin-left: 3px; border-radius: var(--gd-r-pill, 999px) !important; }
 .queue_menu_flyout {
   background: linear-gradient(160deg, #1b1f2c, #10131d) !important;
   border: 1px solid rgba(255, 255, 255, .08);
@@ -1438,7 +1480,7 @@ form:has(> div > input[type=text]) button { background: var(--gd-accent) !import
 :is([data-gd-creatorhome-carousel], [data-gd-storeitems-carousel]) a.btn_medium,
 :is([data-gd-creatorhome-carousel], [data-gd-storeitems-carousel]) a[class*=" "]:not(.carousel a, :has(img)) {
   background: var(--gd-field) !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   box-shadow: none !important;
 }
 .FollowButton:hover,
@@ -1471,7 +1513,7 @@ form:has(> div > input[type=text]) button { background: var(--gd-accent) !import
 /* Augmented Steam's "select DLC" chips over the list of DLC */
 .es_dlc_option {
   background: var(--gd-field) !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   color: var(--gd-ink-soft) !important;
 }
 .es_dlc_option:hover { color: var(--gd-ink) !important; }
@@ -1571,7 +1613,7 @@ a.steamdb_prices,
 /* SteamDB's "# appid" chip on a purchase box */
 a.btn_black.steamdb_link {
   background: var(--gd-field) !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   color: var(--gd-ink-soft) !important;
 }
 
@@ -1583,7 +1625,7 @@ a.btn_black.steamdb_link {
 /* SteamDB's "View on SteamDB" on bundle and package pages: a link, so the quiet chip */
 .rightcol.game_meta_data > .block > a.action_btn {
   background: var(--gd-field) !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   color: var(--gd-ink) !important;
 }
 .rightcol.game_meta_data > .block > a.action_btn:hover { background: rgba(255, 255, 255, .16) !important; }
@@ -1608,7 +1650,7 @@ a.btn_black.steamdb_link {
 .game_area_dlc_section h2 .note {
   background: var(--gd-field) !important;
   border-color: transparent !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
 }
 
 /* ═══════════════ links and Steam's blue text ═══════════════
@@ -1616,31 +1658,7 @@ a.btn_black.steamdb_link {
    read their blues from two scales of variables ("accent" and plain "blue"), so both are
    rebuilt from the accent; the older pages spell the colour out, and the links that carry
    it are listed. */
-&,
-[data-accent-color] {
-  --gd-link: color-mix(in srgb, var(--gd-accent) 72%, #fff);
-  --color-accent-4: color-mix(in srgb, var(--gd-accent) 22%, #0b0f18) !important;
-  --color-accent-5: color-mix(in srgb, var(--gd-accent) 30%, #0b0f18) !important;
-  --color-accent-6: color-mix(in srgb, var(--gd-accent) 40%, #0b0f18) !important;
-  --color-accent-7: color-mix(in srgb, var(--gd-accent) 58%, #0b0f18) !important;
-  --color-accent-8: var(--gd-accent) !important;
-  --color-accent-9: var(--gd-accent) !important;
-  --color-accent-10: color-mix(in srgb, var(--gd-accent) 86%, #fff) !important;
-  --color-accent-11: var(--gd-link) !important;
-  --color-accent-12: color-mix(in srgb, var(--gd-accent) 32%, #fff) !important;
-  --color-blue-4: color-mix(in srgb, var(--gd-accent) 22%, #0b0f18) !important;
-  --color-blue-5: color-mix(in srgb, var(--gd-accent) 30%, #0b0f18) !important;
-  --color-blue-6: color-mix(in srgb, var(--gd-accent) 40%, #0b0f18) !important;
-  --color-blue-7: color-mix(in srgb, var(--gd-accent) 58%, #0b0f18) !important;
-  --color-blue-8: var(--gd-accent) !important;
-  --color-blue-9: var(--gd-accent) !important;
-  --color-blue-10: color-mix(in srgb, var(--gd-accent) 86%, #fff) !important;
-  --color-blue-11: var(--gd-link) !important;
-  --color-blue-12: color-mix(in srgb, var(--gd-accent) 32%, #fff) !important;
-  --gpColor-Blue: var(--gd-accent) !important;
-  --gpColor-BlueHi: var(--gd-link) !important;
-  --SaleTabActiveColor: var(--gd-link) !important;
-}
+/* (the variables themselves stand at the top, with what is the page's own) */
 a.linkbar,
 .linkbar .social_account,
 .game_area_details_specs_ctn .label,
@@ -1734,4 +1752,5 @@ td.checkcol span,
   color: var(--gd-ink) !important;
 }
 
-}   /* :where(html.gd-store) */
+}
+}   /* the store */

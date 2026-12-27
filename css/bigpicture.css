@@ -153,7 +153,7 @@ html[data-gd-bpm=far] #gd-bpm-bg.show { opacity: .42; }
 .GamepadMode .LibraryItemBox:hover { outline-color: color-mix(in srgb, var(--gd-bpm-accent) 70%, #fff) !important; }
 
 /* ── tabs: the chosen one wears the accent ── */
-.GamepadMode .TabRowTabs .Tab.Selected { background: var(--gd-bpm-run) !important; color: #fff !important; border-radius: 999px !important; }
+.GamepadMode .TabRowTabs .Tab.Selected { background: var(--gd-bpm-run) !important; color: #fff !important; border-radius: var(--gd-r-pill, 999px) !important; }
 
 /* ── news cards: smoked glass instead of grey plates ── */
 .GamepadMode .EventPreviewContainer { border-radius: 14px !important; overflow: hidden; border: 1px solid var(--gd-bpm-edge); }
@@ -163,7 +163,7 @@ html[data-gd-bpm=far] #gd-bpm-bg.show { opacity: .42; }
 /* ── footer: a floating glass pill ── */
 .GamepadMode .BasicFooter {
   width: fit-content !important; left: 0 !important; right: 0 !important; margin: 0 auto !important;
-  bottom: 10px !important; border-radius: 999px !important; padding: 0 18px !important; gap: 28px;
+  bottom: 10px !important; border-radius: var(--gd-r-pill, 999px) !important; padding: 0 18px !important; gap: 28px;
   background: rgba(14, 17, 30, .84) !important;
   border: 1px solid rgba(255, 255, 255, .1); box-shadow: 0 16px 40px -12px rgba(0, 0, 0, .7);
 }
@@ -194,10 +194,10 @@ html[data-gd-bpm=far] #gd-bpm-bg.show { opacity: .42; }
 }
 .GamepadMode .AppActionButton.PlayButtonContainer {
   background: var(--gd-bpm-run) !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   overflow: hidden;
 }
-.GamepadMode .AppActionButton .PlayButton { background: transparent !important; border-radius: 999px !important; }
+.GamepadMode .AppActionButton .PlayButton { background: transparent !important; border-radius: var(--gd-r-pill, 999px) !important; }
 .GamepadMode .AppActionButton .PlayButton .ButtonText { color: #fff !important; font-weight: 700 !important; }
 .GamepadMode .AppActionButton .PlayButton svg,
 .GamepadMode .AppActionButton .PlayButton svg * { fill: #fff !important; }
@@ -205,7 +205,7 @@ html[data-gd-bpm=far] #gd-bpm-bg.show { opacity: .42; }
 .GamepadMode .AppActionButton.PlayButtonContainer.gpfocuswithin { box-shadow: var(--gd-bpm-ring) !important; filter: brightness(1.12); }
 .GamepadMode .AppButtons .MenuButton {
   background: rgba(255, 255, 255, .1) !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
 }
 .GamepadMode .AppButtons .MenuButton.gpfocus { background: var(--gd-bpm-fill) !important; box-shadow: var(--gd-bpm-ring) !important; }
 .GamepadMode .PlayBarGameIcon { border-radius: 8px !important; overflow: hidden; }
@@ -281,7 +281,7 @@ html[data-gd-bpm=far] #gd-bpm-bg.show { opacity: .42; }
 /* a game's page: "Scroll To Top" and "Post" */
 .GamepadMode .ScrollToTopButton > div { background: var(--gd-bpm-run) !important; }
 .GamepadMode .ScrollToTopButton > div > div { color: #fff !important; }
-.GamepadMode .AddToFeed .PostButton { background: rgba(255, 255, 255, .1) !important; border-radius: 999px !important; }
+.GamepadMode .AddToFeed .PostButton { background: rgba(255, 255, 255, .1) !important; border-radius: var(--gd-r-pill, 999px) !important; }
 
 /* ══════════════ the Steam menu and the Quick Access menu ══════════════
    Pages of their own, which js/dusk.js gives this file and marks (data-gd-bpm-view). Steam

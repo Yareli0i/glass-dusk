@@ -70,7 +70,7 @@ html.DesktopUI.gd-wall.gd-hubfront {
     margin: 0;
     padding: 0 20px;
     border: 0;
-    border-radius: 999px;
+    border-radius: var(--gd-r-pill, 999px);
     background: rgba(38, 42, 58, .82);
     box-shadow: none;
     color: var(--gd-ink);
@@ -140,7 +140,7 @@ html.DesktopUI.gd-wall.gd-hubfront {
   .apphub_CardContentAuthorName { overflow: hidden; font: 13px/22px "Motiva Sans", Arial, sans-serif !important; text-overflow: ellipsis; white-space: nowrap; }
   .apphub_CardContentMoreLink { display: none; }
   .apphub_CardRightData { position: absolute; right: 14px; bottom: 11px; display: flex; align-items: center; gap: 10px; float: none; margin: 0; > * { position: static; float: none; margin: 0; color: var(--gd-ink-soft) !important; font: 13px/24px "Motiva Sans", Arial, sans-serif; } }
-  .apphub_CardRatingButtons { position: absolute; top: 10px; right: 10px; display: flex; gap: 4px; margin: 0; padding: 4px; border-radius: 999px; background: rgba(16, 18, 29, .82); opacity: 0; pointer-events: auto; transition: opacity .16s ease; > a { float: none; margin: 0; } }
+  .apphub_CardRatingButtons { position: absolute; top: 10px; right: 10px; display: flex; gap: 4px; margin: 0; padding: 4px; border-radius: var(--gd-r-pill, 999px); background: rgba(16, 18, 29, .82); opacity: 0; pointer-events: auto; transition: opacity .16s ease; > a { float: none; margin: 0; } }
   &:is(:hover, :focus-within) .apphub_CardRatingButtons { opacity: 1; }
   &:hover { background: #12151f; }
 }

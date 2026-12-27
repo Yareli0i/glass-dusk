@@ -325,13 +325,17 @@
      Steam's feed is a list of days, a day to a request, each a list of blocks. The theme reads the
      blocks into events (who, what, which games) and draws those: a scene with the game most active
      in the last seven days, then the days as mosaics, or the same events by game or by friend.
-     Steam's page stays in the document, folded away, with every block and its script alive in it:
-     a rating presses Steam's own button, and comments, screenshots and reviews open Steam's own
-     block in a sheet over the page and put it back after. The status form is Steam's too, moved
-     whole. A block the theme cannot read is told in Steam's own words, so nothing goes missing.
+     Steam's page stays in the document, folded away: a rating presses Steam's own button, and
+     comments, screenshots and reviews open Steam's own block in a sheet over the page and put it
+     back after. The status form is Steam's too, moved whole. A block the theme cannot read is told
+     in Steam's own words, so nothing goes missing.
      Steam loads older days by the height of its list, which is nothing while it is folded: the
-     theme holds the address of the next day and asks for it itself.
-     If the page cannot be drawn in six seconds, Steam's is back, and it stays. */
+     theme holds the address of the next day and asks for it itself. A day it has asked for is read
+     asleep, outside the page, its scripts not run; a block goes into the page and its scripts run
+     when it is rated or opened (`wake`). Steam's comments start up post by post, and a week of
+     some hundreds of friends' posts stood the page still until the theme gave up (#54).
+     The page is drawn from what is there, a second or two after it is opened at the latest, and
+     the days still on their way join it. Should its sheet not come, Steam's page is back. */
   const activity = () => {
     const at = /^\/(?:id|profiles)\/[^/]+\/(home|myactivity)\/?$/.exec(location.pathname);
     const off = () => getComputedStyle(root).getPropertyValue('--gd-activity').trim() === 'steam';
@@ -497,39 +501,53 @@
     // nobody's feed puts pictures for adults only on this page (3 and 4 among Steam's content
     // descriptors): such a game keeps its name, without its art
     const fine = g => !(g.descs || []).some(d => d === 3 || d === 4);
-    // reads the days of Steam's list that are new or have changed; true when there were any
+    // the days that were asked for, asleep: the day's time → its blocks, wherever each is by now
+    const asleep = new Map();
+    const dayOf = el => +(/\d+$/.exec(el.id) || [0])[0];
+    // reads the days that are new or have changed, in Steam's list and asleep; gives these days
     const read = () => {
-      let news = false;
-      for (const d of document.querySelectorAll('#blotter_content .blotter_day')) {
-        const ts = +(/\d+$/.exec(d.id) || [0])[0], blocks = [...d.querySelectorAll('.blotter_block')];
+      const news = [], all = new Map(asleep);
+      for (const d of document.querySelectorAll('#blotter_content .blotter_day')) all.set(dayOf(d), { el: d, blocks: [...d.querySelectorAll('.blotter_block')] });
+      for (const [ts, { el: d, blocks }] of all) {
         if (!ts) continue;
         const was = days.get(ts), sign = blocks.map(b => ['.blotter_author_block', '.blotter_daily_rollup', '.blotter_userstatus_content'].map(k => { const x = b.querySelector(k); return x ? clean(x.textContent).length : 0; }).join('.') + (gone(b) ? '-' : '')).join();
         if (was && was.el === d && was.sign === sign) continue;
         const list = blocks.flatMap(b => { try { return readBlock(b); } catch (e) { return []; } });
         for (const e of list) { e.ts = ts; e.i = evs.push(e) - 1; }
-        days.set(ts, { ts, el: d, sign, evs: list, fresh: true });
-        news = true;
+        const now = { ts, el: d, sign, evs: list, fresh: true };
+        days.set(ts, now);
+        news.push(now);
       }
       return news;
     };
     const inOrder = () => [...days.values()].sort((a, b) => b.ts - a.ts);
 
     // ── older days ──
-    let next = '', busy = false, broken = false, more = null;
+    let next = '', origin = '', busy = false, broken = false;
     const startOf = u => +(/[?&]start=(\d+)/.exec(u || '') || [])[1] || 0;
-    const hold = () => { if (window.g_BlotterNextLoadURL) { next = window.g_BlotterNextLoadURL; window.g_BlotterNextLoadURL = null; } };
-    const ask = url => fetch(url, { credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest' }, ...inTime(8000) })
+    const hold = () => { if (window.g_BlotterNextLoadURL) { next = window.g_BlotterNextLoadURL; origin = origin || next; window.g_BlotterNextLoadURL = null; } };
+    const ask = url => fetch(url, { credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest' }, ...inTime(20000) })
       .then(r => { if (!r.ok) throw new Error('feed ' + r.status); return r.json(); });
-    // a day goes into Steam's list the way Steam's script puts it there, scripts of its blocks and all
     const put = html => {
-      const box = document.createElement('div');
-      document.getElementById('blotter_content').append(box);
-      if (typeof box.update === 'function') box.update(html); else window.$J(box).html(html);
-      for (const f of ['ApplyAdultContentPreferences', 'Blotter_AddHighlightSliders']) { try { window[f](); } catch (e) { /* the block stays as it came */ } }
+      const t = document.createElement('template');
+      t.innerHTML = html;
+      // what your preferences hide is marked as Steam's own script marks it in the page
+      try { window.LoadUGCWithNoBlur(); for (const e of t.content.querySelectorAll('[data-descids]')) window.ApplyAdultContentPreferencesHelper(window.$J(e), window.g_ContentDescriptorPreferences, false); } catch (e) { /* `adult` goes by the descriptors then */ }
+      for (const el of t.content.querySelectorAll('.blotter_day')) asleep.set(dayOf(el), { el, blocks: [...el.querySelectorAll('.blotter_block')] });
+    };
+    // A block that slept goes into Steam's list, and its scripts run there as Steam runs them.
+    const wake = b => {
+      if (b.ownerDocument === document) return;
+      const list = document.getElementById('blotter_content'), scripts = [...b.querySelectorAll('script')].map(x => { x.remove(); return x.textContent; });
+      let seat = list.querySelector(':scope > .gd-ac-woken');
+      if (!seat) { seat = document.createElement('div'); seat.className = 'gd-ac-woken'; list.append(seat); }
+      seat.append(b);
+      for (const x of scripts) { try { window.$J.globalEval(x); } catch (e) { /* the block stays as it came */ } }
+      try { window.Blotter_AddHighlightSliders(); } catch (e) { /* no strip of screenshots */ }
     };
     // The days stand a day apart, so several are asked for at once; the answers name the day that
     // follows each, and only that chain is followed.
-    const older = async n => {
+    const older = async (n, came) => {
       const from = startOf(next), asked = new Map();
       for (let i = 0; from && i < n; i++) {
         const s = from - i * 86400;
@@ -541,8 +559,9 @@
         broken = false;
         // the end of the feed is a day that says no
         if (!j.success) { next = ''; return; }
-        if (j.blotter_html && !document.getElementById('blotter_day_' + s)) put(j.blotter_html);
+        if (j.blotter_html && !days.has(s)) put(j.blotter_html);
         next = j.next_request || '';
+        if (came) came();
       }
     };
     // How rare each achievement is, from Steam's open statistics; the picture's file is its key.
@@ -562,21 +581,28 @@
       }
       return shares.get(id);
     };
-    const rate = list => Promise.all(uniq(list.filter(e => e.k === 'ach').map(e => e.apps[0])).map(async id => {
+    const rate = list => Promise.all(uniq(list.filter(e => e.k === 'ach').map(e => e.apps[0])).slice(0, 60).map(async id => {
       const by = await share(id);
       for (const e of list) if (e.k === 'ach' && e.apps[0] === id) for (const a of e.ach) { const p = by[a.pic.replace(/^.*\/|\.[^.]*$/g, '')]; if (p != null) a.p = p; }
     }));
-    // what the new days need before they can be drawn: the games, and the shares if they are quick
+    // What the new days need before they can be drawn: the games, and the shares if they are quick.
+    // Games that are late put their pictures in when they come (`redo`).
     const equip = async () => {
-      const list = [...days.values()].filter(d => d.fresh).flatMap(d => d.evs);
+      const mine = [...days.values()].filter(d => d.fresh), list = mine.flatMap(d => d.evs);
+      for (const d of mine) d.fresh = false;
       const want = uniq(list.flatMap(e => e.apps)).filter(id => /^\d+$/.test(id) && !games.has(id));
-      await Promise.all([learn(want).catch(() => {}), Promise.race([rate(list), pause(1500)])]);
+      let there = !want.length;
+      const known = learn(want).catch(() => {}).then(() => { there = true; });
+      await Promise.race([Promise.all([known, Promise.race([rate(list), pause(1500)])]), pause(2500)]);
       const lost = uniq(list.flatMap(e => e.who)).filter(p => !p.pic && p.id && !p.asked).slice(0, 16);
-      await Promise.race([pause(900), Promise.all(lost.map(async p => {
-        p.asked = true;
-        try { const j = await (await fetch(`/miniprofile/${p.id}/json`, inTime(2000))).json(); p.pic = (j.avatar_url || '').replace(/(_medium|_full)?\.jpg$/, '_medium.jpg'); } catch (e) { /* its letter */ }
-      }))]);
-      for (const d of days.values()) d.fresh = false;
+      if (lost.length) {
+        await Promise.race([pause(900), Promise.all(lost.map(async p => {
+          p.asked = true;
+          try { const j = await (await fetch(`/miniprofile/${p.id}/json`, inTime(2000))).json(); p.pic = (j.avatar_url || '').replace(/(_medium|_full)?\.jpg$/, '_medium.jpg'); } catch (e) { /* its letter */ }
+        }))]);
+      }
+      for (const d of mine) d.ready = true;
+      if (!there) known.then(() => { if (box) redo(mine); });
     };
 
     // ── the small pieces ──
@@ -796,30 +822,56 @@
       q('.gd-ac-kinds').innerHTML = one('', T.all) + KINDS.filter(k => have.has(k)).map(k => one(k, T[k])).join('');
       for (const b of q('.gd-ac-views').children) b.setAttribute('aria-pressed', String(b.dataset.view === view));
     };
+    // By day the page takes the days in as it is scrolled, some forty tiles at a time.
+    let drawn = new Set();
+    const AT_ONCE = 40;
+    const undrawn = () => inOrder().filter(d => d.ready && !drawn.has(d.ts));
     const draw = () => {
-      const feed = q('.gd-ac-feed'), all = inOrder();
+      const feed = q('.gd-ac-feed'), all = inOrder().filter(d => d.ready);
       pills();
       feed.className = 'gd-ac-feed gd-by-' + view;
-      if (view === 'day') feed.innerHTML = all.map(section).join('');
-      else {
+      drawn = new Set();
+      if (view === 'day') { feed.replaceChildren(); grow(); } else {
         const list = flat(all.flatMap(d => d.evs));
         feed.innerHTML = list.length ? `<p class="gd-ac-since">${esc(fill(T.since, { d: day(all[all.length - 1].ts, { day: 'numeric', month: 'long' }) }))}</p>` + (view === 'game' ? gamesView(list) : friendsView(list)) : '';
       }
-      if (!feed.children.length && !next) feed.innerHTML = `<p class="gd-ac-none">${esc(T.none)}</p>`;
-      fit(feed.querySelectorAll('.gd-ac-mosaic'));
+      if (!feed.children.length && !next && !busy && !undrawn().length) feed.innerHTML = `<p class="gd-ac-none">${esc(T.none)}</p>`;
+      if (view !== 'day') fit(feed.querySelectorAll('.gd-ac-mosaic'));
       foot();
     };
-    // new days under the ones that stand
+    // a day in its place among the days that stand; its mosaic, to be fitted
+    const seatDay = d => {
+      const feed = q('.gd-ac-feed'), old = feed.querySelector(`:scope > [data-ts="${d.ts}"]`), t = document.createElement('template');
+      t.innerHTML = section(d);
+      const e = t.content.firstElementChild;
+      drawn.add(d.ts);
+      if (!e) { if (old) old.remove(); return null; }
+      if (old) old.replaceWith(e); else feed.insertBefore(e, [...feed.children].find(x => +x.dataset.ts < d.ts) || null);
+      return e.querySelector('.gd-ac-mosaic');
+    };
+    // the next days, under the ones that stand
     const grow = () => {
-      const feed = q('.gd-ac-feed'), have = new Set([...feed.children].map(s => +s.dataset.ts)), fresh = [];
-      for (const d of inOrder()) {
-        if (have.has(d.ts)) continue;
-        const html = section(d);
-        if (!html) continue;
-        feed.insertAdjacentHTML('beforeend', html);
-        fresh.push(feed.lastElementChild.querySelector('.gd-ac-mosaic'));
+      const fresh = [];
+      let n = 0;
+      for (const d of undrawn()) {
+        const m = seatDay(d);
+        if (!m) continue;
+        fresh.push(m);
+        if ((n += m.querySelectorAll('.gd-ac-tile').length) >= AT_ONCE) break;
       }
       fit(fresh);
+      pills();
+      foot();
+      return fresh.length;
+    };
+    // Days that say something else now: each is drawn anew where it stands, and the page stays
+    // where it was scrolled to.
+    const redo = list => {
+      if (view !== 'day') { const y = scrollY; draw(); scrollTo(0, y); return; }
+      const stay = [...q('.gd-ac-feed').children].find(x => x.getBoundingClientRect().bottom > 0), ts = stay && stay.dataset.ts, was = stay && stay.getBoundingClientRect().top;
+      fit(list.filter(d => drawn.has(d.ts) || d.ts > Math.max(0, ...drawn)).map(seatDay).filter(Boolean));
+      const now = ts && q(`.gd-ac-feed > [data-ts="${ts}"]`);
+      if (now && was < 0) scrollBy(0, now.getBoundingClientRect().top - was);
       pills();
       foot();
     };
@@ -837,16 +889,16 @@
       if (busy || !next) return;
       busy = true;
       foot();
-      const was = q('.gd-ac-feed').children.length;
       try { await older(n); read(); await equip(); } catch (e) { broken = true; }
       busy = false;
       if (!box) return;
-      if (view === 'day') { grow(); dry = q('.gd-ac-feed').children.length > was ? 0 : dry + 1; foot(); } else draw();
+      if (view === 'day') { dry = grow() ? 0 : dry + 1; foot(); } else draw();
       near();
     };
     const near = () => {
-      if (view !== 'day' || busy || broken || !next || dry > 2 || !box) return;
-      if (q('.gd-ac-older').getBoundingClientRect().top < innerHeight + 900) load(2);
+      if (view !== 'day' || !box || q('.gd-ac-page').getBoundingClientRect().bottom > innerHeight + 900) return;
+      // a day at a time, and the page is let breathe between them
+      if (undrawn().length) { grow(); requestAnimationFrame(near); } else if (!busy && !broken && next && dry < 3) load(2);
     };
 
     // ── the scene ──
@@ -866,14 +918,15 @@
       }
       return pictures.get(g.id);
     };
-    const show = async r => {
-      const my = ++turn, g = r.g;
+    const show = async (r, still) => {
+      const my = still ? turn : ++turn, g = r.g;
       shown = g.id;
       for (const b of box.querySelectorAll('.gd-ac-next button')) b.setAttribute('aria-pressed', String(b.dataset.app === shown));
       const p = await Promise.race([picture(g), pause(1500)]);
       if (my !== turn || !box) return;
       const s = q('.gd-ac-scene');
       s.innerHTML = `${cover(g, true)}<div><p>${esc(mine ? T.topMine : T.top)}</p><h1>${esc(g.name)}</h1>${stories(r, 34, 5, 3)}<div class="gd-ac-go"><a href="${link(g)}">${esc(T.store)}</a><a href="${location.origin}/app/${g.id}">${esc(T.hub)}</a></div></div>`;
+      if (still) return;
       s.classList.remove('gd-in');
       void s.offsetWidth;
       s.classList.add('gd-in');
@@ -888,13 +941,14 @@
       };
       if (p) wear(p); else picture(g).then(wear);
     };
-    const stage = () => {
+    const stage = same => {
       const from = Date.now() / 1000 - WEEK - 43200;
       scenes = byGame(flat([...days.values()].filter(d => d.ts >= from).flatMap(d => d.evs)).filter(x => SAYS[x.k] || EXTRA[x.k] || x.k === 'ach')).filter(r => r.g.hero && r.g.poster && fine(r.g)).slice(0, 5);
       box.classList.toggle('gd-bare', !scenes.length);
       if (!scenes.length) return null;
       q('.gd-ac-next').innerHTML = scenes.length > 1 ? scenes.map(r => `<div><button data-app="${r.g.id}" aria-pressed="false" title="${esc(r.g.name)}" aria-label="${esc(r.g.name)}">${img(r.g.poster, true)}</button>${mine ? '' : faces(r.men, 22, 3)}</div>`).join('') : '';
-      return show(scenes[0]);
+      // the week has come in, and the same game leads it: its picture stays, its people are told anew
+      return show(scenes[0], scenes[0].g.id === same);
     };
 
     // ── who is in a game, who is online ──
@@ -935,6 +989,7 @@
     };
     const open = (e, from, talk) => {
       if (!e || !e.block || sheet) return;
+      wake(e.block);
       const over = document.createElement('div'), seat = document.createComment('gd');
       over.className = 'gd-ac-sheet';
       over.innerHTML = `<div role="dialog" aria-modal="true" aria-label="${esc((e.who[0] || {}).name || T.open)}" tabindex="-1"><button class="gd-ac-shut" aria-label="${esc(T.close)}" title="${esc(T.close)}">${icon('shut')}</button></div>`;
@@ -962,8 +1017,19 @@
       clearTimeout(due);
       due = setTimeout(async () => {
         if (!box || busy || sheet) return;
-        if (read()) { await equip(); const y = scrollY; draw(); scrollTo(0, y); } else recount(box.querySelectorAll('.gd-ac-acts'));
+        const news = read();
+        if (news.length) { await equip(); if (box) redo(news); } else recount(box.querySelectorAll('.gd-ac-acts'));
       }, 150);
+    };
+    // Steam's script brings a post's comments into view once the post is rated. Under the theme's
+    // page they lie folded at the page's foot, so each rating threw the page down there, and older
+    // days came in after it. In the sheet they are in sight, and the sheet scrolls by itself.
+    const steamsScroll = window.ScrollToIfNotInView;
+    window.ScrollToIfNotInView = function (what, ...how) {
+      const e = typeof what === 'string' ? document.getElementById(what) : what && what.jquery ? what[0] : what;
+      if (box && e && e.closest && e.closest('#ModalContentContainer')) return undefined;
+      if (box && sheet && e && sheet.over.contains(e)) { e.scrollIntoView({ block: 'nearest' }); return undefined; }
+      return steamsScroll ? steamsScroll.call(this, what, ...how) : undefined;
     };
 
     // ── the frame ──
@@ -1001,7 +1067,7 @@
         const e = evs[+(b.dataset.ev || (b.closest('[data-ev]') || { dataset: {} }).dataset.ev)];
         if (b.dataset.do === 'rate') {
           const steams = e.block.querySelector('[id^="vote_up_"], [id^="RecommendationVoteUpBtn"]');
-          if (steams && b.getAttribute('aria-pressed') !== 'true') steams.click();
+          if (steams && b.getAttribute('aria-pressed') !== 'true') { wake(e.block); pause(0).then(() => steams.click()); }
         } else if (b.dataset.do) open(e, b, b.dataset.do === 'talk');
         else if (b.dataset.app) { const r = scenes.find(x => x.g.id === b.dataset.app); if (r && r.g.id !== shown) show(r); }
         else if (b.dataset.kind != null) { only = b.dataset.kind; dry = 0; draw(); near(); const k = q(`.gd-ac-kinds [data-kind="${only}"]`); if (k) k.focus({ preventScroll: true }); }
@@ -1042,9 +1108,13 @@
       root.classList.remove('gd-feed-wait', 'gd-feed');
       root.style.removeProperty('--gd-accent');
       root.style.removeProperty('--gd-accent-ink');
-      if (next) { window.g_BlotterNextLoadURL = next; addEventListener('scroll', window.Blotter_InfiniteScrollingCheckForMoreContent); }
+      // Steam's list has none of the days that sleep: it goes on from where it stood
+      if (origin) { window.g_BlotterNextLoadURL = origin; addEventListener('scroll', window.Blotter_InfiniteScrollingCheckForMoreContent); }
     };
-    const waiting = setTimeout(giveUp, 6000);
+    // Twelve looks, half a second apart, and not six seconds by the clock: Steam's own start of a
+    // long first day can hold the page for longer than that, and nothing is wrong with it then.
+    let looks = 0;
+    const waiting = setInterval(() => { if (++looks > 12) { clearInterval(waiting); giveUp(); } }, 500);
     const sheetReady = new Promise((done, fail) => {
       let n = 0;
       const add = () => {
@@ -1070,13 +1140,15 @@
       hold();
       read();
       const oldest = Math.min(...days.keys(), Date.now() / 1000), left = Math.min(7, Math.round((oldest - (Date.now() / 1000 - WEEK)) / 86400));
+      let week = null;
       if (left > 0 && next) {
         busy = true;
-        const week = older(left).catch(() => {}).then(() => { busy = false; });
-        await Promise.race([week, pause(3000)]);
-        // the days that are late join the page when they come
-        if (busy) week.then(async () => { for (let i = 0; i < 40 && !box && !late; i++) await pause(100); if (box && read()) { await equip(); draw(); } });
+        // each day that comes after the page has been drawn joins it, and the scene once all have
+        const join = async () => { const news = read(); await equip(); if (box && news.length) { if (view === 'day') near(); else draw(); pills(); } };
+        week = older(left, () => { if (box) join().catch(() => {}); }).catch(() => {}).then(() => { busy = false; });
+        await Promise.race([week, pause(1500)]);
       }
+      const whole = !busy;
       read();
       await Promise.all([equip(), sheetReady]);
       if (late) return;
@@ -1088,7 +1160,7 @@
       if (form) q('.gd-ac-post').append(form); else q('.gd-ac-post').remove();
       root.classList.add('gd-feed');
       root.classList.remove('gd-feed-wait');
-      clearTimeout(waiting);
+      clearInterval(waiting);
       listen();
       pack();
       const first = stage();
@@ -1096,7 +1168,16 @@
       live().catch(() => {});
       await first;
       near();
-    })().catch(() => { clearTimeout(waiting); giveUp(); });
+      if (whole) return;
+      await week;
+      read();
+      await equip();
+      if (!box) return;
+      const top = shown, chosen = scenes[0] && shown !== scenes[0].g.id;
+      if (chosen) { foot(); near(); return; }
+      stage(top);
+      if (view === 'day') { foot(); near(); } else draw();
+    })().catch(() => { clearInterval(waiting); giveUp(); });
   };
   // ── end of the Activity page ──
 
@@ -1877,6 +1958,9 @@
   if (/(^|\.)steamcommunity\.com$/.test(location.hostname)) { activity(); community(); return; }
   const webHost = /(^|\.)steampowered\.com$/.test(location.hostname);
   if (webHost) {
+    // «Store: game page → Steam» (css/options/app-steam.css): a game's page keeps Steam's layout,
+    // in the theme's colours, over the game's art out of focus
+    const plainApp = () => getComputedStyle(root).getPropertyValue('--gd-app-page').trim() === 'steam';
     // css/webkit.css reaches every web page (Steam-WebKit); its rules wait for this class.
     // A URL patch was tried and missed pages that redirect (/wishlist/ → /wishlist/id/…,
     // /replay/ → /replay/<id>/…). Checkout, help and login pages stay Steam's own.
@@ -3884,7 +3968,7 @@
         else if (ready('front') || !front.wanted()) front.tick();   // css/store/front.css holds its look
         if (page !== 'search') cat.stop();
         else if (ready('search') || !cat.wanted()) cat.tick();   // css/store/search.css holds its look
-        if (page === 'app' && ready('app')) { gamePage.tick(); gameParts.tick(); }
+        if (page === 'app' && ready('app') && !plainApp()) { gamePage.tick(); gameParts.tick(); }
         else { gamePage.stop(); gameParts.stop(); }
         fitFooter();
       };
@@ -3951,11 +4035,12 @@
         // with none of its own (most DLC) keeps Steam's top. The cover and the logo come in once
         // they have loaded; a logo that does not load leaves the plain one to try.
         const hero = new Image();
-        hero.onload = () => root.classList.add('gd-app-art');
+        hero.onload = () => { if (!plainApp()) root.classList.add('gd-app-art'); };
         hero.onerror = () => root.classList.add('gd-app-bare');
         hero.src = art.hero;
         const cover = new Image();
         cover.onload = () => {
+          if (plainApp()) return;
           root.style.setProperty('--gd-app-capsule', `url("${art.capsule}")`);
           root.classList.add('gd-app-cover');
         };
@@ -3966,6 +4051,7 @@
           const logo = new Image();
           if (!plain) logo.crossOrigin = 'anonymous';
           const wear = (u, ratio) => {
+            if (plainApp()) return;
             root.style.setProperty('--gd-app-logo', `url("${u}")`);
             if (ratio > 0) root.style.setProperty('--gd-app-logo-ratio', String(Math.round(ratio * 1000) / 1000));
             root.classList.add('gd-app-logo');

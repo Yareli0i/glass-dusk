@@ -1,7 +1,8 @@
 /* Glass Dusk — the forums' home: the games you play as tiles (their art comes from js/dusk.js,
    --gd-art), Steam's own forums in a list, the feature groups beside it. */
 
-html.DesktopUI:has(.discussions_page) {
+html.DesktopUI:has(.discussions_page) { --gd-on-talk: 1; }
+@container style(--gd-on-talk: 1) { html.DesktopUI:is(html, .discussions_page) {
 
 .discussions_page { background: none; }
 .grouppage_content_area { background: none; }
@@ -16,7 +17,7 @@ html.DesktopUI:has(.discussions_page) {
 .group_content .large_title { margin: 0 0 6px; color: var(--gd-ink); font: 300 34px/1.25 "Motiva Sans", Arial, sans-serif; }
 .steam_discussions_intro { max-width: 860px; margin: 0; color: var(--gd-ink-soft); font: 14.5px/1.55 "Motiva Sans", Arial, sans-serif; p { margin: 0 0 6px; } b { color: var(--gd-ink); } a { color: var(--gd-ink); } }
 .global_discussion_search_ctn { margin: 16px 0 0; padding: 0; background: none; }
-.discussionSearchTextContainer { display: flex; align-items: center; float: none; box-sizing: border-box; width: min(100%, 460px); height: 42px; margin: 0; padding: 0 16px; border: 0; border-radius: 999px; background: var(--gd-field); }
+.discussionSearchTextContainer { display: flex; align-items: center; float: none; box-sizing: border-box; width: min(100%, 460px); height: 42px; margin: 0; padding: 0 16px; border: 0; border-radius: var(--gd-r-pill, 999px); background: var(--gd-field); }
 .discussionSearchTextContainer::before { display: none; }
 input.discussionSearchText.searchText { position: static; flex: 1; width: auto; min-width: 0; height: auto; padding: 0; background: none !important; font-size: 14px !important; }
 .discussionSearchTextSubmitImg { position: static; order: 1; flex: none; float: none; margin: 0; border: 0; background: none; opacity: .7; }
@@ -98,7 +99,7 @@ input.discussionSearchText.searchText { position: static; flex: 1; width: auto; 
 .discussions_page #forum_list_games > .maincontent { padding: 24px 0 0; align-items: start; }
 .discussions_game_controls { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 26px; height: auto; margin: 0; padding: 0; background: none; }
 .discussions_game_browseoption { display: flex; align-items: center; gap: 12px; float: none; width: auto; height: auto; padding: 0; background: none; color: var(--gd-ink-soft); font: 14px/1.4 "Motiva Sans", Arial, sans-serif; }
-.quicklistselect { box-sizing: border-box; display: flex; align-items: center; float: none; width: auto; min-width: 210px; height: 38px; margin: 0; padding: 0 12px 0 18px; border: 0; border-radius: 999px; background: rgba(255, 255, 255, .1); &:hover { background: rgba(255, 255, 255, .16); } }
+.quicklistselect { box-sizing: border-box; display: flex; align-items: center; float: none; width: auto; min-width: 210px; height: 38px; margin: 0; padding: 0 12px 0 18px; border: 0; border-radius: var(--gd-r-pill, 999px); background: rgba(255, 255, 255, .1); &:hover { background: rgba(255, 255, 255, .16); } }
 #quicklistselect_active.option { flex: 1; box-sizing: border-box; width: auto; height: auto; padding: 0; background: none; color: var(--gd-ink); font: 500 14px/1.4 "Motiva Sans", Arial, sans-serif; text-transform: none; }
 #quicklistselect_arrow { position: static; float: none; }
 .quicklistselect_options .option { height: auto; padding: 7px 16px; border-radius: 9px; background: none; color: var(--gd-ink); font: 14px/1.4 "Motiva Sans", Arial, sans-serif; text-transform: none; &:hover { background: rgba(255, 255, 255, .1); } }
@@ -119,4 +120,4 @@ input.discussionSearchText.searchText { position: static; flex: 1; width: auto; 
 .forum_topic_lastpost, .forum_topic:hover .forum_topic_lastpost { color: var(--gd-ink-faint); font: 13px/48px "Motiva Sans", Arial, sans-serif; }
 .forum_topic_reply_count, .forum_topic_award_count { color: var(--gd-ink-soft); font: 14px/48px "Motiva Sans", Arial, sans-serif; }
 
-}
+} }

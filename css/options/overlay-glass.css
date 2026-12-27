@@ -63,17 +63,17 @@ body:is(.OverlayPopupBody, ._68Ebf3RFJvI-) .Screenshot img { border-radius: 10px
 html.gd-overlay .Toolbar {
   background: rgba(12, 14, 24, .76) !important;
   border: 1px solid rgba(255, 255, 255, .12) !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   box-shadow: 0 20px 50px -20px rgba(0, 0, 0, .7) !important;
 }
-html.gd-overlay .Toolbar .ToolbarButton { border-radius: 999px !important; transition: background .15s ease, color .15s ease; }
+html.gd-overlay .Toolbar .ToolbarButton { border-radius: var(--gd-r-pill, 999px) !important; transition: background .15s ease, color .15s ease; }
 html.gd-overlay .Toolbar .ToolbarButton:hover { background: rgba(255, 255, 255, .09) !important; }
 /* a darker cut of the accent: the overlay comes out brighter on screen than its CSS,
    and a light fill lost the white icon */
 html.gd-overlay .Toolbar .Toggled {
   background: color-mix(in srgb, var(--gd-accent, var(--gd-house, #5e90e4)) 72%, #000) !important;
   color: #fff !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   box-shadow: 0 8px 22px -8px var(--gd-accent, var(--gd-house, #5e90e4)) !important;
 }
 /* Settings → In Game → "Show toolbar as list view": the toolbar is a column of buttons with their

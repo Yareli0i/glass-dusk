@@ -35,7 +35,7 @@
 #points_shop_root a > button.Focusable {
   background: var(--gd-field) !important;
   border: 0 !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   color: var(--gd-ink) !important;
 }
 

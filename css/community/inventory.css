@@ -2,7 +2,8 @@
    the right. The grid keeps Steam's 104 px step and its 520 px page: its script turns pages by
    that measure. Trade offers and the inventory's history are below. */
 
-html.DesktopUI:has(body.inventory_page) {
+html.DesktopUI:has(body.inventory_page) { --gd-on-inventory: 1; }
+@container style(--gd-on-inventory: 1) { html.DesktopUI:is(html, body.inventory_page) {
 
 .pagecontent { padding-bottom: 40px; }
 #BG_bottom { width: var(--gd-com-wide); background: none; }
@@ -52,7 +53,7 @@ html.DesktopUI:has(body.inventory_page) {
 .filter_ctn { gap: 12px; margin: 0 0 14px; padding: 0; overflow: visible; }
 .filter_label { flex: none; color: var(--gd-ink-faint); font-size: 13.5px; }
 .filter_control_ctn { flex: 0 1 420px; }
-input.filter_search_box { height: 36px; padding: 0 16px; border: 0 !important; border-radius: 999px; background: var(--gd-field); box-shadow: none; color: var(--gd-ink); font-size: 14px; }
+input.filter_search_box { height: 36px; padding: 0 16px; border: 0 !important; border-radius: var(--gd-r-pill, 999px); background: var(--gd-field); box-shadow: none; color: var(--gd-ink); font-size: 14px; }
 #filter_clear_btn { top: 10px; right: 12px; }
 .filter_tag_button { > span { line-height: 34px; padding: 0 16px; font-size: 13.5px; } }
 .filter_tag_options { margin: 0 0 14px; padding: 16px 18px 6px; border: 0 !important; border-radius: 16px; background: rgba(255, 255, 255, .05); }
@@ -83,14 +84,14 @@ input.filter_search_box { height: 36px; padding: 0 16px; border: 0 !important; b
 /* the stickers and charms on an item, each a link */
 .inventory_page_right a > div[style*="--background"] { border-radius: 14px; background: rgba(255, 255, 255, .055); &:hover { background: rgba(255, 255, 255, .11); } }
 /* "On Market", over the picture's corner */
-.inventory_page_right div[style*="absolute"][style*="bottom: 0"] > div > div { border-color: transparent; border-radius: 999px; background-color: var(--gd-accent); color: var(--gd-accent-ink); }
+.inventory_page_right div[style*="absolute"][style*="bottom: 0"] > div > div { border-color: transparent; border-radius: var(--gd-r-pill, 999px); background-color: var(--gd-accent); color: var(--gd-accent-ink); }
 .inventory_page_right h1 > span { --text-color: var(--gd-ink) !important; font-weight: 500; }
 .inventory_page_right img { border-radius: 12px; }
-.inventory_page_right :is(a, button)[style*="fit-content"] { height: 32px; padding: 0 16px; border-radius: 999px; background: rgba(255, 255, 255, .1); color: var(--gd-ink); line-height: 32px; &:hover { background: rgba(255, 255, 255, .2); } }
+.inventory_page_right :is(a, button)[style*="fit-content"] { height: 32px; padding: 0 16px; border-radius: var(--gd-r-pill, 999px); background: rgba(255, 255, 255, .1); color: var(--gd-ink); line-height: 32px; &:hover { background: rgba(255, 255, 255, .2); } }
 
 .inventory_load_error { border: 0; border-radius: 16px; background: rgba(214, 73, 73, .16); color: var(--gd-ink); }
 .listed_item_help_link_ctn, .provisional_item_help_link_ctn, .provisional_trades_hl, .missing_items_in_escrow { border-radius: 16px; background: rgba(227, 182, 85, .16); color: var(--gd-ink); }
 .pending_gift { border: 0; border-radius: 18px; background-color: rgba(255, 255, 255, .06); .content { background: none; box-shadow: none; } }
 #tabcontent_pendinggifts.no_pending_gifts { border: 0; border-radius: 22px; background: var(--gd-com-glass); }
 
-}
+} }

@@ -38,7 +38,7 @@
   display: inline-block;
   padding: 0 12px !important;
   background: var(--gd-field) !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   color: var(--gd-ink) !important;
   line-height: 24px !important;
 }
@@ -65,12 +65,12 @@
 [data-gd-rv-card] { border-radius: var(--gd-r-md) !important; }      /* a review card */
 .review_ctn .DialogButton {
   background-color: var(--gd-field) !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   color: var(--gd-ink) !important;
 }
 .review_ctn .DialogButton:hover { background-color: rgba(255, 255, 255, .16) !important; }
 .review_ctn .DialogButton > div { color: var(--gd-ink-soft) !important; }
-[data-gd-rv-chip] { border-radius: 999px !important; }                 /* the active-filter chip */
+[data-gd-rv-chip] { border-radius: var(--gd-r-pill, 999px) !important; }                 /* the active-filter chip */
 .review_ctn hr { border-color: rgba(255, 255, 255, .08) !important; }
 /* the navy fade over a long review, just above "Read more" */
 [data-gd-rv-fade] { background-image: none !important; }
@@ -97,7 +97,7 @@
   display: inline-block;
   padding: 0 18px;
   background: var(--gd-field);
-  border-radius: 999px;
+  border-radius: var(--gd-r-pill, 999px);
   color: var(--gd-ink) !important;
   line-height: 34px;
 }
@@ -124,7 +124,7 @@ div.vaporlens[class] {
 div.vaporlens[class] .header > a,
 div.vaporlens[class] .header > button {
   background: var(--gd-field) !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   color: var(--gd-ink) !important;
 }
 
@@ -156,7 +156,7 @@ div.vaporlens[class] .header > button {
 .gd-rb-of { font-size: 12px; color: var(--gd-ink-faint); }
 .gd-rb-meter { position: relative; height: 8px; margin: 16px 0 0; border-radius: 999px; background: rgba(224, 122, 106, .5); overflow: hidden; }
 .gd-rb-meter.gd-thin { height: 5px; margin: 7px 0 0; }
-.gd-rb-fill { position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: linear-gradient(90deg, var(--gd-accent), var(--gd-accent-2, var(--gd-accent))); }
+.gd-rb-fill { position: absolute; inset: 0 auto 0 0; border-radius: var(--gd-r-pill, 999px); background: linear-gradient(90deg, var(--gd-accent), var(--gd-accent-2, var(--gd-accent))); }
 .gd-rb-row { margin-top: 18px; font-size: 13px; }
 .gd-rb-b { font-weight: 500; color: var(--gd-ink); font-variant-numeric: tabular-nums; }
 .gd-rb-all { margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, .07); font-size: 12px; color: var(--gd-ink-faint); }

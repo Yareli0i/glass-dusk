@@ -64,7 +64,7 @@ html.DesktopUI:not(.in_modal) {
   margin: 0;
   padding: 0 18px;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--gd-r-pill, 999px);
   background: none;
   color: var(--gd-ink-soft);
   font: 500 14px/36px "Motiva Sans", Arial, sans-serif;
@@ -80,13 +80,13 @@ html.DesktopUI:not(.in_modal) {
 .apphub_SectionFilter { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; width: var(--gd-com-wide); max-width: none; height: auto; margin: 0 auto; padding: 18px 0 0; background: none; > div[style*="clear"] { display: none; } }
 .apphub_HomeHeaderContent .apphub_SectionFilter { width: auto; }
 .apphub_SectionFilterLabel { float: none; margin: 0; padding: 0; color: var(--gd-ink-faint); font: 13.5px/1.4 "Motiva Sans", Arial, sans-serif; text-transform: none; }
-.apphub_SectionFilter .filterselect { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; float: none; box-sizing: border-box; width: auto; min-width: 190px; height: 38px; margin: 0; padding: 0 14px 0 18px; border: 0; border-radius: 999px; background: rgba(38, 42, 58, .82); box-shadow: none; cursor: pointer; transition: background .16s ease; &:hover { background: rgba(62, 67, 90, .92); } .option { float: none; width: auto; height: auto; padding: 0; background: none; color: var(--gd-ink); font: 14px/1.4 "Motiva Sans", Arial, sans-serif; text-transform: none; } .filterselect_subtext { color: var(--gd-ink-faint); font-size: 13px; } }
+.apphub_SectionFilter .filterselect { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; float: none; box-sizing: border-box; width: auto; min-width: 190px; height: 38px; margin: 0; padding: 0 14px 0 18px; border: 0; border-radius: var(--gd-r-pill, 999px); background: rgba(38, 42, 58, .82); box-shadow: none; cursor: pointer; transition: background .16s ease; &:hover { background: rgba(62, 67, 90, .92); } .option { float: none; width: auto; height: auto; padding: 0; background: none; color: var(--gd-ink); font: 14px/1.4 "Motiva Sans", Arial, sans-serif; text-transform: none; } .filterselect_subtext { color: var(--gd-ink-faint); font-size: 13px; } }
 .apphub_SectionFilter .filterselect > :is(#filterselect_arrow, .filterselect_arrow) { float: none; flex: none; opacity: .8; }
 
 .apphub_SectionFilter > div:not([class], [style*="flex"]) { display: none; }
 .apphub_SectionFilter :is(.apphub_MostPopularLink, .apphub_MostPopularLink a, .apphub_FollowGameTooltip) { float: none; color: var(--gd-ink-faint); font: 13px/1.4 "Motiva Sans", Arial, sans-serif; }
 .apphub_SectionFilter > div[style*="flex"] { align-items: center; gap: 10px; }
-.apphub_SectionFilter .appHubSearchContainer { box-sizing: border-box; float: none; width: 280px; height: 38px; margin: 0; padding: 0 14px 0 18px; border: 0; border-radius: 999px; background: rgba(38, 42, 58, .82); .appHubSearchTextForm { width: 100%; height: 100%; align-items: center; } .appHubSearchTextInput { flex: 1; min-width: 0; height: auto; padding: 0; border: 0; outline: 0; background: none !important; color: var(--gd-ink); font: 14px/1.4 "Motiva Sans", Arial, sans-serif; } img { opacity: .7; } &:focus-within { box-shadow: 0 0 0 2px var(--gd-accent); } }
+.apphub_SectionFilter .appHubSearchContainer { box-sizing: border-box; float: none; width: 280px; height: 38px; margin: 0; padding: 0 14px 0 18px; border: 0; border-radius: var(--gd-r-pill, 999px); background: rgba(38, 42, 58, .82); .appHubSearchTextForm { width: 100%; height: 100%; align-items: center; } .appHubSearchTextInput { flex: 1; min-width: 0; height: auto; padding: 0; border: 0; outline: 0; background: none !important; color: var(--gd-ink); font: 14px/1.4 "Motiva Sans", Arial, sans-serif; } img { opacity: .7; } &:focus-within { box-shadow: 0 0 0 2px var(--gd-accent); } }
 .apphub_SectionFilter .learnMore { float: none; width: auto; margin: 0 0 0 auto; padding: 0; > a { display: block; } }
 
 /* the hub's first page: your friends who play, how many are in the game, its other places */

@@ -226,7 +226,7 @@ body.DesktopUI .contextMenuContents > .contextMenuItem.contextMenuItem:last-chil
 .AllNotificationsButton {
   background: var(--gd-field) !important;
   border: 0 !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   color: var(--gd-ink) !important;
 }
 
@@ -336,12 +336,12 @@ body.ModalDialogBody .Field { background: var(--gd-soft) !important; border-radi
 .DialogButton.Secondary {
   background: var(--gd-field) !important;
   border: none !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   color: var(--gd-ink) !important;
 }
 .DialogButton._DialogLayout:hover { background: rgba(255, 255, 255, .14) !important; }
 /* the tall tiles on Settings → Account are buttons too; a pill that high is a blob */
-.DialogButton.FatButton { border-radius: var(--gd-r-md, 12px) !important; }
+.DialogButton.FatButton { border-radius: min(var(--gd-r-md, 12px), var(--gd-r-pill, 999px)) !important; }
 .DialogButton.Primary {
   background: var(--gd-accent-fill) !important;
   color: var(--gd-accent-ink, #fff) !important;
@@ -352,7 +352,7 @@ body.ModalDialogBody .Field { background: var(--gd-soft) !important; border-radi
 .DialogInput_Wrapper.Panel {
   background: var(--gd-field) !important;
   border: none !important;
-  border-radius: 10px !important;
+  border-radius: min(10px, var(--gd-r-pill, 999px)) !important;
   color: var(--gd-ink) !important;
 }
 /* A drop-down is one field. Steam paints its text and its arrow apart, each with corners of its
@@ -393,7 +393,7 @@ body.DesktopUI .Shared_Radio_Group {
   border-radius: 10px !important;
   overflow: hidden;
 }
-body.DesktopUI .Shared_Radio_Group .RadioButton { background: transparent !important; border-radius: 8px !important; }
+body.DesktopUI .Shared_Radio_Group .RadioButton { background: transparent !important; border-radius: min(8px, var(--gd-r-pill, 999px)) !important; }
 body.DesktopUI .Shared_Radio_Group .RadioButton::before { background: transparent !important; }
 body.DesktopUI .Shared_Radio_Group .RadioButton:hover { background: var(--gd-hover) !important; }
 body.DesktopUI .Shared_Radio_Group .RadioButton.Active,
@@ -418,11 +418,11 @@ body.ModalDialogBody .BlueHighlight { color: color-mix(in srgb, var(--gd-accent,
 body.ModalDialogBody :is(.FieldDescription, .SectionTopLine) a:hover { color: var(--gd-ink) !important; }
 /* Settings → Storage: a drive's bar, the dot for free space and the button beside the bar were
    Steam's slate, the button a square */
-body.ModalDialogBody .DriveUsageIndicator { background: var(--gd-field) !important; border-radius: 999px !important; }
+body.ModalDialogBody .DriveUsageIndicator { background: var(--gd-field) !important; border-radius: var(--gd-r-pill, 999px) !important; }
 body.ModalDialogBody .DriveUsageDot.DriveUsageFreeSpace { background: rgba(255, 255, 255, .22) !important; }
 body.ModalDialogBody .DriveSettingsButton {
   background: var(--gd-field) !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   transition: background .12s ease;
 }
 body.ModalDialogBody .DriveSettingsButton:hover { background: rgba(255, 255, 255, .14) !important; }
@@ -432,7 +432,7 @@ body.ModalDialogBody .MicrophoneTest .ProgressBar { background: var(--gd-field) 
 body.ModalDialogBody .FamilyMemberStatus .MeBadge {
   background: var(--gd-accent, var(--gd-house)) !important;
   color: var(--gd-accent-ink, #fff) !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
 }
 /* tables in a game's Properties window: beta branches, DLC */
 body.ModalDialogBody .BetaHeaderRow,
@@ -467,15 +467,15 @@ input[type=checkbox] { accent-color: var(--gd-accent, var(--gd-house)); }
 .LaunchOptionDialog .PlayButton {
   background: var(--gd-accent, var(--gd-house)) !important;
   color: var(--gd-accent-ink, #fff) !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
 }
-.LaunchOptionDialog .CancelButton { border-radius: 999px !important; }
+.LaunchOptionDialog .CancelButton { border-radius: var(--gd-r-pill, 999px) !important; }
 /* the tick in a checked box is Steam's blue */
 body.DesktopUI .DialogCheckbox.Active svg,
 body.DesktopUI .DialogCheckbox.Active svg * { fill: var(--gd-accent, var(--gd-house)) !important; }
 
 /* Steam's newer button component and the tiles in Recordings & Screenshots */
-body.DesktopUI .ButtonBox.Secondary { background: var(--gd-field) !important; border-radius: 8px !important; }
+body.DesktopUI .ButtonBox.Secondary { background: var(--gd-field) !important; border-radius: min(8px, var(--gd-r-pill, 999px)) !important; }
 body.DesktopUI .ButtonBox.Secondary:hover { background: rgba(255, 255, 255, .14) !important; }
 body.DesktopUI .ButtonBox.Secondary.Active,
 body.DesktopUI .ButtonBox.Secondary.Active:hover {
@@ -592,7 +592,7 @@ body.fullheight #popup_target.popup_chat_frame,
 .socialSearchContainer { background: transparent !important; }
 .friendSearchInput {
   background: var(--gd-field) !important;
-  border-radius: 10px !important;
+  border-radius: min(10px, var(--gd-r-pill, 999px)) !important;
   color: var(--gd-ink) !important;
 }
 .friend,
@@ -654,7 +654,7 @@ body .ChatTabs .ChatTab:not(.Active):hover { background: var(--gd-hover) !import
   background: var(--gd-field) !important;
   background-clip: padding-box !important;   /* the transparent border keeps a hair of air between neighbours */
   border-color: transparent !important;
-  border-radius: 12px !important;
+  border-radius: min(12px, var(--gd-r-pill, 999px)) !important;
   color: var(--gd-ink-soft) !important;
 }
 .chatSubmitButton:not(.EmoticonPickerButton):not(.EmbedButton):not(.disabled) {
@@ -739,7 +739,7 @@ body .ChatTabs .ChatTab:not(.Active):hover { background: var(--gd-hover) !import
 .friendGroup .groupCount {
   margin-left: 8px;
   padding: 0 7px;
-  border-radius: 999px;
+  border-radius: var(--gd-r-pill, 999px);
   background: rgba(255, 255, 255, .08);
   color: var(--gd-ink-soft) !important;
   font-size: 11px !important;
@@ -786,7 +786,7 @@ body .ChatTabs .ChatTab.Active { background: color-mix(in srgb, var(--gd-accent,
 /* "scroll to bottom", amber when something new is waiting below: a pill, the accent for new */
 .ScrollToBottomButton > span {
   background: rgba(16, 19, 30, .94) !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   box-shadow: 0 0 0 1px var(--gd-line), 0 10px 24px -10px rgba(0, 0, 0, .8) !important;
   color: var(--gd-ink-soft) !important;
 }
@@ -981,7 +981,7 @@ body .ChatTabs .ChatTab.Active { background: color-mix(in srgb, var(--gd-accent,
   border-radius: 999px;
   overflow: hidden;
 }
-&[data-gd-login] .StatusThrobber .Percent { background: var(--gd-accent, var(--gd-house)) !important; border-radius: 999px; }
+&[data-gd-login] .StatusThrobber .Percent { background: var(--gd-accent, var(--gd-house)) !important; border-radius: var(--gd-r-pill, 999px); }
 &[data-gd-login] .StatusThrobber .UserContainer .Avatar img { border-radius: 8px; }
 
 }   /* :where(:root:not(.MillenniumWindow_SteamBrowser)) */

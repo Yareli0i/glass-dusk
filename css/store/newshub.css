@@ -70,7 +70,7 @@
 }
 [data-gd-event-calendar] > div > .Panel > div:nth-child(3) > div:nth-child(2) > div:first-child > .Panel:nth-child(4) :is(.Panel[role=button], a.Focusable > div) {
   background: var(--gd-field) !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
 }
 
 /* the News Hub: the curators it suggests (a maroon band; the one block of the feed that is not a

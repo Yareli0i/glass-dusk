@@ -2,9 +2,9 @@
    was cut for (652 and 288 pixels) and every showcase stay exactly where they are. The theme only
    changes what the panels are made of; the owner's profile colour stays in them as a tint. */
 
-html.DesktopUI:has(body.profile_page) {
+html.DesktopUI:has(body.profile_page) { --gd-on-profile: 1; --gd-pr-glass: color-mix(in srgb, var(--gd-pr-tint, transparent) 14%, rgba(16, 18, 29, .74)); }
+@container style(--gd-on-profile: 1) { html.DesktopUI:is(html, body.profile_page) {
 
---gd-pr-glass: color-mix(in srgb, var(--gd-pr-tint, transparent) 14%, rgba(16, 18, 29, .74));
 
 body.profile_page { font: 14px/1.5 "Motiva Sans", Arial, sans-serif; color: var(--gd-ink-soft); }
 /* without a background of its own the page stands on the theme's ground, like the others */
@@ -42,7 +42,7 @@ div.profile_page.has_profile_background::before { content: ''; position: absolut
 .profile_header_actions { gap: 8px; }
 /* a word of Valve's about its people: as tall as Steam has it */
 .profile_header_valve_employee { box-sizing: border-box; height: 63px; overflow: hidden; border-radius: 14px; .profile_header_valve_employee_desc { padding-block: 6px; font-size: 12px; line-height: 16px; } }
-.btn_profile_action { height: 36px; border: 0; border-radius: 999px; background: rgba(255, 255, 255, .1) !important; color: var(--gd-ink) !important; > span { height: 36px; padding: 0 17px; border: 0; background: none !important; font: 500 14px/36px "Motiva Sans", Arial, sans-serif; } &:hover { background: rgba(255, 255, 255, .18) !important; } }
+.btn_profile_action { height: 36px; border: 0; border-radius: var(--gd-r-pill, 999px); background: rgba(255, 255, 255, .1) !important; color: var(--gd-ink) !important; > span { height: 36px; padding: 0 17px; border: 0; background: none !important; font: 500 14px/36px "Motiva Sans", Arial, sans-serif; } &:hover { background: rgba(255, 255, 255, .18) !important; } }
 
 /* ═══════════════ the panels ═══════════════ */
 
@@ -117,4 +117,4 @@ div.profile_page.has_profile_background::before { content: ''; position: absolut
 
 .profile_comment_area { box-sizing: border-box; margin-top: 0; padding: 16px 20px 10px; }
 
-}
+} }

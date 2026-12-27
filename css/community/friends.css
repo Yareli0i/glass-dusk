@@ -2,7 +2,8 @@
    games, people from recent matches, "add a friend". Steam's markup and its own script: only
    the look and the grid are ours. */
 
-html.DesktopUI:has(.friends_container) {
+html.DesktopUI:has(.friends_container) { --gd-on-friends: 1; }
+@container style(--gd-on-friends: 1) { html.DesktopUI:is(html, .friends_container) {
 
 .pagecontent { max-width: none; }
 .friends_container { display: grid; grid-template-columns: 264px minmax(0, 1fr); gap: 28px; align-items: start; width: var(--gd-com-wide); margin: 0 auto; font-weight: 400; }
@@ -29,7 +30,7 @@ html.DesktopUI:has(.friends_container) {
   a svg { display: none; }
   .count, .em_count { float: none; order: 2; font-size: 12.5px; font-variant-numeric: tabular-nums; }
   .count { color: inherit; opacity: .75; }
-  .em_count { min-width: 12px; padding: 2px 6px; border-radius: 999px; background: var(--gd-accent); color: var(--gd-accent-ink); text-align: center; }
+  .em_count { min-width: 12px; padding: 2px 6px; border-radius: var(--gd-r-pill, 999px); background: var(--gd-accent); color: var(--gd-accent-ink); text-align: center; }
   a.active .em_count { background: rgba(0, 0, 0, .28); }
 }
 
@@ -51,7 +52,7 @@ html.DesktopUI:has(.friends_container) {
   height: 40px;
   margin: 0;
   padding: 0 16px 0 40px;
-  border-radius: 999px;
+  border-radius: var(--gd-r-pill, 999px);
   background: var(--gd-field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a91a6' stroke-width='1.9' stroke-linecap='round'%3E%3Cpath d='M10.5 4a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13zM15.4 15.4 20 20'/%3E%3C/svg%3E") no-repeat 15px center / 17px;
   font-size: 14px;
 }
@@ -67,7 +68,7 @@ html.DesktopUI:has(.friends_container) {
   background: var(--gd-com-glass);
   box-shadow: var(--gd-com-line);
   .row { margin-top: 12px; color: var(--gd-ink-soft); font-size: 13.5px; }
-  .row > .selection_type { padding: 5px 12px; border-radius: 999px; background: rgba(255, 255, 255, .08); color: var(--gd-ink); font-size: 13px; text-transform: none; &:hover { background: rgba(255, 255, 255, .16); } }
+  .row > .selection_type { padding: 5px 12px; border-radius: var(--gd-r-pill, 999px); background: rgba(255, 255, 255, .08); color: var(--gd-ink); font-size: 13px; text-transform: none; &:hover { background: rgba(255, 255, 255, .16); } }
   .dimmed { color: var(--gd-ink-faint); }
 }
 
@@ -178,4 +179,4 @@ span.invite_action_txt { padding: 0 16px; }
 .copy_button { background: none; }
 :is(.search_results_none, .noCoplayHistory, #search_results_sentinvites_empty) { box-sizing: border-box; margin-top: 12px; padding: 40px 24px; border: 0; border-radius: 20px; background: var(--gd-com-glass); box-shadow: var(--gd-com-line); color: var(--gd-ink-soft); font-size: 15px; text-align: center; }
 
-}
+} }

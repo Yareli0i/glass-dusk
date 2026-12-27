@@ -131,14 +131,14 @@ body .steam-hunters-achievements-page .achievement-item .achievement-extra-info 
 body .steam-hunters-achievements-page .achievement-item .achievement-extra-info .achievement-tag,
 body .steam-hunters-achievements-page .achievement-item .achievement-extra-info .obtainability {
   background: var(--gd-field, rgba(255, 255, 255, .08)) !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
 }
 body .steam-hunters-achievements-page .achievement-item .achievement-extra-info .achievement-tag { color: var(--gd-ink, #eef1f8) !important; }
 
 /* its buttons: Collapse All, Clear Cache, Save Defaults, the cog */
 body .steam-hunters-achievements-page button {
   background-color: var(--gd-field, rgba(255, 255, 255, .08)) !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   color: var(--gd-ink, #eef1f8) !important;
 }
 body .steam-hunters-achievements-page button:hover,
@@ -199,7 +199,7 @@ body .steam-hunters-tooltip .__TextToolTip__ { background-color: #12151f !import
 .extension-main .content .name-and-version .compatibility-pill {
   background-image: linear-gradient(rgba(16, 19, 30, .55), rgba(16, 19, 30, .55)) !important;
   border-color: transparent !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   box-shadow: none !important;
   text-shadow: none !important;
 }
@@ -330,7 +330,7 @@ body .steam-hunters-tooltip .__TextToolTip__ { background-color: #12151f !import
 .cmdpal .cmdpal-mode {
   background: var(--cmdpal-accent) !important;
   color: var(--gd-accent-ink, #10131a) !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
 }
 
 /* ═══════════════ Friends Panel — Steam's friends list docked beside the library ═══════════════

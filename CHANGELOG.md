@@ -2,6 +2,19 @@
 
 Versions follow [semantic versioning](https://semver.org). The repository starts at 1.2.0. The two earlier versions were built before it existed, and they are described from the development notes.
 
+## 2.2.2 — 2026-12-27
+
+**Community**
+- The Activity page no longer stays blank and falls back to Steam's own for people with many friends (#54). It started up Steam's comments for every post of the week before it drew anything; now it is drawn within a second or two from what is there, the other days join it as they arrive, and a post's comments start up when you open or rate it.
+- *Rate up* on the Activity page leaves the page where it is, where it threw it to the bottom and loaded older days (from Discord).
+- Community pages answer changes many times faster: what makes a sheet keep to its kind of page had the browser work out the whole page's styles anew at every change. Hubs, badges, profiles, discussions, the community home and the store's search gain the most.
+
+**Store**
+- *Store: game page* (Library tab): *Steam* brings back Steam's own layout of a game's page in the theme's colours, as it was before 2.1 (from Discord).
+
+**Look**
+- *Buttons* (Look tab): *Sharper* or *Square* for Play, the tabs, the chips, the fields and the other buttons, and for the accent that lights under them (from Discord). *Corners* keeps to panels and covers.
+
 ## 2.2.1 — 2026-12-24
 
 **Community**

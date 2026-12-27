@@ -14,11 +14,11 @@
 [data-gd-sale-display] .SaleSectionCtn.library div:has(+ div > .LibraryAssetExpandedDisplay) a:has(> span) {
   background: var(--gd-field) !important;
   border: 0 !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
 }
 [data-gd-sale-display] .SaleSectionCtn.library button.Focusable[role=button] {
   background: var(--gd-field) !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   color: var(--gd-ink) !important;
 }
 [data-gd-sale-display] .SaleSectionCtn.library button.Focusable[role=button]:hover { background: rgba(255, 255, 255, .16) !important; }
@@ -32,7 +32,7 @@
 /* "Show more" under a shelf: a pale plate with black text */
 [data-gd-sale-display] .SaleSectionCtn > .Panel > div > button.Focusable:only-child {
   background: var(--gd-field) !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   color: var(--gd-ink) !important;
 }
 [data-gd-sale-display] .SaleSectionCtn > .Panel > div > button.Focusable:only-child:hover { background: rgba(255, 255, 255, .16) !important; }
@@ -46,7 +46,7 @@
 [data-gd-sale-display] .SaleSectionCtn.sale_item_browser > .Panel > div:nth-child(2) > div:nth-child(2) > div:first-child > div:first-child > div:nth-child(2) > a {
   background: var(--gd-field) !important;
   border: 0 !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
 }
 
 }   /* :where(html.gd-store) */

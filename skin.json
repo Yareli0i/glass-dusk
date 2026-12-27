@@ -2,7 +2,7 @@
   "name": "Glass Dusk",
   "description": "Smoked glass over the art of the game you have open: the client takes its accent colour from that art. Styles the library, store, menus, Big Picture and the in-game overlay.",
   "author": "Yareli",
-  "version": "2.2.1",
+  "version": "2.2.2",
   "tags": [
     "Dark",
     "Glass",
@@ -241,6 +241,30 @@
               ".*"
             ],
             "src": "css/options/radius-square.css"
+          }
+        }
+      }
+    },
+    "Buttons": {
+      "description": "Shape of Play, the tabs at the top, the chips, the fields and the other buttons, and of the accent that lights under them. Panels and covers follow Corners.",
+      "tab": "Look",
+      "default": "Round",
+      "values": {
+        "Round": {},
+        "Sharper": {
+          "TargetCss": {
+            "affects": [
+              ".*"
+            ],
+            "src": "css/options/buttons-sharp.css"
+          }
+        },
+        "Square": {
+          "TargetCss": {
+            "affects": [
+              ".*"
+            ],
+            "src": "css/options/buttons-square.css"
           }
         }
       }
@@ -737,6 +761,22 @@
               ".*"
             ],
             "src": "css/options/search-steam.css"
+          }
+        }
+      }
+    },
+    "Store: game page": {
+      "description": "A game's page in the store as the theme lays it out: the game's art with its poster and logo, a wide gallery, the facts on one card, the reviews by month and the requirements beside this PC. Steam is Steam's own layout in the theme's colours. Restart Steam after changing it.",
+      "tab": "Library",
+      "default": "Theme",
+      "values": {
+        "Theme": {},
+        "Steam": {
+          "TargetCss": {
+            "affects": [
+              ".*"
+            ],
+            "src": "css/options/app-steam.css"
           }
         }
       }

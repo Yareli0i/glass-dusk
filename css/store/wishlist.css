@@ -35,34 +35,34 @@
 &.gd-p-wishlist [data-rfd-draggable-id^="WishlistItem-"] > .Panel[role=button] > a[href*="/app/"] img { border-radius: 6px; }
 &.gd-p-wishlist [data-rfd-draggable-id^="WishlistItem-"] > .Panel[role=button] > div:nth-last-child(2) > div:last-child { background: none !important; }
 /* its buttons: "Add to Cart" is the action; the "+" of categories and "remove" are quiet */
-&.gd-p-wishlist [data-rfd-draggable-id^="WishlistItem-"] > .Panel[role=button] button[type=button] { border-radius: 999px !important; }
+&.gd-p-wishlist [data-rfd-draggable-id^="WishlistItem-"] > .Panel[role=button] button[type=button] { border-radius: var(--gd-r-pill, 999px) !important; }
 &.gd-p-wishlist [data-rfd-draggable-id^="WishlistItem-"] > .Panel[role=button] button[type=button] > span {
   background: var(--gd-accent) !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   color: var(--gd-accent-ink) !important;
 }
 /* "In Cart" in place of the button: a state, not an action */
 &.gd-p-wishlist [data-rfd-draggable-id^="WishlistItem-"] > .Panel[role=button] a[href*="/cart"] > span {
   background: var(--gd-field) !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   color: var(--gd-ink) !important;
 }
 &.gd-p-wishlist [data-rfd-draggable-id^="WishlistItem-"] > .Panel[role=button] button.Focusable:not([type]) {
   background: var(--gd-field) !important;
   border-color: transparent !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
 }
 &.gd-p-wishlist [data-rfd-draggable-id^="WishlistItem-"] > .Panel[role=button] button.Focusable:not([type]):hover { background: rgba(255, 255, 255, .16) !important; }
 /* the expanded view adds a row of tags (navy squares) and a green "Demo Available" */
 &.gd-p-wishlist [data-rfd-draggable-id^="WishlistItem-"] > .Panel[role=button] button:not([type]):not(.Focusable) {
   background: var(--gd-field) !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   color: var(--gd-ink-soft) !important;
 }
 &.gd-p-wishlist [data-rfd-draggable-id^="WishlistItem-"] > .Panel[role=button] button:not([type]):not(.Focusable):hover { background: rgba(255, 255, 255, .16) !important; color: var(--gd-ink) !important; }
 &.gd-p-wishlist [data-rfd-draggable-id^="WishlistItem-"] > .Panel[role=button] a[role=button][href="#"] {
   background: color-mix(in srgb, var(--gd-accent) 30%, transparent) !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   color: var(--gd-ink) !important;
 }
 
@@ -79,7 +79,7 @@
   height: 38px;
   box-sizing: border-box;
   padding: 3px;
-  border-radius: 999px;
+  border-radius: var(--gd-r-pill, 999px);
   background: var(--gd-field);
 }
 /* with no row of Steam's buttons to stand in: alone, at the right over the shelf */
@@ -93,7 +93,7 @@
   align-items: center;
   /* Motiva sits high in its line: pushed down 1px, as in Steam's own buttons (10px over, 8px under) */
   padding: 2px 14px 0;
-  border-radius: 999px;
+  border-radius: var(--gd-r-pill, 999px);
   font-size: 13px;
   color: var(--gd-ink-soft);
 }
@@ -166,7 +166,7 @@
 }
 .gd-shelf-info b { font-weight: 500; color: var(--gd-ink); }
 .gd-shelf-tags { display: flex; flex-wrap: wrap; gap: 4px; }
-.gd-shelf-tags > span { padding: 2px 8px; border-radius: 999px; background: var(--gd-field); font-size: 11px; }
+.gd-shelf-tags > span { padding: 2px 8px; border-radius: var(--gd-r-pill, 999px); background: var(--gd-field); font-size: 11px; }
 /* Steam's own Add to Cart / In Cart / remove of that game */
 .gd-shelf-acts { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 2px; pointer-events: auto; }
 .gd-shelf-acts:empty { display: none; }
@@ -174,7 +174,7 @@
   all: unset;
   cursor: pointer;
   padding: 4px 10px;
-  border-radius: 999px;
+  border-radius: var(--gd-r-pill, 999px);
   background: var(--gd-field);
   font-size: 12px;
   white-space: nowrap;

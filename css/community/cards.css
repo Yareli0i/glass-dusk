@@ -4,7 +4,8 @@
    (`hubCards`) says what a section holds (data-gd-cards) and what shape a picture is (--gd-r). The
    hub's first page is laid out in front.css. */
 
-html.DesktopUI:has(.apphub_HomeHeader):not(.gd-wall) {
+html.DesktopUI:has(.apphub_HomeHeader):not(.gd-wall) { --gd-on-cards: 1; }
+@container style(--gd-on-cards: 1) { html.DesktopUI:is(html, .apphub_HomeHeader):not(.gd-wall) {
 
 /* ═══════════════ a card ═══════════════ */
 
@@ -68,7 +69,7 @@ html.DesktopUI:has(.apphub_HomeHeader):not(.gd-wall) {
   .apphub_CardRightData { position: absolute; z-index: 1; right: 16px; bottom: 16px; display: flex; align-items: center; gap: 10px; margin: 0; padding: 0; float: none; > * { float: none; position: static; margin: 0; } }
   .apphub_CardContentAuthorBlock { margin-top: auto; padding-inline-end: 150px; }
   &.Broadcast_Card { max-width: none; .apphub_CardContentAuthorBlock { padding-inline-end: 16px; } }
-  .apphub_CardRatingButtons { position: absolute; z-index: 2; top: 10px; right: 10px; display: flex; gap: 4px; width: auto; margin: 0; padding: 4px; border-radius: 999px; background: rgba(16, 18, 29, .82); opacity: 0; transition: opacity .16s ease; > a { float: none; margin: 0; } }
+  .apphub_CardRatingButtons { position: absolute; z-index: 2; top: 10px; right: 10px; display: flex; gap: 4px; width: auto; margin: 0; padding: 4px; border-radius: var(--gd-r-pill, 999px); background: rgba(16, 18, 29, .82); opacity: 0; transition: opacity .16s ease; > a { float: none; margin: 0; } }
   &:is(:hover, :focus-within) .apphub_CardRatingButtons { opacity: 1; }
 }
 
@@ -113,7 +114,7 @@ html.DesktopUI:has(.apphub_HomeHeader):not(.gd-wall) {
 #guides_content_ctn { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; align-items: start; width: auto; margin: 18px 0 0; > div[style*="clear"] { display: none; } }
 #guides_content_ctn > .apphub_ContentGuides { grid-area: 1 / 1; float: none; width: auto; max-width: none; margin: 0; }
 #guides_content_ctn > #rightContents { grid-area: 1 / 2; float: none; width: auto; margin: 0; padding: 0; .sidebar { display: flex; flex-direction: column; gap: 14px; float: none; box-sizing: border-box; width: 100%; max-width: none; margin: 0; padding: 0; > * { flex: none; top: 0; margin: 0 !important; } } }
-#ig_bottom #rightContents .searchTextContainer { position: relative; top: auto; right: auto; display: flex; align-items: center; float: none; box-sizing: border-box; width: auto; max-width: none; height: 42px; margin: 0 0 14px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--gd-com-glass); box-shadow: var(--gd-com-line); .searchText { position: static; flex: 1; width: auto; min-width: 0; max-width: none; height: auto; padding: 0; border: 0; outline: 0; background: none !important; color: var(--gd-ink); font: 14px/1.4 "Motiva Sans", Arial, sans-serif; } .searchTextSubmitImg { position: static; float: none; margin: 0; opacity: .7; } &:focus-within { box-shadow: 0 0 0 2px var(--gd-accent); } }
+#ig_bottom #rightContents .searchTextContainer { position: relative; top: auto; right: auto; display: flex; align-items: center; float: none; box-sizing: border-box; width: auto; max-width: none; height: 42px; margin: 0 0 14px; padding: 0 16px; border: 0; border-radius: var(--gd-r-pill, 999px); background: var(--gd-com-glass); box-shadow: var(--gd-com-line); .searchText { position: static; flex: 1; width: auto; min-width: 0; max-width: none; height: auto; padding: 0; border: 0; outline: 0; background: none !important; color: var(--gd-ink); font: 14px/1.4 "Motiva Sans", Arial, sans-serif; } .searchTextSubmitImg { position: static; float: none; margin: 0; opacity: .7; } &:focus-within { box-shadow: 0 0 0 2px var(--gd-accent); } }
 #ig_bottom.apphub_Guides #rightContents .sidebar > .panel { box-sizing: border-box; width: auto; margin: 0 0 14px; padding: 18px 20px; border: 0; border-radius: 20px; background: var(--gd-com-glass); box-shadow: var(--gd-com-line); overflow: hidden; .rightSectionTopTitle { margin: 0; padding: 0 0 8px; color: var(--gd-ink-soft); font: 500 13px/1.5 "Motiva Sans", Arial, sans-serif; } .rightDetailsBlock { padding: 0; } .rightSectionDivider { display: none; } .content { padding: 10px 0 0; } }
 #ig_bottom.apphub_Guides #rightContents .guide_category_tags.collapsed { height: 56px; padding-block: 0; .guide_category_tags_title { line-height: 56px; } }
 .guide_category_tags_title { height: auto; padding: 0; color: var(--gd-ink); font: 500 14px/1.6 "Motiva Sans", Arial, sans-serif; text-transform: none; cursor: pointer; .rightSectionBrowseBarArrow { margin: 19px 0 0; } }
@@ -135,6 +136,6 @@ html.DesktopUI:has(.apphub_HomeHeader):not(.gd-wall) {
 .workshopItemCollectionContainer { width: auto; }
 .workshopItemCollection { gap: 16px; box-sizing: border-box; width: auto; margin: 0 -12px; padding: 12px; border: 0; border-radius: 16px; background: none; box-shadow: none; &:hover { background: rgba(255, 255, 255, .06); } .workshopItem, .workshopItemPreviewHolder, .workshopItemPreviewImage { display: block; flex: none; width: 74px; height: 74px; min-height: 0; margin: 0; } .workshopItemPreviewHolder { background: none; box-shadow: none; } .workshopItemPreviewImage { border: 0; border-radius: 14px; object-fit: cover; } .workshopItemDetails { flex: 1; width: auto; min-width: 0; margin: 0; } .workshopItemDetails > .hr, .workshopItemDetails hr { display: none; } .workshopItemTitle { margin: 0; color: var(--gd-ink); font: 500 15.5px/1.4 "Motiva Sans", Arial, sans-serif; } .workshopItemTitle, .workshopItemAuthorLine { border: 0; box-shadow: none; } .workshopItemAuthorLine { padding: 0; color: var(--gd-ink-faint); font: 13px/1.5 "Motiva Sans", Arial, sans-serif; } .workshopItemAuthorName { color: var(--gd-ink-soft); } .workshopItemShortDesc { max-width: 900px; max-height: 3.1em; margin: 0; padding: 4px 0 0; overflow: hidden; color: var(--gd-ink-soft); font: 13.5px/1.5 "Motiva Sans", Arial, sans-serif; white-space: normal; } }
 
-}
+} }
 
-@media (max-width: 1150px) { html.DesktopUI:has(.apphub_HomeHeader) { [data-gd-cards="news"] { grid-template-columns: repeat(2, minmax(0, 1fr)); } .category_blocks_ctn { grid-template-columns: repeat(2, minmax(0, 1fr)); } } }
+@media (max-width: 1150px) { @container style(--gd-on-cards: 1) { html.DesktopUI:is(html, .apphub_HomeHeader) { [data-gd-cards="news"] { grid-template-columns: repeat(2, minmax(0, 1fr)); } .category_blocks_ctn { grid-template-columns: repeat(2, minmax(0, 1fr)); } } } }

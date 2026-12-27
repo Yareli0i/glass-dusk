@@ -56,7 +56,7 @@ a.readmore_link { color: var(--gd-ink-soft); font: 500 13.5px/1.6 "Motiva Sans",
 .membercount.online .count { color: #7ec8f5; }
 .joinchat_bg { display: flex; flex-direction: row-reverse; align-items: center; justify-content: space-between; gap: 12px; width: auto; height: auto; background: none; .joinchat_membercount, .joinchat_button { position: static; width: auto; height: auto; } }
 .joinchat_bg .joinchat_membercount { color: var(--gd-ink-faint); font: 13px/1.4 "Motiva Sans", Arial, sans-serif; text-align: end; text-transform: none; .count { color: var(--gd-ink); font-size: 14px; vertical-align: baseline; } .joinchat_label { text-transform: none; } }
-.joinchat_bg .joinchat_button { padding: 0 18px; border-radius: 999px; background: rgba(255, 255, 255, .1); color: var(--gd-ink); font: 500 14px/36px "Motiva Sans", Arial, sans-serif; white-space: nowrap; transition: background .16s ease; }
+.joinchat_bg .joinchat_button { padding: 0 18px; border-radius: var(--gd-r-pill, 999px); background: rgba(255, 255, 255, .1); color: var(--gd-ink); font: 500 14px/36px "Motiva Sans", Arial, sans-serif; white-space: nowrap; transition: background .16s ease; }
 .joinchat_bg:hover .joinchat_button { background: rgba(255, 255, 255, .2); }
 .groupstat { margin: 0; padding-inline-start: 90px; color: var(--gd-ink); font: 13.5px/1.9 "Motiva Sans", Arial, sans-serif; .label { color: var(--gd-ink-faint); } }
 .group_associated_game { display: flex; align-items: center; gap: 12px; height: auto; margin: 0 -10px; padding: 6px 10px; border-radius: 12px; background: none; color: var(--gd-ink); font: 14px/1.4 "Motiva Sans", Arial, sans-serif; &:hover { background: rgba(255, 255, 255, .07); } }
@@ -64,8 +64,8 @@ a.readmore_link { color: var(--gd-ink-soft); font: 500 13.5px/1.6 "Motiva Sans",
 
 /* ═══════════════ the members ═══════════════ */
 
-.search_controls { margin: 0; .smallForm { display: flex; align-items: center; gap: 10px; } .gray_bevel { box-sizing: border-box; width: min(100%, 420px); padding: 0 16px; border: 0; border-radius: 999px; background: var(--gd-field); box-shadow: none; input { width: 100%; height: 38px; padding: 0; border: 0; outline: 0; background: none !important; color: var(--gd-ink); font: 14px/1.4 "Motiva Sans", Arial, sans-serif; } } }
-.group_paging { margin: 18px 0 12px; padding: 0 6px; background: none; color: var(--gd-ink-faint); font: 13px/1.6 "Motiva Sans", Arial, sans-serif; a.pagelink { background: none; color: var(--gd-ink-soft); &:hover { color: var(--gd-ink); } } .page_current { color: var(--gd-ink); font-weight: 600; } .pagebtn { box-sizing: border-box; min-width: 40px; height: 30px; margin: 0 6px; padding: 0 12px; border: 0; border-radius: 999px; line-height: 30px; text-align: center; } }
+.search_controls { margin: 0; .smallForm { display: flex; align-items: center; gap: 10px; } .gray_bevel { box-sizing: border-box; width: min(100%, 420px); padding: 0 16px; border: 0; border-radius: var(--gd-r-pill, 999px); background: var(--gd-field); box-shadow: none; input { width: 100%; height: 38px; padding: 0; border: 0; outline: 0; background: none !important; color: var(--gd-ink); font: 14px/1.4 "Motiva Sans", Arial, sans-serif; } } }
+.group_paging { margin: 18px 0 12px; padding: 0 6px; background: none; color: var(--gd-ink-faint); font: 13px/1.6 "Motiva Sans", Arial, sans-serif; a.pagelink { background: none; color: var(--gd-ink-soft); &:hover { color: var(--gd-ink); } } .page_current { color: var(--gd-ink); font-weight: 600; } .pagebtn { box-sizing: border-box; min-width: 40px; height: 30px; margin: 0 6px; padding: 0 12px; border: 0; border-radius: var(--gd-r-pill, 999px); line-height: 30px; text-align: center; } }
 #memberList { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; > [style*="clear"] { display: none; } }
 .member_block {
   float: none;

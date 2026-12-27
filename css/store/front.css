@@ -47,7 +47,7 @@
 .gd-fr-price.gd-big s { font-size: 15px; }
 .gd-fr-tag {
   padding: 3px 10px;
-  border-radius: 999px;
+  border-radius: var(--gd-r-pill, 999px);
   background: rgba(255, 255, 255, .09);
   color: var(--gd-ink-soft);
   font-size: 12px;
@@ -59,7 +59,7 @@
   align-items: center;
   height: 46px;
   padding: 0 28px;
-  border-radius: 999px;
+  border-radius: var(--gd-r-pill, 999px);
   background: var(--gd-accent);
   font-size: 16px;
   font-weight: 600;
@@ -173,7 +173,7 @@
 .gd-fr-pills { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 26px 0 18px; }
 .gd-fr .gd-fr-pill {
   padding: 9px 18px;
-  border-radius: 999px;
+  border-radius: var(--gd-r-pill, 999px);
   background: rgba(52, 56, 72, .62);
   color: var(--gd-ink-soft);
   font-size: 14px;
@@ -325,7 +325,7 @@
 .gd-fr-four .gd-fr-price { gap: 5px; margin-top: 8px; }
 .gd-fr-four .gd-fr-price s { display: none; }
 .gd-fr-tagrow { display: flex; flex-wrap: wrap; gap: 10px; padding: 16px 18px; }
-.gd-fr a.gd-fr-genre { padding: 9px 18px; border-radius: 999px; background: rgba(255, 255, 255, .09); font-size: 14px; line-height: 18px; white-space: nowrap; transition: background .16s ease; }
+.gd-fr a.gd-fr-genre { padding: 9px 18px; border-radius: var(--gd-r-pill, 999px); background: rgba(255, 255, 255, .09); font-size: 14px; line-height: 18px; white-space: nowrap; transition: background .16s ease; }
 .gd-fr a.gd-fr-genre:hover { background: color-mix(in srgb, var(--gd-accent) 34%, transparent); }
 
 /* ═══════════════ the rest of Steam's page ═══════════════ */
@@ -336,7 +336,7 @@
   max-width: 100%;
   margin: 14px auto 0;
   padding: 11px 24px;
-  border-radius: 999px;
+  border-radius: var(--gd-r-pill, 999px);
   background: rgba(255, 255, 255, .08);
   color: var(--gd-ink-soft);
   font-size: 14px;

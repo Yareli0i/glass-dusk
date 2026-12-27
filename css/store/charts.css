@@ -15,7 +15,7 @@
 &.gd-p-charts .SteamChartsShell .Panel:has(> a[href*="/charts/"]) > div { border-bottom-color: var(--gd-accent) !important; }
 &.gd-p-charts .SteamChartsShell .Panel:has(> a[href*="/charts/"]) > a[href*="/charts/"]:not(.Focusable) {
   background: var(--gd-field) !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   color: var(--gd-ink) !important;
 }
 &.gd-p-charts .SteamChartsShell .Panel:has(> a[href*="/charts/"]) > a[href*="/charts/"]:not(.Focusable):hover { background: rgba(255, 255, 255, .16) !important; }
@@ -37,7 +37,7 @@
 &.gd-p-charts .SteamChartsShell td a > div > span svg * { fill: var(--gd-ink) !important; }
 &.gd-p-charts .SteamChartsShell [role=combobox] {
   background: var(--gd-field) !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   box-shadow: none !important;
 }
 

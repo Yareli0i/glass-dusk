@@ -1,7 +1,8 @@
 /* Glass Dusk — the badges: the level, the sets being gathered, a set's own page (gamecards).
    js/dusk.js puts the game's art behind each row (--gd-art). */
 
-html.DesktopUI:has(.profile_xp_block, .badge_gamecard_page, .badge_row) {
+html.DesktopUI:has(.profile_xp_block, .badge_gamecard_page, .badge_row) { --gd-on-badges: 1; }
+@container style(--gd-on-badges: 1) { html.DesktopUI:is(html, .badge_row) {
 
 .pagecontent { padding-bottom: 60px; }
 .maincontent { width: var(--gd-com-wide); font-size: 14px; color: var(--gd-ink-soft); }
@@ -31,7 +32,7 @@ html.DesktopUI:has(.profile_xp_block, .badge_gamecard_page, .badge_row) {
 .profile_xp_block_level { display: flex; align-items: center; gap: 12px; color: var(--gd-ink); font: 300 24px/1.2 "Motiva Sans", Arial, sans-serif; }
 .profile_xp_block_xp { margin: 0; color: var(--gd-ink-soft); font-size: 15px; }
 .profile_xp_block_remaining { width: auto; text-align: start; margin: 0 0 8px; color: var(--gd-ink-soft); font-size: 13.5px; }
-.profile_xp_block_remaining_bar { box-sizing: border-box; width: auto; height: 8px; margin: 0; border: 0; border-radius: 999px; background: rgba(255, 255, 255, .1); box-shadow: none; overflow: hidden; }
+.profile_xp_block_remaining_bar { box-sizing: border-box; width: auto; height: 8px; margin: 0; border: 0; border-radius: var(--gd-r-pill, 999px); background: rgba(255, 255, 255, .1); box-shadow: none; overflow: hidden; }
 .profile_xp_block_remaining_bar_progress { height: 100%; margin: 0; border: 0; border-radius: 999px; background: var(--gd-accent); box-shadow: none; }
 
 .badge_details_set_favorite { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; height: auto; margin: 0 0 18px; > :is(.btn_grey_black, a) { float: none; margin: 0; } }
@@ -40,7 +41,7 @@ html.DesktopUI:has(.profile_xp_block, .badge_gamecard_page, .badge_row) {
 .profile_badges_header { display: flex; align-items: center; gap: 16px; height: auto; margin: 0 0 14px; }
 .profile_badges_header_title { order: -1; margin-inline-end: auto; color: var(--gd-ink); font: 300 27px/1.3 "Motiva Sans", Arial, sans-serif; }
 .profile_badges_sortoptions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; float: none; color: var(--gd-ink-faint); font-size: 13.5px; > span { margin-inline-end: 6px; } }
-.badge_sort_option { margin: 0; padding: 0 14px; border-radius: 999px; color: var(--gd-ink-soft); line-height: 30px; &:hover { background: rgba(255, 255, 255, .08); color: var(--gd-ink); text-decoration: none; } &.active { background: rgba(255, 255, 255, .14); color: var(--gd-ink); text-decoration: none; } }
+.badge_sort_option { margin: 0; padding: 0 14px; border-radius: var(--gd-r-pill, 999px); color: var(--gd-ink-soft); line-height: 30px; &:hover { background: rgba(255, 255, 255, .08); color: var(--gd-ink); text-decoration: none; } &.active { background: rgba(255, 255, 255, .14); color: var(--gd-ink); text-decoration: none; } }
 
 /* ═══════════════ the sets ═══════════════ */
 
@@ -100,7 +101,7 @@ html.DesktopUI:has(.profile_xp_block, .badge_gamecard_page, .badge_row) {
 .badge_progress_card, .badge_progress_card:first-child { box-sizing: border-box; float: none; width: 50px; height: 58px; margin: 0; border: 0; border-radius: 7px; overflow: hidden; img { display: block; width: 100%; height: 100%; } }
 .badge_progress_card.unowned { border: 1.5px dashed rgba(255, 255, 255, .17); background: rgba(0, 0, 0, .22); img { opacity: .16; } }
 .badge_progress_info { order: 3; flex: 1 0 100%; float: none; width: auto; margin: 0; padding: 0; color: var(--gd-ink-soft); font-size: 13px; text-align: start; .progress_info_bold { color: var(--gd-ink); } }
-.badge_craft_button { order: 3; border: 0; border-radius: 999px; background: var(--gd-accent); color: var(--gd-accent-ink); font-size: 14px; font-weight: 500; text-shadow: none; &:hover { background: var(--gd-accent); filter: brightness(1.12); } }
+.badge_craft_button { order: 3; border: 0; border-radius: var(--gd-r-pill, 999px); background: var(--gd-accent); color: var(--gd-accent-ink); font-size: 14px; font-weight: 500; text-shadow: none; &:hover { background: var(--gd-accent); filter: brightness(1.12); } }
 .badge_progress_info .badge_craft_button { display: inline-block; height: 36px; padding: 0 18px; line-height: 36px; }
 /* a badge earned by tasks (Community Ambassador and its kin) has their icons there instead of cards,
    up to 28: lines of small icons under the badge, not a column of them (#52) */
@@ -139,4 +140,4 @@ img.gamecard { display: block; }
 .badge_card_to_collect_info { min-height: 110px; padding-inline-start: 118px; }
 .badge_gamecard_seasonalnotice { border: 0; border-radius: 14px; background: color-mix(in srgb, var(--gd-com-gold) 20%, transparent); color: var(--gd-ink); }
 
-}
+} }

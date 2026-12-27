@@ -13,7 +13,7 @@
 /* the buttons: the way to payment in the accent, the quiet ones in the field colour */
 &.gd-p-cart a[href*="checkout.steampowered.com/checkout"] {
   background: var(--gd-accent, var(--gd-house)) !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   color: var(--gd-accent-ink, #fff) !important;
 }
 &.gd-p-cart a[href*="checkout.steampowered.com/checkout"][aria-disabled=true] {
@@ -22,7 +22,7 @@
 }
 &.gd-p-cart a[data-accent-color=dull] {
   background: var(--gd-field) !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   color: var(--gd-ink) !important;
 }
 &.gd-p-cart a[href*="checkout.steampowered.com/checkout"]:not([aria-disabled=true]):hover { filter: brightness(1.08); }
@@ -42,7 +42,7 @@
 &.gd-p-cart .Panel[role=button] a[href] > img { border-radius: 8px; }
 &.gd-p-cart [role=combobox] {
   background: var(--gd-field) !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   box-shadow: none !important;
 }
 
