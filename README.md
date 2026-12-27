@@ -31,7 +31,9 @@ A [Millennium](https://steambrew.app) theme for the Steam desktop client. Smoked
 
 ## Settings
 
-Press Ctrl+2 in Steam's main window and choose Glass Dusk, or go through Millennium → Themes → Glass Dusk → ⋯ → Settings. The tabs (Look, Library, Big Picture & overlay, Plugins, Colors) are in the list at the top. Changes apply after Steam restarts.
+Press Ctrl+2 in Steam's main window and choose Glass Dusk, or go through Millennium → Themes → Glass Dusk → ⋯ → Settings. The tabs (Look, Library, Store & community, Big Picture & overlay, Plugins, Colors) are in the list at the top. Changes apply after Steam restarts.
+
+### Look
 
 | Setting | Values | What it does |
 |---|---|---|
@@ -48,6 +50,11 @@ Press Ctrl+2 in Steam's main window and choose Glass Dusk, or go through Millenn
 | Transitions | **Flowing** · Instant | Opening another game: the accent flows from the old colour to the new one and the art behind the glass fades over, or both change at once. The system's "reduce motion" setting also makes them instant. |
 | Sign-in screen | **Game art** · Your games · Slideshow · Dusk · Steam's wall · Steam | The account chooser when Steam starts (*Who's playing?*) and the signing-in screen after it: the art of the game you played last, the covers of your own games drifting past, the art of your games one after another, plain dusk or Steam's wall of covers, each with the theme's glass and colour; or Steam's own look. It only shows if Steam asks which account to use. |
 | When idle | **After 5 minutes** · After 2 minutes · After 15 minutes · Never | Left alone on the library, Steam becomes the art of the game in view, with its logo, the time and the date; the first move brings everything back. Not while something is downloading or a video is playing, and not over the store. |
+
+### Library
+
+| Setting | Values | What it does |
+|---|---|---|
 | Library home | **Theme** · Steam | The theme's home header, or Steam's shelves only. |
 | Library home: background | **Last game's art** · Plain dusk | With *Background* on *Game art*: behind the library home, the art of the game you played last, or plain dusk. Game pages keep their own art either way. |
 | Home number: Games, Hours played, On disk | **on** · off | Three numbers in the home header, a switch for each. |
@@ -63,23 +70,40 @@ Press Ctrl+2 in Steam's main window and choose Glass Dusk, or go through Millenn
 | Game list side | **Right** · Left | Where the game list sits. |
 | Game list: hide button | on · **off** | A button on the game list's edge, there when you point near it, puts the list away; at the window's edge the same button brings it back. Remembered between sessions. |
 | Friends list side | **Right** · Left | Where the Friends Panel plugin docks your friends list, if you use it. |
+| Game page: collection tags | **on** · off | The collections a game is in, at the top right of its art, as Steam shows them. A click opens the collection. |
+| Game page: art edge | **Fade** · Sharp | The bottom of a game's art on its page: fading into the glass, or a clean line above the bar. |
+
+### Store & community
+
+| Setting | Values | What it does |
+|---|---|---|
 | Store: game list | **Off** · Pinned · On hover · Rail | Your game list beside the store and other web pages of the client: pinned there, coming out when you point at the window's edge, or a rail of your last games' covers with a button that opens the list. It is Steam's own list, with its collections, search and filters. |
 | Store: front page | **Theme** · Steam | The store's front page as the theme lays it out: a scene with one game, sections of covers under it, your deals and a mosaic of lists, with the rest of Steam's page a button away at the end. *Steam*: Steam's own page in the theme's colours. |
 | Store: search | **Theme** · Steam | The search as a catalogue: a table its heads sort, with the game under the pointer beside it, or a wall of covers. *Steam*: Steam's own page in the theme's colours. |
 | Store: game page | **Theme** · Steam | A game's page as the theme lays it out: its art with the poster and the logo, a wide gallery, the facts on one card, reviews by month and the requirements beside your PC. *Steam*: Steam's own layout in the theme's colours. |
+| Store: wishlist | **Last used** · List · Shelf · Off | A switch over the wishlist between Steam's list and a shelf of covers. The shelf follows the list's sort, filters and search; point at a cover for its release date, reviews, tags and Steam's own *Add to Cart* and *remove*. *Last used* opens the wishlist the way you left it. |
 | Community: activity | **Theme** · Steam | The Activity page as the theme lays it out: a scene with the game most active among your friends this week, who is playing now, and the feed by day, by game or by friend. *Steam*: Steam's own page, untouched. |
 | Community: pages | **Theme** · Steam | The rest of the COMMUNITY menu and of your profile's: home, discussions, Workshop, market, broadcasts, profile, friends, groups, games, content, badges and inventory. *Steam*: Steam's own pages, untouched. |
-| Store: wishlist | **Last used** · List · Shelf · Off | A switch over the wishlist between Steam's list and a shelf of covers. The shelf follows the list's sort, filters and search; point at a cover for its release date, reviews, tags and Steam's own *Add to Cart* and *remove*. *Last used* opens the wishlist the way you left it. |
-| Game page: collection tags | **on** · off | The collections a game is in, at the top right of its art, as Steam shows them. A click opens the collection. |
-| Game page: art edge | **Fade** · Sharp | The bottom of a game's art on its page: fading into the glass, or a clean line above the bar. |
+
+### Big Picture & overlay
+
+| Setting | Values | What it does |
+|---|---|---|
 | Big Picture | **Cover** · Steam | Whole-screen art of the focused game, or Big Picture untouched. |
 | Big Picture home | **Big art** · Steam's | *Big art*: the art sharp across the first screen and the carousel at its foot, as in Steam's Big Art Mode, whether or not that setting of Steam's is on. *Steam's* leaves the layout to that setting. |
 | Big Picture hours chip | **on** · off | The focused game's numbers under the carousel: time played, last played, achievements. |
 | Overlay background | **Transparent** · Steam | Behind the Shift+Tab panels. |
 | Overlay panels | **Glass** · Steam | *Game Overview*, the browser and the toolbar. |
+
+### Plugins
+
+| Setting | Values | What it does |
+|---|---|---|
 | Plugins | **Theme** · Plugin's own | Plugins with their own interface: in the theme's colours, or as they ship. |
 
-The **Colors** tab has six colours: accent, text, secondary text, glass tint, play bar, store background.
+### Colors
+
+Six colours: accent, text, secondary text, glass tint, play bar, store background.
 
 ## Install
 

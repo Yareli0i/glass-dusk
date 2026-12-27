@@ -2016,8 +2016,12 @@ html.gd-still #friends-panel-host.fp-fdock {
 .MillenniumDesktopSidebar[data-focused-item-type="THEME"] .MillenniumDesktopSidebar_Title { padding: 20px 24px 0; }
 .MillenniumDesktopSidebar[data-focused-item-type="THEME"] .MillenniumDesktopSidebar_EditorHeader { margin-top: 4px; padding: 12px 24px; }
 .MillenniumDesktopSidebar[data-focused-item-type="THEME"] .MillenniumDesktopSidebar_EditorContent { padding: 0 14px 20px 24px; }
+.MillenniumDesktopSidebar[data-focused-item-type="THEME"] .MillenniumDesktopSidebar_EditorContent .DialogBody { scrollbar-gutter: stable; }
 .MillenniumDesktopSidebar[data-focused-item-type="THEME"] .MillenniumDesktopSidebar_EditorHeader .DialogDropDown,
-.MillenniumDesktopSidebar[data-focused-item-type="THEME"] .DialogBody > * { background: var(--gd-soft) !important; border-radius: var(--gd-r-md, 12px) !important; }
+.MillenniumDesktopSidebar[data-focused-item-type="THEME"] .DialogBody > :not(.SettingsDialogSubHeader) { background: var(--gd-soft) !important; border-radius: var(--gd-r-md, 12px) !important; }
+/* The headers inside a tab ("section" in skin.json) stand over their cards, in line with the names. */
+.MillenniumDesktopSidebar[data-focused-item-type="THEME"] .SettingsDialogSubHeader { margin: 30px 0 12px; padding: 0 20px; height: auto; font-size: 18px; font-weight: 600; line-height: 24px; color: var(--gd-ink) !important; }
+.MillenniumDesktopSidebar[data-focused-item-type="THEME"] .SettingsDialogSubHeader:first-child { margin-top: 10px; }
 
 /* ═══════════════ the still ═══════════════
    Switch «When idle» (css/options/still-*.css). Steam left alone on the library becomes the

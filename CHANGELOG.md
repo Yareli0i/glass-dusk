@@ -2,6 +2,13 @@
 
 Versions follow [semantic versioning](https://semver.org). The repository starts at 1.2.0. The two earlier versions were built before it existed, and they are described from the development notes.
 
+## 2.2.6 — 2026-12-27
+
+**Settings**
+- The store and community options have a tab of their own, *Store & community*. They used to sit at the end of the *Library* tab. The names are the same, so what you chose stays chosen.
+- The *Library* and *Store & community* tabs have headers: home, game list and friends, game page; store, community.
+- In the settings window the cards end where the list of tabs above them ends, on short tabs as well.
+
 ## 2.2.5 — 2026-12-27
 
 **Big Picture**
