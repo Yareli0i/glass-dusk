@@ -5080,6 +5080,115 @@
     ? `${min} ${W().min}`
     : hoursText(min / 60, 1));
 
+  /* ═════════════ the theme's sheets, with plain classes ═════════════ */
+
+  // Since the client of 16 December 2026 Millennium writes every class of the theme as a list of
+  // names: `.PlayBar` arrives as `:is(.PlayBar, .hash)`. The browser files a rule under the class it
+  // ends in and tries it only on elements of that class; a rule that ends in such a list cannot be
+  // filed, and is tried on every element there is. With several hundred of them the main window
+  // needed 146 ms to work out its styles where 24 would do, and a long list (a game's
+  // achievements) scrolled at 45 frames a second instead of 80; in Big Picture a step along the
+  // carousel held a frame for up to 79 ms, now 49. So here, in those two windows, each sheet is
+  // read as Millennium serves it, its lists are opened (`.PlayBar, .hash`), and it takes the place
+  // of its <link>, which stays where it is, switched off. The weight of a rule does not change: a
+  // list of classes weighs what one class does. A sheet that cannot be read stays as it is.
+  const openLists = (() => {
+    // the stretches of a selector between the characters `at` names, brackets and quotes stepped over
+    const cut = (s, at) => {
+      const o = [];
+      let depth = 0, quote = '', from = 0;
+      for (let i = 0; i < s.length; i++) {
+        const c = s[i];
+        if (c === '\\') i++;
+        else if (quote) { if (c === quote) quote = ''; }
+        else if (c === '"' || c === "'") quote = c;
+        else if (c === '(' || c === '[') depth++;
+        else if (c === ')' || c === ']') depth--;
+        else if (!depth && at.test(c)) { o.push([from, i]); from = i + 1; }
+      }
+      o.push([from, s.length]);
+      return o;
+    };
+    const COMMA = /,/, STEP = /[\s>+~]/, CLASS = /^\.[\w-]+$/, KEY = /[.#][\w-]/;
+    const parts = s => cut(s, COMMA).map(([a, b]) => s.slice(a, b).trim());
+    const shut = (s, i) => { for (let depth = 0; i < s.length; i++) { if (s[i] === '(') depth++; else if (s[i] === ')' && !--depth) return i; } return -1; };
+    // the first list in one step of a selector, if it names classes alone: where it stands, the names
+    const listIn = step => {
+      const at = step.indexOf(':is('), end = at < 0 ? -1 : shut(step, at + 3);
+      if (end < 0 || step.slice(0, at).includes('(')) return null;
+      const names = [];
+      const take = s => { for (const x of parts(s)) { if (x.startsWith(':is(') && shut(x, 3) === x.length - 1) take(x.slice(4, -1)); else names.push(x); } };
+      take(step.slice(at + 4, end));
+      return names.every(x => CLASS.test(x)) ? { at, end: end + 1, names: [...new Set(names)] } : null;
+    };
+    // a step without what stands in brackets: is there a class or an id to file it under?
+    const filed = step => { let o = '', depth = 0; for (const c of step) { if (c === '(' || c === '[') depth++; if (!depth) o += c; if (c === ')' || c === ']') depth--; } return KEY.test(o); };
+    const open = sel => {
+      const steps = cut(sel, STEP).filter(([a, b]) => b > a), last = steps.pop();
+      if (!last || filed(sel.slice(...last))) return [sel];
+      let from = last[0], list = listIn(sel.slice(...last));
+      // it ends in a tag: with one plain class above it the browser passes most elements by
+      if (!list) {
+        for (const [a, b] of steps) {
+          if (filed(sel.slice(a, b))) return [sel];
+          const l = listIn(sel.slice(a, b));
+          if (l && (!list || l.names.length < list.names.length)) { list = l; from = a; }
+        }
+      }
+      return list ? list.names.map(n => sel.slice(0, from + list.at) + n + sel.slice(from + list.end)) : [sel];
+    };
+    const selector = s => (s.includes(':is(') ? parts(s).flatMap(open).join(', ') : s);
+    // the sheet's text: only what stands before a `{` changes, the declarations stay letter for letter
+    return css => {
+      let out = '', from = 0;
+      for (let i = 0; i < css.length; i++) {
+        const c = css[i];
+        if (c === '\\') i++;
+        else if (c === '/' && css[i + 1] === '*') { const end = css.indexOf('*/', i + 2); out += css.slice(from, i); i = end < 0 ? css.length : end + 1; from = i + 1; }
+        else if (c === '"' || c === "'") { for (i++; i < css.length && css[i] !== c; i++) if (css[i] === '\\') i++; }
+        else if (c === '(' && /url$/i.test(css.slice(i - 3, i)) && !/["']/.test(css[i + 1])) i = css.indexOf(')', i);
+        else if (c === '{' || c === '}' || c === ';') {
+          const before = css.slice(from, i);
+          out += (c === '{' && !before.trim().startsWith('@') ? selector(before.trim()) : before) + c;
+          from = i + 1;
+        }
+      }
+      return out + css.slice(from);
+    };
+  })();
+  const plainSheets = () => {
+    const taken = new Map();   // the <link> → the <style> in its place
+    const take = async link => {
+      taken.set(link, null);
+      try {
+        const answer = await fetch(link.href);
+        if (!answer.ok) return;
+        const css = openLists(await answer.text())
+          .replace(/url\(\s*(['"]?)(?!data:|[a-z]+:\/\/|#)([^'")]+)\1\s*\)/gi, (m, q, at) => `url("${new URL(at, link.href)}")`);
+        if (!link.isConnected || !css.trim()) return;
+        const style = document.createElement('style');
+        style.dataset.gdSheet = link.href.replace(/^.*\/css\//, '');
+        style.textContent = css;
+        link.after(style);
+        link.media = 'not all';
+        taken.set(link, style);
+      } catch (e) { /* the sheet as Millennium serves it */ }
+    };
+    const look = () => {
+      // Millennium takes its links away when the theme or a setting changes, and brings new ones
+      for (const [link, style] of taken) if (!link.isConnected) { if (style) style.remove(); taken.delete(link); }
+      // the sheet that is this window's alone tells the theme's folder
+      const own = document.querySelector(`link[rel=stylesheet][href*="/css/${isMain ? 'steam' : 'bigpicture'}.css"]`);
+      if (!own) return;
+      const base = own.href.replace(/css\/(steam|bigpicture)\.css.*$/, 'css/');
+      for (const link of document.querySelectorAll('link[rel=stylesheet]')) if (link.href.startsWith(base) && !taken.has(link)) take(link);
+    };
+    new MutationObserver(look).observe(document.head, { childList: true });
+    look();
+  };
+  // here and not further down: for Big Picture the script ends with the next block
+  if ((isMain || isGamepad) && document.head) plainSheets();
+
   /* ═════════════ Big Picture: the focused game paints the screen ═════════════ */
 
   // Switch "Big Picture → Cover" (css/bigpicture.css). Steam keeps the focused game's
@@ -6203,112 +6312,6 @@
     fpMirror.add(k);
     grip.dispatchEvent(k);
   }, true);
-
-  /* ═════════════ the theme's sheets, with plain classes ═════════════ */
-
-  // Since the client of 16 December 2026 Millennium writes every class of the theme as a list of
-  // names: `.PlayBar` arrives as `:is(.PlayBar, .hash)`. The browser files a rule under the class it
-  // ends in and tries it only on elements of that class; a rule that ends in such a list cannot be
-  // filed, and is tried on every element there is. With several hundred of them the main window
-  // needed 146 ms to work out its styles where 24 would do, and a long list (a game's
-  // achievements) scrolled at 45 frames a second instead of 80. So here, in the main window, each
-  // sheet is read as Millennium serves it, its lists are opened (`.PlayBar, .hash`), and it takes
-  // the place of its <link>, which stays where it is, switched off. The weight of a rule does not
-  // change: a list of classes weighs what one class does. A sheet that cannot be read stays as it is.
-  const openLists = (() => {
-    // the stretches of a selector between the characters `at` names, brackets and quotes stepped over
-    const cut = (s, at) => {
-      const o = [];
-      let depth = 0, quote = '', from = 0;
-      for (let i = 0; i < s.length; i++) {
-        const c = s[i];
-        if (c === '\\') i++;
-        else if (quote) { if (c === quote) quote = ''; }
-        else if (c === '"' || c === "'") quote = c;
-        else if (c === '(' || c === '[') depth++;
-        else if (c === ')' || c === ']') depth--;
-        else if (!depth && at.test(c)) { o.push([from, i]); from = i + 1; }
-      }
-      o.push([from, s.length]);
-      return o;
-    };
-    const COMMA = /,/, STEP = /[\s>+~]/, CLASS = /^\.[\w-]+$/, KEY = /[.#][\w-]/;
-    const parts = s => cut(s, COMMA).map(([a, b]) => s.slice(a, b).trim());
-    const shut = (s, i) => { for (let depth = 0; i < s.length; i++) { if (s[i] === '(') depth++; else if (s[i] === ')' && !--depth) return i; } return -1; };
-    // the first list in one step of a selector, if it names classes alone: where it stands, the names
-    const listIn = step => {
-      const at = step.indexOf(':is('), end = at < 0 ? -1 : shut(step, at + 3);
-      if (end < 0 || step.slice(0, at).includes('(')) return null;
-      const names = [];
-      const take = s => { for (const x of parts(s)) { if (x.startsWith(':is(') && shut(x, 3) === x.length - 1) take(x.slice(4, -1)); else names.push(x); } };
-      take(step.slice(at + 4, end));
-      return names.every(x => CLASS.test(x)) ? { at, end: end + 1, names: [...new Set(names)] } : null;
-    };
-    // a step without what stands in brackets: is there a class or an id to file it under?
-    const filed = step => { let o = '', depth = 0; for (const c of step) { if (c === '(' || c === '[') depth++; if (!depth) o += c; if (c === ')' || c === ']') depth--; } return KEY.test(o); };
-    const open = sel => {
-      const steps = cut(sel, STEP).filter(([a, b]) => b > a), last = steps.pop();
-      if (!last || filed(sel.slice(...last))) return [sel];
-      let from = last[0], list = listIn(sel.slice(...last));
-      // it ends in a tag: with one plain class above it the browser passes most elements by
-      if (!list) {
-        for (const [a, b] of steps) {
-          if (filed(sel.slice(a, b))) return [sel];
-          const l = listIn(sel.slice(a, b));
-          if (l && (!list || l.names.length < list.names.length)) { list = l; from = a; }
-        }
-      }
-      return list ? list.names.map(n => sel.slice(0, from + list.at) + n + sel.slice(from + list.end)) : [sel];
-    };
-    const selector = s => (s.includes(':is(') ? parts(s).flatMap(open).join(', ') : s);
-    // the sheet's text: only what stands before a `{` changes, the declarations stay letter for letter
-    return css => {
-      let out = '', from = 0;
-      for (let i = 0; i < css.length; i++) {
-        const c = css[i];
-        if (c === '\\') i++;
-        else if (c === '/' && css[i + 1] === '*') { const end = css.indexOf('*/', i + 2); out += css.slice(from, i); i = end < 0 ? css.length : end + 1; from = i + 1; }
-        else if (c === '"' || c === "'") { for (i++; i < css.length && css[i] !== c; i++) if (css[i] === '\\') i++; }
-        else if (c === '(' && /url$/i.test(css.slice(i - 3, i)) && !/["']/.test(css[i + 1])) i = css.indexOf(')', i);
-        else if (c === '{' || c === '}' || c === ';') {
-          const before = css.slice(from, i);
-          out += (c === '{' && !before.trim().startsWith('@') ? selector(before.trim()) : before) + c;
-          from = i + 1;
-        }
-      }
-      return out + css.slice(from);
-    };
-  })();
-  const plainSheets = () => {
-    const taken = new Map();   // the <link> → the <style> in its place
-    const take = async link => {
-      taken.set(link, null);
-      try {
-        const answer = await fetch(link.href);
-        if (!answer.ok) return;
-        const css = openLists(await answer.text())
-          .replace(/url\(\s*(['"]?)(?!data:|[a-z]+:\/\/|#)([^'")]+)\1\s*\)/gi, (m, q, at) => `url("${new URL(at, link.href)}")`);
-        if (!link.isConnected || !css.trim()) return;
-        const style = document.createElement('style');
-        style.dataset.gdSheet = link.href.replace(/^.*\/css\//, '');
-        style.textContent = css;
-        link.after(style);
-        link.media = 'not all';
-        taken.set(link, style);
-      } catch (e) { /* the sheet as Millennium serves it */ }
-    };
-    const look = () => {
-      // Millennium takes its links away when the theme or a setting changes, and brings new ones
-      for (const [link, style] of taken) if (!link.isConnected) { if (style) style.remove(); taken.delete(link); }
-      const own = document.querySelector('link[rel=stylesheet][href*="/css/steam.css"]');
-      if (!own) return;
-      const base = own.href.replace(/css\/steam\.css.*$/, 'css/');
-      for (const link of document.querySelectorAll('link[rel=stylesheet]')) if (link.href.startsWith(base) && !taken.has(link)) take(link);
-    };
-    new MutationObserver(look).observe(document.head, { childList: true });
-    look();
-  };
-  if (isMain && document.head) plainSheets();
 
   /* ═════════════ a fix for Millennium's reclass ═════════════ */
 

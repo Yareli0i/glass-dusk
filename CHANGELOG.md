@@ -2,6 +2,11 @@
 
 Versions follow [semantic versioning](https://semver.org). The repository starts at 1.2.0. The two earlier versions were built before it existed, and they are described from the development notes.
 
+## 2.2.5 — 2026-12-27
+
+**Big Picture**
+- Moving along the games on the home is smoother, for the same reason as the library in 2.2.4: about 136 frames a second where it was 115, and the longest pause on a step is 49 ms where it was 79. A game's achievements scroll a little faster too.
+
 ## 2.2.4 — 2026-12-27
 
 **Library**
