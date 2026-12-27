@@ -2,6 +2,15 @@
 
 Versions follow [semantic versioning](https://semver.org). The repository starts at 1.2.0. The two earlier versions were built before it existed, and they are described from the development notes.
 
+## 2.2.3 — 2026-12-27
+
+**Community**
+- The market answers many times faster. Some rules looked at what a block holds and then painted the pieces inside it, and at every change the browser worked out all such pieces on the page anew: 78 ms on the market's front page, 35 in its search and 54 on an item's page, where it is 5, 2 and 6 now. A profile's list of games gains the same way.
+- The market also opens with less work: about half a second of it on the front page, where it was over a second, and a third less on an item's page. The theme named the parts of the page one after another, and each name had the browser work the whole page out again.
+
+**Look**
+- *Buttons*: the bars of sections of a hub, a group and a Workshop take the shape too, as the buttons in them do.
+
 ## 2.2.2 — 2026-12-27
 
 **Community**

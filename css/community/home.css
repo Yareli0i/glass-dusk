@@ -170,7 +170,8 @@ html.DesktopUI:is(.gd-wall, :has(.community_home_header)) { --gd-on-home: 1; }
 .apphub_CardControls:not(:empty):has(+ .apphub_CardContentTitle:not(:empty, [data-gd-bare])) { margin-top: 9px; }
 .apphub_CardRatingButtons { display: flex; gap: 4px; height: auto; padding: 0; }
 .apphub_CardRatingButtons a > span { padding: 0 9px; color: inherit; line-height: 24px; font-size: 12px; }
-.apphub_CardRatingButtons a:is(#none, :has(.reward_btn_icon)) > span { display: inline-flex; align-items: center; gap: 5px; }
+.apphub_CardRatingButtons a:has(.reward_btn_icon) { --gd-award: 1; }
+@container style(--gd-award: 1) { .apphub_CardRatingButtons a:not(#none) > span { display: inline-flex; align-items: center; gap: 5px; } }
 .apphub_CardRightData { align-items: center; gap: 4px; }
 :is(.apphub_CardRating, .apphub_CardCommentCount, .review_award_aggregated) { color: var(--gd-ink-faint) !important; font-size: 12.5px !important; }
 

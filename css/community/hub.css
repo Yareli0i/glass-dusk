@@ -43,7 +43,7 @@ html.DesktopUI:not(.in_modal) {
 .apphub_WorkshopPistonHolder, .apphub_sectionTabsHR, .apphub_HeaderBottomBG_ctn { display: none; }
 
 /* the sections: one bar, the open one is the accent */
-:is(.apphub_HeaderTop .apphub_sectionTabs, .group_tabs > .responsive_hidden, [data-gd-part=sections]) {
+:is(.apphub_HeaderTop .apphub_sectionTabs, .group_tabs > .responsive_hidden, [data-gd-place=sections]) {
   grid-column: 1 / -1;
   display: flex;
   flex-wrap: wrap;
@@ -54,12 +54,12 @@ html.DesktopUI:not(.in_modal) {
   margin: 0;
   padding: 5px;
   border: 0;
-  border-radius: 24px;
+  border-radius: min(24px, var(--gd-r-pill, 999px));
   background: rgba(24, 27, 40, .78);
   box-shadow: var(--gd-com-line);
   white-space: nowrap;
 }
-:is(.apphub_HeaderTop .apphub_sectionTab, .group_tabs .group_tab, [data-gd-part=sections] a) {
+:is(.apphub_HeaderTop .apphub_sectionTab, .group_tabs .group_tab, [data-gd-place=sections] a) {
   height: auto;
   margin: 0;
   padding: 0 18px;
@@ -128,15 +128,18 @@ html.DesktopUI:not(.in_modal) {
 :is(#AppHubContent.apphub_Discussion_Content, .grouppage_content_area) > .maincontent { width: var(--gd-com-wide); max-width: none; margin: 0 auto; }
 #AppHubContent.apphub_Discussion_Content { width: auto; max-width: none; margin: 0; padding: 22px 0 0; background: none; }
 :is(#AppHubContent.apphub_Discussion_Content, .grouppage_content_area) > .maincontent:has(> .leftcol):has(> .rightcol):not(:has(> #memberList)) {
+  --gd-two: 1;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 340px;
   gap: 24px;
   align-items: start;
+}
+@container style(--gd-two: 1) { :is(#AppHubContent.apphub_Discussion_Content, .grouppage_content_area) > .maincontent.maincontent.maincontent:not(#none) {
   > div[style*="clear"] { display: none; }
   > :is(.leftcol, .rightcol) { float: none; width: auto; margin: 0; padding: 0; }
   > .leftcol { grid-area: 1 / 1; min-width: 0; }
   > .rightcol { grid-area: 1 / 2; }
-}
+} }
 /* nothing beside: the comments, the members */
 .grouppage_content_area > .maincontent:is(:has(> #memberList), :not(:has(> .rightcol))) > .leftcol { float: none; width: auto; margin: 0; }
 .rightcol .rightbox {

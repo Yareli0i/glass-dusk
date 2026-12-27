@@ -3,7 +3,8 @@
 html.DesktopUI {
 
 /* all the comments of a profile, a page of their own */
-#BG_bottom.maincontent:has(> div > .profile_leftcol > .commentthread_area, > .profile_leftcol > .commentthread_area) { box-sizing: border-box; width: min(960px, 100% - 48px); max-width: none; margin: 0 auto; padding: 22px 26px; border-radius: 22px; background: var(--gd-com-glass); box-shadow: var(--gd-com-line); > div, .profile_leftcol { float: none; width: auto; margin: 0; padding: 0; } }
+#BG_bottom.maincontent:has(> div > .profile_leftcol > .commentthread_area, > .profile_leftcol > .commentthread_area) { box-sizing: border-box; width: min(960px, 100% - 48px); max-width: none; margin: 0 auto; padding: 22px 26px; border-radius: 22px; background: var(--gd-com-glass); box-shadow: var(--gd-com-line); --gd-all-talk: 1; }
+@container style(--gd-all-talk: 1) { #BG_bottom.maincontent:is(.maincontent, div .profile_leftcol .commentthread_area) { > div, .profile_leftcol { float: none; width: auto; margin: 0; padding: 0; } } }
 
 .commentthread_area { font: 14px/1.5 "Motiva Sans", Arial, sans-serif; }
 .commentthread_header { padding: 0 0 12px; background: none; }

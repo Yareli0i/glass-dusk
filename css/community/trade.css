@@ -4,7 +4,8 @@ html.DesktopUI:has(.rightcol_controls, .tradeoffer, .inventory_history_pagingrow
 @container style(--gd-on-trade: 1) { html.DesktopUI:is(html, .tradeoffer) {
 
 .maincontent, #BG_bottom.maincontent { box-sizing: border-box; width: var(--gd-com-wide); max-width: none; margin: 0 auto; border: 0; background: none; box-shadow: none; }
-.maincontent:has(> .profile_leftcol) { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 28px; align-items: start; padding: 0; > div[style] { display: none; } }
+.maincontent:has(> .profile_leftcol) { --gd-two: 1; display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 28px; align-items: start; padding: 0; }
+@container style(--gd-two: 1) { .maincontent.maincontent > div[style] { display: none; } }
 .profile_leftcol { float: none; width: auto; padding: 0; color: var(--gd-ink-soft); font: 14px/1.5 "Motiva Sans", Arial, sans-serif; }
 .profile_rightcol { float: none; box-sizing: border-box; width: auto; padding: 18px 14px; border-radius: 20px; background: var(--gd-com-glass); box-shadow: var(--gd-com-line); br { display: none; } }
 

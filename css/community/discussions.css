@@ -11,7 +11,8 @@ html.DesktopUI:has(.discussions_page) { --gd-on-talk: 1; }
 
 /* ═══════════════ the welcome ═══════════════ */
 
-.grouppage_content_area:has(> .maincontent > .leftcol) > .maincontent { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 30px; align-items: start; padding-top: 26px; > div[style] { display: none; } }
+.grouppage_content_area > .maincontent.maincontent:has(> .leftcol) { --gd-two: 1; display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 30px; align-items: start; padding-top: 26px; }
+@container style(--gd-two: 1) { .grouppage_content_area > .maincontent.maincontent.maincontent > div[style] { display: none; } }
 :is(.leftcol, .rightcol) { float: none; width: auto; margin: 0; }
 .group_content, .group_content.bottomless { max-width: none; margin: 0; padding: 0; overflow: visible; background: none; }
 .group_content .large_title { margin: 0 0 6px; color: var(--gd-ink); font: 300 34px/1.25 "Motiva Sans", Arial, sans-serif; }

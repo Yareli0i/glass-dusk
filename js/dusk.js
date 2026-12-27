@@ -1475,6 +1475,16 @@
     // a few old pages (a forum's search, somebody's posts) come without the client's mark, and every sheet here asks for it
     const client = () => { if (document.querySelector('body:not(.chromeless) .pagecontent')) root.classList.add('DesktopUI'); };
     client();
+    // Which of the newer pages this is, said before anything is measured: said later, the whole page
+    // is worked out a second time (75 ms on the market). True for a game's Workshop.
+    const kindOf = all => {
+      const shop = /^\/app\/\d+\/workshop(\/|$)|^\/workshop\/(browse|about)(\/|$)/.test(location.pathname);
+      all.toggleAttribute('data-gd-market', /^\/market(\/|$)/.test(location.pathname));
+      all.toggleAttribute('data-gd-shop', shop);
+      return shop;
+    };
+    const page = document.getElementById('CommunityTemplate');
+    if (page) kindOf(page);
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', client, { once: true });
     let known = false;
     const dressed = () => known || (known = getComputedStyle(root).getPropertyValue('--gd-community').trim() === 'theme');
@@ -1791,27 +1801,30 @@
       if (!all) return () => {};
       let strip = null;
       const find = () => [...all.querySelectorAll('div')].find(d => d.childElementCount > 1 && d.offsetWidth > 700 && !d.firstElementChild.childElementCount && d.firstElementChild.offsetHeight < 12) || null;
+      // what a block is; its ground, if it had one before, goes
+      const place = (e, v) => { if (e && e.getAttribute('data-gd-place') !== v) { e.setAttribute('data-gd-place', v); e.removeAttribute('data-gd-part'); } };
       const css = e => getComputedStyle(e), px = v => (/px$/.test(v) ? parseFloat(v) : 0);
       const mark = () => {
-        all.toggleAttribute('data-gd-market', /^\/market(\/|$)/.test(location.pathname));
         if (!strip || !strip.isConnected) strip = find();
+        const shop = kindOf(all);
         if (!strip) return;
-        strip.setAttribute('data-gd-part', 'page');
+        // the thin line over the page, and whose games these are
+        place(strip.firstElementChild, 'lid');
+        const who = strip.children[1];
+        if (who && who.matches('div') && [...who.children].some(d => d.matches('div') && [...d.children].some(a => a.matches('a.Focusable')))) place(who, 'who');
         // a game's Workshop: the hub's sections, the way to the store and the Workshop's own menu
-        const shop = /^\/app\/\d+\/workshop(\/|$)|^\/workshop\/(browse|about)(\/|$)/.test(location.pathname);
-        all.toggleAttribute('data-gd-shop', shop);
         if (shop) {
-          strip.querySelector('a[href*="store.steampowered.com/app/"]')?.setAttribute('data-gd-part', 'store');
+          place(strip.querySelector('a[href*="store.steampowered.com/app/"]'), 'store');
           const talk = strip.querySelector('a[href*="/app/"][href$="/discussions/"]'), row = talk && talk.parentElement.parentElement;
           if (row) {
-            row.setAttribute('data-gd-part', 'sections');
-            row.parentElement.setAttribute('data-gd-part', 'top');
+            place(row, 'sections');
+            place(row.parentElement, 'top');
             const most = Math.max(...[...row.children].map(d => d.classList.length));
             for (const d of row.children) d.toggleAttribute('data-gd-on', d.classList.length === most);
           }
           const menu = [...strip.querySelectorAll('.Panel > a[href$="/workshop/"]')].map(a => a.parentElement).find(d => d.childElementCount > 2);
           if (menu) {
-            menu.setAttribute('data-gd-part', 'menu');
+            place(menu, 'menu');
             const ways = [...menu.children].filter(d => d.matches('a, .Panel')), most = d => [...d.classList].filter(c => !/^gp|focus/i.test(c)).length;
             // the open one has a class more than its like
             for (const d of ways) d.toggleAttribute('data-gd-on', ways.some(o => o !== d && o.tagName === d.tagName && most(d) > most(o)));
@@ -1819,14 +1832,14 @@
           // and the orders of its list: names in a row, the open one has a class more
           const name = [...strip.querySelectorAll('.Panel')].find(d => !d.childElementCount && d.offsetHeight > 27 && d.offsetHeight < 42 && d.parentElement.childElementCount > 2 && [...d.parentElement.children].every(o => o.matches('.Panel') && !o.childElementCount));
           if (name) {
-            name.parentElement.setAttribute('data-gd-part', 'tabs');
+            place(name.parentElement, 'tabs');
             const all = [...name.parentElement.children], most = Math.max(...all.map(d => d.classList.length));
             for (const d of all) d.toggleAttribute('data-gd-on', d.classList.length === most && all.some(o => o.classList.length < most));
           }
         }
         const tabs = all.querySelector('a[href*="/games/?tab="]');
         if (tabs) {
-          tabs.parentElement.setAttribute('data-gd-part', 'tabs');
+          place(tabs.parentElement, 'tabs');
           // the open one has a class the others lack
           const most = Math.max(...[...tabs.parentElement.children].map(a => a.classList.length));
           for (const a of tabs.parentElement.children) a.toggleAttribute('data-gd-on', a.classList.length === most);
@@ -1851,7 +1864,7 @@
             if (feats) for (const row of e.children) if (!row.hasAttribute('data-gd-part') && row.offsetHeight >= 20 && row.offsetHeight < 45) put.set(row, 'title');
             return NodeFilter.FILTER_REJECT;
           }
-          return e.hasAttribute('data-gd-part') ? NodeFilter.FILTER_SKIP : NodeFilter.FILTER_ACCEPT;
+          return e.matches('[data-gd-part], [data-gd-place]:not([data-gd-place=who])') ? NodeFilter.FILTER_SKIP : NodeFilter.FILTER_ACCEPT;
         } });
         for (let e = walk.nextNode(); e; e = walk.nextNode()) {
           const w = e.offsetWidth;
@@ -1898,10 +1911,10 @@
         for (const e of bare) e.setAttribute('data-gd-bare', '');
         // whose achievements: the face, the name and the way here
         strip.toggleAttribute('data-gd-feats', feats);
-        if (feats && !strip.querySelector('[data-gd-part=head]')) {
+        if (feats && !strip.querySelector('[data-gd-place=head]')) {
           const face = strip.querySelector('a[href*="steamcommunity.com/id/"] img, a[href*="steamcommunity.com/profiles/"] img');
           const head = face && face.closest('a').parentElement;
-          if (head && head.childElementCount > 1) head.setAttribute('data-gd-part', 'head');
+          if (head && head.childElementCount > 1) place(head, 'head');
         }
         for (const e of strip.querySelectorAll('img:not([data-gd-part])')) if (e.offsetWidth > 1320) e.setAttribute('data-gd-part', 'band');
         // links drawn as buttons share the buttons' first class
@@ -1913,7 +1926,7 @@
       new MutationObserver(() => { if (!due) due = setTimeout(() => { due = 0; mark(); }, 120); }).observe(all, { childList: true, subtree: true });
       // another page in the same document: Steam keeps some of the elements, and the marks with them
       return () => {
-        for (const n of ['part', 'wide', 'on', 'btn', 'flat', 'feats', 'bare', 'tile', 'hero']) for (const e of all.querySelectorAll(`[data-gd-${n}]`)) e.removeAttribute(`data-gd-${n}`);
+        for (const n of ['part', 'place', 'wide', 'on', 'btn', 'flat', 'feats', 'bare', 'tile', 'hero']) for (const e of all.querySelectorAll(`[data-gd-${n}]`)) e.removeAttribute(`data-gd-${n}`);
         strip = null;
         mark();
       };

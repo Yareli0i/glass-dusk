@@ -65,32 +65,30 @@ html:is(.gd-feed, .gd-feed-wait) {
   }
   &::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, .3); background-clip: content-box; }
   &::-webkit-scrollbar-track { background: transparent; }
-  /* the accent for links and Steam's blues: see "links and Steam's blue text" below */
-  &,
-  [data-accent-color] {
-    --gd-link: color-mix(in srgb, var(--gd-accent) 72%, #fff);
-    --color-accent-4: color-mix(in srgb, var(--gd-accent) 22%, #0b0f18) !important;
-    --color-accent-5: color-mix(in srgb, var(--gd-accent) 30%, #0b0f18) !important;
-    --color-accent-6: color-mix(in srgb, var(--gd-accent) 40%, #0b0f18) !important;
-    --color-accent-7: color-mix(in srgb, var(--gd-accent) 58%, #0b0f18) !important;
-    --color-accent-8: var(--gd-accent) !important;
-    --color-accent-9: var(--gd-accent) !important;
-    --color-accent-10: color-mix(in srgb, var(--gd-accent) 86%, #fff) !important;
-    --color-accent-11: var(--gd-link) !important;
-    --color-accent-12: color-mix(in srgb, var(--gd-accent) 32%, #fff) !important;
-    --color-blue-4: color-mix(in srgb, var(--gd-accent) 22%, #0b0f18) !important;
-    --color-blue-5: color-mix(in srgb, var(--gd-accent) 30%, #0b0f18) !important;
-    --color-blue-6: color-mix(in srgb, var(--gd-accent) 40%, #0b0f18) !important;
-    --color-blue-7: color-mix(in srgb, var(--gd-accent) 58%, #0b0f18) !important;
-    --color-blue-8: var(--gd-accent) !important;
-    --color-blue-9: var(--gd-accent) !important;
-    --color-blue-10: color-mix(in srgb, var(--gd-accent) 86%, #fff) !important;
-    --color-blue-11: var(--gd-link) !important;
-    --color-blue-12: color-mix(in srgb, var(--gd-accent) 32%, #fff) !important;
-    --gpColor-Blue: var(--gd-accent) !important;
-    --gpColor-BlueHi: var(--gd-link) !important;
-    --SaleTabActiveColor: var(--gd-link) !important;
-  }
+  /* the accent for links and Steam's blues: see "links and Steam's blue text" below. The same
+     lines stand again under [data-accent-color], right after the condition's note. */
+  --gd-link: color-mix(in srgb, var(--gd-accent) 72%, #fff);
+  --color-accent-4: color-mix(in srgb, var(--gd-accent) 22%, #0b0f18) !important;
+  --color-accent-5: color-mix(in srgb, var(--gd-accent) 30%, #0b0f18) !important;
+  --color-accent-6: color-mix(in srgb, var(--gd-accent) 40%, #0b0f18) !important;
+  --color-accent-7: color-mix(in srgb, var(--gd-accent) 58%, #0b0f18) !important;
+  --color-accent-8: var(--gd-accent) !important;
+  --color-accent-9: var(--gd-accent) !important;
+  --color-accent-10: color-mix(in srgb, var(--gd-accent) 86%, #fff) !important;
+  --color-accent-11: var(--gd-link) !important;
+  --color-accent-12: color-mix(in srgb, var(--gd-accent) 32%, #fff) !important;
+  --color-blue-4: color-mix(in srgb, var(--gd-accent) 22%, #0b0f18) !important;
+  --color-blue-5: color-mix(in srgb, var(--gd-accent) 30%, #0b0f18) !important;
+  --color-blue-6: color-mix(in srgb, var(--gd-accent) 40%, #0b0f18) !important;
+  --color-blue-7: color-mix(in srgb, var(--gd-accent) 58%, #0b0f18) !important;
+  --color-blue-8: var(--gd-accent) !important;
+  --color-blue-9: var(--gd-accent) !important;
+  --color-blue-10: color-mix(in srgb, var(--gd-accent) 86%, #fff) !important;
+  --color-blue-11: var(--gd-link) !important;
+  --color-blue-12: color-mix(in srgb, var(--gd-accent) 32%, #fff) !important;
+  --gpColor-Blue: var(--gd-accent) !important;
+  --gpColor-BlueHi: var(--gd-link) !important;
+  --SaleTabActiveColor: var(--gd-link) !important;
 }
 
 /* The rest asks for the variable and not for the condition. With all of it nested under
@@ -101,6 +99,32 @@ html:is(.gd-feed, .gd-feed-wait) {
    whose own rules are therefore above. */
 @container style(--gd-on: 1) {
 :where(html) {
+
+/* Steam sets its accents anew on such a block */
+[data-accent-color] {
+  --gd-link: color-mix(in srgb, var(--gd-accent) 72%, #fff);
+  --color-accent-4: color-mix(in srgb, var(--gd-accent) 22%, #0b0f18) !important;
+  --color-accent-5: color-mix(in srgb, var(--gd-accent) 30%, #0b0f18) !important;
+  --color-accent-6: color-mix(in srgb, var(--gd-accent) 40%, #0b0f18) !important;
+  --color-accent-7: color-mix(in srgb, var(--gd-accent) 58%, #0b0f18) !important;
+  --color-accent-8: var(--gd-accent) !important;
+  --color-accent-9: var(--gd-accent) !important;
+  --color-accent-10: color-mix(in srgb, var(--gd-accent) 86%, #fff) !important;
+  --color-accent-11: var(--gd-link) !important;
+  --color-accent-12: color-mix(in srgb, var(--gd-accent) 32%, #fff) !important;
+  --color-blue-4: color-mix(in srgb, var(--gd-accent) 22%, #0b0f18) !important;
+  --color-blue-5: color-mix(in srgb, var(--gd-accent) 30%, #0b0f18) !important;
+  --color-blue-6: color-mix(in srgb, var(--gd-accent) 40%, #0b0f18) !important;
+  --color-blue-7: color-mix(in srgb, var(--gd-accent) 58%, #0b0f18) !important;
+  --color-blue-8: var(--gd-accent) !important;
+  --color-blue-9: var(--gd-accent) !important;
+  --color-blue-10: color-mix(in srgb, var(--gd-accent) 86%, #fff) !important;
+  --color-blue-11: var(--gd-link) !important;
+  --color-blue-12: color-mix(in srgb, var(--gd-accent) 32%, #fff) !important;
+  --gpColor-Blue: var(--gd-accent) !important;
+  --gpColor-BlueHi: var(--gd-link) !important;
+  --SaleTabActiveColor: var(--gd-link) !important;
+}
 
 /* ═══════════════ the ground ═══════════════ */
 
@@ -1126,17 +1150,20 @@ a.experiment-button,
 
 /* the search field in the store's own top strip */
 form:has(> div > input[type=text]) {
+  --gd-asks: 1;
   background: rgba(255, 255, 255, .11) !important;
   border: 1px solid rgba(255, 255, 255, .08) !important;
   border-radius: var(--gd-r-pill, 999px) !important;
   overflow: hidden;
 }
-form:has(> div > input[type=text]) input[type=text] {
-  background: transparent !important;
-  border: none !important;
-  color: var(--gd-ink) !important;
+@container style(--gd-asks: 1) {
+  form:is(form, div input[type=text]) input[type=text] {
+    background: transparent !important;
+    border: none !important;
+    color: var(--gd-ink) !important;
+  }
+  form:is(form, div input[type=text]) button { background: var(--gd-accent) !important; border: none !important; }
 }
-form:has(> div > input[type=text]) button { background: var(--gd-accent) !important; border: none !important; }
 
 /* ═══════════════ the store menu: its flyouts and the search panel ═══════════════
    One React component with hashed classes. On the older pages it sits in a mount point, on

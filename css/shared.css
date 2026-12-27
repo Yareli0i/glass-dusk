@@ -693,10 +693,12 @@ body .ChatTabs .ChatTab:not(.Active):hover { background: var(--gd-hover) !import
    keeps its size and clips nothing: the picture is rounded inside the frame, and the frame
    replaces the status ring. */
 .currentUserContainer .currentUserAvatar { flex-shrink: 0; }
-.currentUserContainer .currentUserAvatar:has(.avatarFrame) { overflow: visible; box-shadow: none !important; }
-.currentUserContainer .currentUserAvatar:has(.avatarFrame) .avatarHolder { overflow: visible !important; }
-.currentUserContainer .currentUserAvatar:has(.avatarFrame) img.avatar,
-.currentUserContainer .currentUserAvatar:has(.avatarFrame) .avatar img { border-radius: 10px; }
+.currentUserContainer .currentUserAvatar:has(.avatarFrame) { --gd-framed: 1; overflow: visible; box-shadow: none !important; }
+@container style(--gd-framed: 1) {
+  .currentUserContainer .currentUserAvatar.currentUserAvatar .avatarHolder { overflow: visible !important; }
+  .currentUserContainer .currentUserAvatar.currentUserAvatar img.avatar,
+  .currentUserContainer .currentUserAvatar.currentUserAvatar .avatar img { border-radius: 10px; }
+}
 
 /* a friend: the plate under the pointer stops short of the window's edges */
 .friendlistListContainer .friend { isolation: isolate; background: none !important; }
