@@ -2,6 +2,11 @@
 
 Versions follow [semantic versioning](https://semver.org). The repository starts at 1.2.0. The two earlier versions were built before it existed, and they are described from the development notes.
 
+## 2.2.4 — 2026-12-27
+
+**Library**
+- Long lists scroll far more smoothly: the game list at about 79 frames a second where it was 26, a game's achievements at about 65 where it was 45. Since Steam's client of 16 December the theme's rules reach the client in a form the browser had to try on every element of the window, several hundred of them each time a row came in. The theme now puts them back into a form that is tried only where it fits.
+
 ## 2.2.3 — 2026-12-27
 
 **Community**
