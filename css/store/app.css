@@ -10,8 +10,10 @@
    scrolled away, a bar with the price and Steam's own button comes up from the bottom.
    js/dusk.js marks the page with
      html.gd-app-art    the game's art has loaded: the scene and the poster
-     html.gd-app-bare   the game has no art of its own (most DLC): Steam's own top
+     html.gd-app-bare   nothing to make a scene of was found: Steam's own top
      html.gd-app-cover  its tall cover has loaded (without one the poster has no picture)
+     html.gd-app-wide   the cover is the store's wide picture (a DLC, a soundtrack, an old game)
+     html.gd-app-needs  a DLC: the poster names the game it needs
      html.gd-app-logo   its logo has loaded and stands in for the name
    and builds the poster (.gd-poster) and the bar (.gd-buybar) once this sheet has loaded, then the
    passport in the right column (.gd-pass) and the requirements (.gd-rq, .gd-pc). */
@@ -58,6 +60,9 @@
 &:not(.gd-app-cover) .gd-cover { display: none; }
 /* the cover, and under it its own colours, blurred out */
 .gd-cover { position: relative; aspect-ratio: 2 / 3; }
+/* a DLC has no tall cover: the store's wide picture of it, in a wider column */
+&.gd-app-wide .gd-poster { grid-template-columns: 440px minmax(0, 1fr); }
+&.gd-app-wide .gd-cover { aspect-ratio: 616 / 353; }
 .gd-cover::before,
 .gd-cover::after {
   content: '';
@@ -81,10 +86,11 @@
 }
 /* What tells the game, in rows: the breadcrumbs with Community Hub, the logo (or the name), the
    description, the facts, HLTB for Steam's times, the tags and the purchase box. Steam's title
-   row comes in whole (js/dusk.js) and hands its pieces to this grid: Community Hub, a chip of the
-   same glass as the purchase box, goes to the far right of the first row, and the times, which
-   have to stay in that row, to a row of their own under the facts. Without a logo the name stands
-   under the breadcrumbs, large. */
+   row comes in whole (js/dusk.js) and hands its pieces to this grid, where `order` sets their rows
+   (a piece that is not there leaves no gap): Community Hub, a chip of the same glass as the
+   purchase box, goes to the far right of the first row, and the times, which have to stay in that
+   row, to a row of their own under the facts. Without a logo the name stands under the
+   breadcrumbs, large. */
 .gd-info {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
@@ -99,10 +105,22 @@
 .gd-info .apphub_HeaderStandardTop { display: contents !important; }
 .gd-info .page_title_area > :not(.breadcrumbs, .apphub_HomeHeaderContent, #hltb-store-data),
 .gd-info .apphub_HeaderStandardTop > :not(.apphub_OtherSiteInfo, #appHubAppName) { display: none !important; }
-.gd-info .breadcrumbs { grid-area: 1 / 1 / 2 / 3 !important; align-self: center; min-width: 0; margin: 0 !important; padding: 0 !important; font-size: 12px; opacity: .8; }
-.gd-info .breadcrumbs .blockbg { color: var(--gd-ink-faint) !important; }
-.gd-info .breadcrumbs a { color: var(--gd-ink-soft) !important; }
-.gd-info .apphub_OtherSiteInfo { grid-area: 1 / 3 !important; align-self: center; float: none !important; margin: 0 !important; }
+.gd-info .breadcrumbs { grid-area: 1 / 1 / 2 / 3 !important; align-self: center; min-width: 0; margin: 0 !important; padding: 0 !important; font-size: 12px; text-shadow: 0 0 3px rgba(6, 8, 14, .7), 0 1px 10px rgba(6, 8, 14, .95); }
+.gd-info .breadcrumbs .blockbg { color: var(--gd-ink-soft) !important; }
+.gd-info .breadcrumbs a { color: var(--gd-ink) !important; }
+/* browser extensions put more here (SteamDB, PCGamingWiki, Proton's rating): all in one row */
+.gd-info .apphub_OtherSiteInfo {
+  grid-area: 1 / 3 !important;
+  display: flex !important;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  align-self: center;
+  float: none !important;
+  margin: 0 !important;
+}
+.gd-info .apphub_OtherSiteInfo > * { float: none !important; margin: 0 !important; }
 .gd-info .apphub_OtherSiteInfo a.btnv6_blue_hoverfade {
   display: block;
   padding: 0 !important;
@@ -122,8 +140,14 @@
   color: var(--gd-ink) !important;
   background: none !important;
 }
+.gd-info .apphub_OtherSiteInfo a.btn_steamdb > span { display: grid; place-items: center; width: 28px; height: 28px; padding: 0 !important; }
+.gd-info .apphub_OtherSiteInfo a.btn_steamdb img { display: block; width: 16px; height: 16px; margin: 0; }
+/* Proton's and the Deck's rating keep their colours, in the chips' shape and size */
+.gd-info .proton_rating_div { height: 28px; padding: 0 12px !important; border-radius: var(--gd-r-pill, 999px) !important; }
+.gd-info .proton_rating_link { display: block; font-size: 13px !important; font-weight: 500 !important; line-height: 28px; }
 .gd-info #appHubAppName {
-  grid-area: 2 / 1 / 3 / -1;
+  grid-column: 1 / -1;
+  order: 2;
   margin: 0 !important;
   font-size: 44px !important;
   line-height: 1.05 !important;
@@ -147,14 +171,14 @@
 .gd-mark { display: none; }
 &.gd-app-logo .gd-mark {
   display: block;
-  grid-row: 2;
+  order: 2;
   width: min(460px, calc(130px * var(--gd-app-logo-ratio, 3)));
   aspect-ratio: var(--gd-app-logo-ratio, 3);
   background: var(--gd-app-logo) left bottom / contain no-repeat;
   filter: drop-shadow(0 6px 24px rgba(0, 0, 0, .75));
 }
 .gd-info .game_description_snippet {
-  grid-row: 3;
+  order: 3;
   position: static !important;
   height: auto !important;
   max-width: 68ch;
@@ -167,7 +191,7 @@
 }
 /* the facts: reviews, date, maker, each a small label over its value; under them, in one line,
    HLTB for Steam's times when it is installed, its label first */
-.gd-info .gd-facts { grid-row: 4; display: flex; flex-wrap: wrap; gap: 12px 34px; }
+.gd-info .gd-facts { order: 4; display: flex; flex-wrap: wrap; gap: 12px 34px; text-shadow: 0 1px 10px rgba(6, 8, 14, .85); }
 .gd-fact { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .gd-info #hltb-store-data { display: flex !important; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; min-width: 0; }
 .gd-fact > small,
@@ -186,7 +210,8 @@
 .gd-fact > a:hover .game_review_summary { color: var(--gd-accent) !important; }
 .gd-fact em { font-style: normal; font-weight: 400; color: var(--gd-ink-faint); margin-left: 6px; }
 .gd-info #hltb-store-data {
-  grid-area: 5 / 1 / 6 / -1 !important;
+  grid-area: auto / 1 / auto / -1 !important;
+  order: 5;
   justify-self: start;
   width: auto !important;
   max-width: 100% !important;
@@ -199,6 +224,8 @@
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
+/* nothing known (most DLC): a row of dashes */
+.gd-info #hltb-store-data[data-gd-none] { display: none !important; }
 .gd-info #hltb-store-data .hltb-store-link { color: inherit !important; text-decoration: none !important; }
 .gd-info #hltb-store-data .hltb-store-link:hover { color: var(--gd-accent) !important; }
 .gd-info #hltb-store-data .hltb-store-rows {
@@ -225,11 +252,32 @@
   white-space: nowrap;
 }
 .gd-info #hltb-store-data .hltb-store-row span { font-size: 15px !important; font-weight: 500 !important; color: var(--gd-ink) !important; }
-.gd-info .glance_tags_ctn { grid-row: 6; margin: 0 !important; padding: 0 !important; }
+.gd-info .glance_tags_ctn { order: 6; margin: 0 !important; padding: 0 !important; }
 .gd-info .glance_tags_ctn .glance_tags_label { display: none !important; }
+/* a DLC: the game it needs, its small picture first */
+.gd-info > .glance_details {
+  order: 7;
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  justify-self: start;
+  gap: 14px;
+  margin: 0 !important;
+  padding: 8px 18px 8px 8px !important;
+  border-radius: 14px;
+  background: rgba(10, 12, 20, .45) !important;
+  font-size: 13px !important;
+  line-height: 1.45 !important;
+  color: var(--gd-ink-soft) !important;
+}
+.gd-info > .glance_details p { margin: 0 !important; padding: 0 !important; }
+.gd-info > .glance_details p a { color: var(--gd-ink) !important; font-weight: 500; }
+.gd-info > .glance_details p a:hover { color: var(--gd-accent) !important; }
+.gd-info > .glance_details img { display: block; width: 104px; height: auto; border-radius: 8px; }
+&.gd-app-needs .game_area_dlc_bubble { display: none !important; }
 /* the first purchase box, on dark glass */
 .gd-info > .game_area_purchase_game_wrapper,
-.gd-info > .game_area_purchase_game { grid-row: 7; margin: 4px 0 0 !important; width: auto !important; }
+.gd-info > .game_area_purchase_game { order: 8; margin: 4px 0 0 !important; width: auto !important; }
 .gd-info .game_area_purchase_game {
   margin: 0 !important;
   padding: 18px 22px !important;

@@ -1274,25 +1274,32 @@
   // and a half, the plain addresses stand; an answer that comes later is kept for the next visit.
   const storeAssets = id => {
     const dir = `https://shared.steamstatic.com/store_item_assets/steam/apps/${id}/`;
-    const plain = { hero: dir + 'library_hero.jpg', logo: dir + 'logo.png', capsule: dir + 'library_600x900_2x.jpg', header: dir + 'header.jpg' };
+    const plain = { hero: dir + 'library_hero.jpg', logo: dir + 'logo.png', capsule: dir + 'library_600x900_2x.jpg', header: dir + 'header.jpg', wide: dir + 'capsule_616x353.jpg', parent: 0 };
     const key = 'gd-assets-' + id;
     try {
       const kept = JSON.parse(sessionStorage.getItem(key) || 'null');
-      if (kept && kept.hero) return Promise.resolve(kept);
+      if (kept && kept.hero && 'parent' in kept) return Promise.resolve(kept);
     } catch (e) { /* asked anew */ }
-    const input = { ids: [{ appid: +id }], context: { language: 'english', country_code: 'US' }, data_request: { include_assets: true } };
+    const input = { ids: [{ appid: +id }], context: { language: 'english', country_code: 'US' }, data_request: { include_assets: true, include_screenshots: true } };
     const url = 'https://api.steampowered.com/IStoreBrowseService/GetItems/v1?input_json=' + encodeURIComponent(JSON.stringify(input));
     const get = () => fetch(url).then(r => { if (!r.ok) throw new Error('GetItems ' + r.status); return r.json(); });
     const ask = get()
       .catch(() => new Promise(res => setTimeout(res, 400)).then(get))
       .then(j => {
-        const a = j.response.store_items[0].assets;
+        const item = j.response.store_items[0], a = item.assets;
         const at = n => n ? 'https://shared.steamstatic.com/store_item_assets/' + a.asset_url_format.replace('${FILENAME}', n) : '';
+        const shot = ((item.screenshots || {}).all_ages_screenshots || [])[0];
         const got = {
           hero: at(a.library_hero) || plain.hero,
           logo: at(a.library_logo) || plain.logo,
           capsule: at(a.library_capsule_2x || a.library_capsule) || plain.capsule,
           header: at(a.header) || plain.header,
+          // for what has no library pictures (a DLC, a soundtrack): the store's wide picture of
+          // it, its page's background, its first screenshot, and the game it belongs to
+          wide: at(a.main_capsule) || plain.wide,
+          back: at(a.raw_page_background),
+          shot: shot ? 'https://shared.steamstatic.com/store_item_assets/' + shot.filename : '',
+          parent: (item.related_items || {}).parent_appid || 0,
           stamp: a.last_modified || 0,
         };
         try { sessionStorage.setItem(key, JSON.stringify(got)); } catch (e) { /* not kept */ }
@@ -3111,7 +3118,7 @@
          price that comes up once Steam's own price has scrolled away. Both are built once that
          sheet has loaded; the bar is taken down on any other page. */
       const gamePage = (() => {
-        let poster = null, bar = null, watch = null, held = null, waiting = null, galRow = null, galWatch = null;
+        let poster = null, facts = null, bar = null, watch = null, held = null, waiting = null, galRow = null, galWatch = null;
         const el = (tag, cls, words) => { const e = document.createElement(tag); if (cls) e.className = cls; if (words) e.textContent = words; return e; };
         // the box to buy (or play) the game from: the first that is not a demo's, in the poster
         // once it has moved there. A free game's box (Play Game) stands bare, with no wrapper.
@@ -3130,7 +3137,7 @@
         // them back there at once if they are moved (measured: back within 40 ms, every time). So
         // the title row moves whole, and the sheet sets what is in it where it belongs: the
         // breadcrumbs and Community Hub on top, the times among the facts.
-        // It waits for the game's art (html.gd-app-art): a game without any keeps Steam's top.
+        // It waits for the art of the scene (html.gd-app-art): a page without any keeps Steam's top.
         const buildPoster = () => {
           const title = document.querySelector('.page_title_area');
           const glance = document.querySelector('#game_highlights .glance_ctn');
@@ -3147,10 +3154,12 @@
           info.append(mark);
           const about = glance.querySelector('.game_description_snippet');
           if (about) info.append(about);
-          const facts = el('div', 'gd-facts');
+          facts = el('div', 'gd-facts');
           const fact = (name, value) => { const f = el('div', 'gd-fact'); f.append(el('small', '', name), value); facts.append(f); };
-          // the reviews over all time (Steam's second row; the first is the last thirty days)
-          const rows = glance.querySelectorAll('#userReviews .user_reviews_summary_row');
+          // the reviews over all time: the last of Steam's rows (the first is the last thirty
+          // days). SteamDB's extension puts a row of its own under them, with no verdict in it:
+          // taken for the last one, it left the poster without reviews.
+          const rows = [...glance.querySelectorAll('#userReviews .user_reviews_summary_row')].filter(r => r.querySelector('.game_review_summary'));
           const rv = rows[rows.length - 1];
           const verdict = rv && rv.querySelector('.game_review_summary');
           if (verdict) {
@@ -3173,9 +3182,39 @@
           if (facts.children.length) info.append(facts);
           const tags = glance.querySelector('.glance_tags_ctn');
           if (tags) info.append(tags);
+          // a DLC: the game it needs, in Steam's words and with Steam's link, over the price; the
+          // notice that says the same over the purchase boxes goes (html.gd-app-needs)
+          const needs = glance.querySelector('.glance_details');
+          if (needs && needs.querySelector('a[href*="/app/"]')) {
+            info.append(needs);
+            root.classList.add('gd-app-needs');
+          }
           const box = buyBox();
           if (box) info.append(box.closest('.game_area_purchase_game_wrapper') || box);
           root.classList.add('gd-app-poster');
+        };
+        // SteamDB's extension adds its rating to Steam's panel a moment after the page has loaded.
+        // The poster has taken the panel's place, so the rating joins the facts, after the reviews.
+        const addRating = () => {
+          if (!facts || facts.querySelector('.steamdb_rating')) return;
+          const mark = document.querySelector('#userReviews .steamdb_rating');
+          const row = mark && mark.closest('.user_reviews_summary_row');
+          if (!row) return;
+          const f = el('div', 'gd-fact'), a = el('a');
+          a.href = row.href || '#app_reviews_hash';
+          a.append(mark.cloneNode(true));
+          f.append(el('small', '', label(row.querySelector('.subtitle'))), a);
+          const first = facts.firstElementChild;
+          if (first && first.querySelector('.game_review_summary')) first.after(f);
+          else facts.prepend(f);
+          if (!facts.isConnected) poster.querySelector('.gd-info').append(facts);
+        };
+        // HLTB for Steam knows no times for most DLC and shows a row of dashes there; a game's
+        // dashes stay, its times may still be on their way
+        const hideDashes = () => {
+          if (!root.classList.contains('gd-app-needs')) return;
+          const times = poster.querySelector('#hltb-store-data'), n = times ? [...times.querySelectorAll('.hltb-store-row span')] : [];
+          if (n.length) times.toggleAttribute('data-gd-none', n.every(e => !/\d/.test(e.textContent)));
         };
         // The gallery under the poster, as one wide frame (css/store/app.css). Steam draws it under
         // hashed class names that change with its updates, so its pieces are found by what they are
@@ -3265,7 +3304,7 @@
               waiting.observe(root, { attributes: true, attributeFilter: ['class'] });
             }
           }
-          if (poster) markGallery();
+          if (poster) { addRating(); markGallery(); hideDashes(); }
           if (bar && !(held && held.isConnected && held === buyBox())) dropBar();
           if (!bar) buildBar();
         };
@@ -4040,24 +4079,51 @@
           root.style.removeProperty('--gd-accent-ink');
         }
       };
+      const tint = url => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+          const picked = accentFrom(img);
+          if (picked) { own = [picked.accent, picked.ink]; wear(); }
+        };
+        img.src = url;
+      };
       // asked at once when the game has no logo kept at all, not after the store's answer
       const early = keptLogo(appid, 0) ? null : askLogo(appid);
       storeAssets(appid).then(art => {
         if (art.hero !== plainHero) root.style.setProperty('--gd-art', `url("${art.hero}")`);
-        // css/store/app.css draws the scene and the poster only over art that is there: a game
-        // with none of its own (most DLC) keeps Steam's top. The cover and the logo come in once
-        // they have loaded; a logo that does not load leaves the plain one to try.
-        const hero = new Image();
-        hero.onload = () => { if (!plainApp()) root.classList.add('gd-app-art'); };
-        hero.onerror = () => root.classList.add('gd-app-bare');
-        hero.src = art.hero;
-        const cover = new Image();
-        cover.onload = () => {
-          if (plainApp()) return;
-          root.style.setProperty('--gd-app-capsule', `url("${art.capsule}")`);
+        // css/store/app.css draws the scene and the poster only over art that is there. A DLC has
+        // no library pictures, nor have soundtracks and some old games: their scene is the art of
+        // the game they belong to, else their page's own background or their first screenshot, and
+        // their cover is the store's wide picture (gd-app-wide). With none of these the page keeps
+        // Steam's top. The cover and the logo come in once they have loaded; a logo that does not
+        // load leaves the plain one to try.
+        const there = url => new Promise(res => {
+          if (!url) { res(''); return; }
+          const pic = new Image();
+          pic.onload = () => res(url);
+          pic.onerror = () => res('');
+          pic.src = url;
+        });
+        (async () => {
+          let scene = await there(art.hero);
+          if (!scene) {
+            const game = art.parent ? await storeAssets(String(art.parent)) : null;
+            scene = await there(game && game.hero) || await there(art.back) || await there(art.shot);
+            if (!scene) { root.classList.add('gd-app-bare'); return; }
+            root.style.setProperty('--gd-art', `url("${scene}")`);
+            tint(scene);
+          }
+          if (!plainApp()) root.classList.add('gd-app-art');
+        })();
+        (async () => {
+          // portrait.png is no cover: Steam makes one of the wide picture and a blur above and below
+          const tall = /\/portrait\.png/.test(art.capsule) ? '' : await there(art.capsule), pic = tall || await there(art.wide) || await there(art.header);
+          if (!pic || plainApp()) return;
+          root.style.setProperty('--gd-app-capsule', `url("${pic}")`);
+          root.classList.toggle('gd-app-wide', !tall);
           root.classList.add('gd-app-cover');
-        };
-        cover.src = art.capsule;
+        })();
         // read with CORS first, to be cut and for the glow (see `shaped`); a picture that will
         // not come that way is asked for once more as a plain one
         const showLogo = (url, plain) => {
@@ -4088,13 +4154,7 @@
             showLogo(url || art.logo);
           });
         }
-        const img = new Image();
-        img.crossOrigin = 'anonymous';
-        img.onload = () => {
-          const picked = accentFrom(img);
-          if (picked) { own = [picked.accent, picked.ink]; wear(); }
-        };
-        img.src = art.hero;
+        tint(art.hero);
       });
       addEventListener('popstate', wear);
       try { window.navigation.addEventListener('navigatesuccess', wear); } catch (e) { /* popstate alone */ }

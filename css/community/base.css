@@ -34,6 +34,8 @@ body::before {
     linear-gradient(180deg, rgba(0, 0, 0, .4), rgba(0, 0, 0, .14) 40%, rgba(0, 0, 0, .58));
 }
 :is(a, button, input, textarea, select, [tabindex]):focus-visible { outline: 2px solid var(--gd-accent); outline-offset: 2px; }
+/* where the ring is the frame's, round the whole field, the text in it draws none of its own */
+:is(.gd-cb form, .gd-ac-bar form, .commentthread_entry_quotebox, .searchTextContainer, .discussionSearchTextContainer, .appHubSearchContainer, .gray_bevel) :is(input, textarea):focus-visible { outline: 0; }
 
 /* ═══════════════ the bar (js/dusk.js, `community`) ═══════════════ */
 
@@ -210,10 +212,29 @@ select option { background: #181b28; color: #eef1f8; }
   :is(.modal_top_bar) { height: 0; background: none; }
   :is(.newmodal_header_border, .newmodal_header, .newmodal_content_border, .newmodal_content) { border: 0; background: none; box-shadow: none; }
   .newmodal_header { padding: 20px 26px 6px; }
-  .title_text { color: var(--gd-ink); font: 300 24px/1.25 "Motiva Sans", Arial, sans-serif; letter-spacing: 0; text-transform: none; text-shadow: none; }
+  .title_text { padding: 0; padding-inline-end: 32px; text-align: start; color: var(--gd-ink); font: 300 24px/1.25 "Motiva Sans", Arial, sans-serif; letter-spacing: 0; text-transform: none; text-shadow: none; }
   .newmodal_content { padding: 12px 26px 24px; color: var(--gd-ink-soft); }
 }
 .newmodal_background { background: #06080e !important; }
+/* a list of people in a dialog (friends in common): Steam's rows were blue slabs, too low for the
+   third line of someone in a game */
+.player_list_ctn .friendBlock {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: auto;
+  min-width: 268px;
+  height: auto;
+  min-height: 52px;
+  margin: 0 0 6px;
+  padding: 6px 12px 6px 6px;
+  border: 0;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .05);
+  &:hover { background: rgba(255, 255, 255, .1); }
+  .playerAvatar { flex: none; float: none; box-sizing: border-box; width: 40px; height: 40px; margin: 0; margin-inline-end: 12px; padding: 0; border: 0; background: none; img { display: block; box-sizing: border-box; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 10px; } }
+  .friendBlockContent { flex: 1; min-width: 0; height: auto; font-size: 13.5px; line-height: 1.35; text-overflow: ellipsis; .friendSmallText { font-size: 12px; } }
+}
 /* a picture, a guide or a review opened over the page */
 #modalContent.modal_frame { overflow: hidden; border-color: transparent; border-radius: 20px; background: #0c101d; box-shadow: 0 30px 80px rgba(0, 0, 0, .65), inset 0 0 0 1px rgba(255, 255, 255, .08); }
 #modalContentTitleBar { background: none; color: var(--gd-ink-soft); }

@@ -2,6 +2,20 @@
 
 Versions follow [semantic versioning](https://semver.org). The repository starts at 1.2.0. The two earlier versions were built before it existed, and they are described from the development notes.
 
+## 2.2.7 — 2026-12-29
+
+**Store**
+- A DLC's page has the new layout. Until now it kept Steam's top, because a DLC has no library art of its own. Its scene is the art of the game it belongs to, its cover is the store's wide picture, and the game it needs is named over the price. Soundtracks, software and old games without library art get the layout as well, over their page's own background or their first screenshot.
+- The reviews are back at the top of a game's page for those who use the SteamDB extension. Its row under Steam's reviews was taken for the last of them, and as it holds no verdict the poster showed none. SteamDB's rating now stands beside the reviews.
+- The buttons that extensions add beside *Community Hub* (SteamDB, PCGamingWiki, Proton) stand in one row with it.
+
+**Library**
+- A hidden achievement: *Click to reveal spoilers* covers the words under it. The two lay over each other (#55).
+
+**Community**
+- A comment field has one ring when you write in it, not one inside the other (#55). The same for the search fields.
+- *Friends in Common* has cards in the theme's look, tall enough for the third line of a friend who is in a game (#55).
+
 ## 2.2.6 — 2026-12-27
 
 **Settings**

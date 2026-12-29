@@ -1605,7 +1605,12 @@ body.DesktopUI,
   background: var(--gd-soft) !important;
   border-radius: var(--gd-r-md) !important;
 }
-:is(.AchievementsPageContainer, .VYkhSm5FPfE-) .HiddenContent .RevealInstructions { background: transparent !important; }
+/* "Click to reveal spoilers" comes up over the words of a hidden one, so it covers them: the row's
+   own tone, with the sheet's ground behind it */
+:is(.AchievementsPageContainer, .VYkhSm5FPfE-) .HiddenContent .RevealInstructions {
+  background: linear-gradient(var(--gd-soft), var(--gd-soft)), #0d1018 !important;
+  border-radius: inherit;
+}
 :is(.AchievementsPageContainer, .VYkhSm5FPfE-) .HiddenLabel {
   background: rgba(255, 255, 255, .06) !important;
   color: var(--gd-ink-faint) !important;
