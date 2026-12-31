@@ -1697,6 +1697,9 @@ a.linkbar:hover { background: rgba(255, 255, 255, .1) !important; }
 .protondb-list-badge:where(:not(:empty)) { gap: 6px !important; margin-inline-start: 10px !important; padding: 0 !important; border: 0 !important; background: none !important; color: var(--gd-ink-soft) !important; font: 400 12px/1.4 "Motiva Sans", Arial, sans-serif !important; letter-spacing: 0 !important; }
 .protondb-list-badge[style*="absolute"]:where(:not(:empty)) { top: 8px !important; right: 8px !important; gap: 0 !important; margin: 0 !important; padding: 6px !important; border-radius: var(--gd-r-pill, 999px) !important; background: rgba(10, 12, 20, .72) !important; color: var(--gd-ink) !important; font-size: 0 !important; line-height: 1 !important; }
 :hover > .protondb-list-badge[style*="absolute"]:where(:not(:empty)) { gap: 6px !important; padding: 5px 10px !important; font-size: 12px !important; }
+/* a hub shared by a series has an app id of its own, and its button at the top of the page got a mark
+   that says nothing of the game */
+.apphub_OtherSiteInfo .protondb-list-badge { display: none !important; }
 /* its other mode, a bare dot: the element is the dot itself, so it keeps its own ground */
 .protondb-list-badge:empty { width: 6px !important; height: 6px !important; margin-inline-start: 10px !important; padding: 0 !important; }
 :is(.protondb-list-badge[style*="absolute"], .gd-fr-open > .protondb-list-badge):empty { top: 14px !important; right: 14px !important; margin: 0 !important; box-shadow: 0 0 0 6px rgba(10, 12, 20, .72); }

@@ -2,6 +2,11 @@
 
 Versions follow [semantic versioning](https://semver.org). The repository starts at 1.2.0. The two earlier versions were built before it existed, and they are described from the development notes.
 
+## 2.2.9 — 2026-12-31
+
+**Plugins**
+- ProtonDB: the *Community Hub* button on the page of a game from a series no longer carries a rating. It was that of the series' hub, not of the game.
+
 ## 2.2.8 — 2026-12-31
 
 **Store**
