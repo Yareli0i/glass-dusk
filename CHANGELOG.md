@@ -2,6 +2,11 @@
 
 Versions follow [semantic versioning](https://semver.org). The repository starts at 1.2.0. The two earlier versions were built before it existed, and they are described from the development notes.
 
+## 2.2.10 — 2026-12-31
+
+**Speed**
+- Scrolling where Steam draws without the graphics card (from Discord). The blurred art behind the window was worked out anew for every frame, and is now drawn once per picture. Measured with Steam's GPU acceleration off: the covers on the library home went from 13 frames a second to about 90, the game list the same, a game's page from about 10 to about 30. With acceleration on, nothing looks or moves differently.
+
 ## 2.2.9 — 2026-12-31
 
 **Plugins**

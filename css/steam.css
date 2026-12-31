@@ -76,7 +76,11 @@
 
 /* css/shared.css styles the art layer for every window, this one included, and comes after this
    file: its z-index of -1 put the art under the ground below, where nothing of it showed, and its
-   filter left «Background art» with nothing to change. Here the main window's own rules win. */
+   filter left «Background art» with nothing to change. Here the main window's own rules win.
+   Nothing on this layer or in it may ask for a layer of its own (`translateZ(0)`, an animation
+   left on): the blur is then worked out anew for every frame the window draws, and not once.
+   Where Steam draws without the graphics card the library scrolled at 13 frames a second instead
+   of about 90 (from Discord). */
 body.DesktopUI > #gd-art {
   position: fixed;
   inset: 0;
@@ -84,7 +88,7 @@ body.DesktopUI > #gd-art {
   pointer-events: none;
   background: center / cover no-repeat;
   filter: var(--gd-art-filter, blur(60px) saturate(1.5) brightness(.46));   /* switch «Background art» */
-  transform: scale(1.25) translateZ(0);
+  transform: scale(1.25);
   will-change: opacity;
   opacity: 0;
   transition: opacity .28s ease-out;

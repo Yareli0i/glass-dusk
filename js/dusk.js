@@ -102,6 +102,13 @@
 
   const layer = document.createElement('div');
   layer.id = 'gd-art';
+  // The fade is over: its class goes, and the old picture with it. An animation that has ended and
+  // keeps its last frame still holds a layer inside the blurred one, and the blur is then worked
+  // out anew for every frame of the window (css/steam.css, #gd-art).
+  layer.addEventListener('animationend', () => {
+    layer.classList.remove('gd-turn-a', 'gd-turn-b');
+    layer.style.removeProperty('--gd-art-was');
+  });
   const mountLayer = () => {
     if (document.body && !layer.isConnected) document.body.insertBefore(layer, document.body.firstChild);
   };
