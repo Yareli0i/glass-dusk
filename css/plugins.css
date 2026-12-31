@@ -9,7 +9,8 @@
    ║  Easy SteamGrid) need little or nothing: they already wear the theme       ║
    ║  through css/steam.css and css/shared.css.                                 ║
    ║                                                                           ║
-   ║  Colour and radius only. Sizes and positions stay the plugin's.            ║
+   ║  Colour and radius only. Sizes and positions stay the plugin's; ProtonDB's ║
+   ║  panel alone is laid out anew.                                             ║
    ╚═══════════════════════════════════════════════════════════════════════════╝ */
 
 /* client windows only — a few of these class names are generic enough to exist on web pages */
@@ -56,6 +57,117 @@ body.GamepadUIPopupWindowBody { --gd-plug-accent: var(--gd-bpm-accent, var(--gd-
    in the bar that reads as a warning. It is a quiet tile like the others: grey icon, white number. */
 #playercount-badge { color: #969696 !important; }
 #playercount-badge [data-playercount-value] { color: var(--gd-ink, #eef1f8) !important; }
+
+/* ═══════════════ ProtonDB — how a game runs on Linux ═══════════════ */
+
+/* The panel of ProtonDB (unicxrn) comes as a heading, a card with a coloured edge and a button in
+   it. Here it is one line: the tier, its score, what it rests on, the anti-cheat, and the way to
+   the site at the end. The plugin styles every piece inline and gives none a class, so the pieces
+   are told by their order. The tier's colour stays in the dot and the bar alone. */
+#protondb-badge { margin: 0 !important; padding: 0 !important; border: 0 !important; font-family: inherit !important; }
+#protondb-badge > div:first-child { display: none !important; }
+#protondb-badge > div:nth-child(2) {
+  display: flex !important;
+  flex-flow: row wrap !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 6px 20px !important;
+  padding: 10px 12px 10px 20px !important;
+  border: 0 !important;
+  border-radius: var(--gd-r-md, 12px) !important;
+  background: rgba(255, 255, 255, .045) !important;
+  color: var(--gd-ink-soft, #a7aec0);
+  font-size: 13px;
+}
+#protondb-badge > div[style*="flex-direction"] > div:first-child { display: contents !important; }
+/* the tier: a dot and its name */
+#protondb-badge > div[style*="flex-direction"] > div:first-child > span:first-child { gap: 9px !important; }
+#protondb-badge > div[style*="flex-direction"] > div:first-child > span:first-child > span:first-child { width: 8px !important; height: 8px !important; border-radius: 50% !important; font-size: 0 !important; }
+#protondb-badge > div[style*="flex-direction"] > div:first-child > span:first-child > span:last-child { color: var(--gd-ink, #eef1f8) !important; font-size: 14px !important; font-weight: 500 !important; letter-spacing: 0 !important; }
+/* Platinum: its own pale grey is Silver's twin in a dot this small, so it is the blue that Library Badges has */
+#protondb-badge span[style*="background: rgb(180, 199, 220)"] { background: #4fd1ff !important; }
+/* its score */
+#protondb-badge span[title*="%"] { flex: none !important; min-width: 0 !important; gap: 10px !important; }
+#protondb-badge span[title*="%"] > span:first-child { color: var(--gd-ink-soft, #a7aec0) !important; font-weight: 400 !important; }
+#protondb-badge span[title*="%"] > span:last-child { flex: none !important; width: 84px; height: 3px !important; background: rgba(255, 255, 255, .13) !important; }
+#protondb-badge span[title*="native"] { padding: 0 !important; border: 0 !important; background: none !important; color: var(--gd-ink-soft, #a7aec0) !important; font-size: 13px !important; font-weight: 400 !important; }
+/* what the rating rests on */
+#protondb-badge > div[style*="flex-direction"] > div:nth-child(2) { gap: 4px 16px !important; color: var(--gd-ink-faint, rgba(238, 241, 248, .44)) !important; font-size: 13px !important; }
+#protondb-badge > div[style*="flex-direction"] > div:nth-child(2) b { color: var(--gd-ink-soft, #a7aec0) !important; font-family: inherit; font-weight: 400 !important; }
+/* the anti-cheat: its state in the dot */
+#protondb-badge > div > span[style*="align-self"] { align-self: center !important; gap: 0 !important; padding: 0 !important; background: none !important; color: var(--gd-ink-soft, #a7aec0) !important; font-size: 13px !important; }
+#protondb-badge > div > span[style*="align-self"] > span:first-child { width: 6px !important; height: 6px !important; margin-inline-end: 8px; }
+#protondb-badge > div > span[style*="align-self"] > b { font-family: inherit; font-weight: 400 !important; }
+/* the way out, and Retry */
+#protondb-badge > div a[href*="protondb.com/app"], #protondb-badge a[href="#"] {
+  order: 8;
+  margin-inline-start: auto;
+  padding: 5px 14px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
+  background: rgba(255, 255, 255, .07) !important;
+  color: var(--gd-ink-soft, #a7aec0) !important;
+  font-size: 12.5px !important;
+  font-weight: 400 !important;
+  line-height: 18px;
+  transition: background .16s ease, color .16s ease;
+}
+#protondb-badge > div a[href*="protondb.com/app"]:hover, #protondb-badge a[href="#"]:hover { background: rgba(255, 255, 255, .15) !important; color: var(--gd-ink, #eef1f8) !important; }
+/* no answer from the site, or no reports yet: the words alone, and Retry or the way to report */
+#protondb-badge > div:not(:first-child, [style*="flex-direction"]) div { color: var(--gd-ink-soft, #a7aec0) !important; font-size: 13px !important; }
+#protondb-badge > div:not(:first-child, [style*="flex-direction"]) div > div + div { color: var(--gd-ink-faint, rgba(238, 241, 248, .44)) !important; font-size: 12px !important; }
+#protondb-badge img { display: none !important; }
+#protondb-badge > div:nth-child(3) { padding: 8px 20px 0 !important; }
+/* a good rating over a multiplayer that will not start: the one thing here that is said aloud */
+#protondb-badge > div > div:last-child[style*="border-left"] {
+  order: 9;
+  flex: 1 0 100%;
+  box-sizing: border-box;
+  margin: 2px 0 2px -8px;
+  padding: 7px 12px !important;
+  border: 0 !important;
+  border-radius: 10px;
+  background: rgba(230, 84, 84, .13) !important;
+  color: #ffb3b3 !important;
+  font-size: 13px !important;
+  font-weight: 400 !important;
+}
+/* over the play bar, in line with it */
+#protondb-badge-library-host { box-sizing: border-box; padding: 12px 20px 2px; }
+/* The tile in the play bar, this plugin's or that of ProtonDB Library Badges: a value like its
+   neighbours', the tier in a dot before it. The tier is told by the colour the value has inline.
+   Library Badges looks for an icon that Steam no longer has and leaves its box empty. */
+.pdb-stat-icon:empty, .protondb-native-stat > div:first-child { display: none !important; }
+:is(.pdb-stat-icon + div, .protondb-native-stat > div:last-child) > div:last-child {
+  --gd-tier: rgba(255, 255, 255, .3);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: inherit !important;
+  &[style*="79, 209, 255"], &[style*="180, 199, 220"] { --gd-tier: #4fd1ff; }
+  &[style*="207, 181, 59"] { --gd-tier: #cfb53b; }
+  &[style*="168, 169, 173"] { --gd-tier: #a8a9ad; }
+  &[style*="205, 127, 50"] { --gd-tier: #cd7f32; }
+  &[style*="255, 68, 68"] { --gd-tier: #ff4444; }
+  &::before { content: ''; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--gd-tier); }
+}
+/* ProtonDB's settings: switches, a choice and a button of its own, in Steam's green and slate. The
+   panel Millennium shows them in is narrow, so the choice goes under its words there. */
+:is(.MillenniumDesktopSidebar, .MillenniumSettings) {
+  button[role="switch"][style*="border-radius: 11px"] { background: rgba(255, 255, 255, .14) !important; outline-color: var(--gd-ink) !important; }
+  button[role="switch"][style*="border-radius: 11px"][aria-checked="true"] { background: var(--gd-accent, var(--gd-house)) !important; }
+  div:has(> [role="radiogroup"][style]) { flex-wrap: wrap; gap: 10px 20px !important; }
+  [role="radiogroup"][style] { padding: 3px; border: 0 !important; border-radius: var(--gd-r-pill, 999px) !important; background: rgba(255, 255, 255, .06); }
+  [role="radiogroup"][style] > button { border-radius: var(--gd-r-pill, 999px) !important; color: var(--gd-ink-soft) !important; }
+  [role="radiogroup"][style] > button[aria-checked="true"] { background: rgba(255, 255, 255, .16) !important; color: var(--gd-ink) !important; }
+  button[style*="border-radius: 2px"][style*="padding: 6px 14px"] { border-radius: var(--gd-r-pill, 999px) !important; background: rgba(255, 255, 255, .09) !important; color: var(--gd-ink) !important; font-weight: 400 !important; }
+  button[style*="border-radius: 2px"][style*="padding: 6px 14px"]:hover:enabled { background: rgba(255, 255, 255, .17) !important; }
+}
+/* ProtonDB Library Badges — the dots before the names in the game list and in the library's
+   filters: without the black rim, and a game nobody has rated is a faint dot, not a black one */
+[data-pdb-tier]:not([data-pdb-tier="pending"])::before, .pdb-swatch:not([data-tier="pending"]) { box-shadow: none !important; }
+[data-pdb-tier="pending"]::before, .pdb-swatch[data-tier="pending"] { box-shadow: inset 0 0 0 1.5px var(--gd-ink-faint, #8f98a0) !important; }
+[data-pdb-tier="unknown"]::before, .pdb-swatch[data-tier="unknown"] { background: rgba(255, 255, 255, .13) !important; }
+.pdb-swatch { width: 8px !important; height: 8px !important; }
 
 /* ═══════════════ Achievement Groups — its page inside a game's achievements ═══════════════ */
 

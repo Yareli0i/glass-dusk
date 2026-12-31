@@ -224,7 +224,7 @@
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
-/* nothing known (most DLC): a row of dashes */
+/* no time known: css/webkit.css hides the row, and this one stands over the `flex` above */
 .gd-info #hltb-store-data[data-gd-none] { display: none !important; }
 .gd-info #hltb-store-data .hltb-store-link { color: inherit !important; text-decoration: none !important; }
 .gd-info #hltb-store-data .hltb-store-link:hover { color: var(--gd-accent) !important; }
@@ -252,6 +252,23 @@
   white-space: nowrap;
 }
 .gd-info #hltb-store-data .hltb-store-row span { font-size: 15px !important; font-weight: 500 !important; color: var(--gd-ink) !important; }
+/* ProtonDB's line (css/webkit.css) goes under those times and reads like them: its name as the
+   label, the tier and the score as the values, the rest small. js/dusk.js moves it here. */
+.gd-info #protondb-badge { order: 5; display: flex !important; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; min-width: 0; text-shadow: 0 1px 10px rgba(6, 8, 14, .85); }
+.gd-info #protondb-badge > div:first-child { display: block !important; margin: 0 !important; color: var(--gd-ink-faint) !important; font-size: 11px !important; font-weight: 400 !important; line-height: 1.3 !important; letter-spacing: .08em !important; img { display: none; } }
+.gd-info #protondb-badge > div:nth-child(2) { flex: 0 1 auto !important; align-items: baseline !important; gap: 4px 14px !important; padding: 0 !important; border-radius: 0 !important; background: none !important; font-size: 13px; }
+.gd-info #protondb-badge > div[style*="flex-direction"] > div:first-child > span:first-child { align-items: baseline !important; gap: 8px !important; }
+/* the dots have no baseline of their own */
+.gd-info #protondb-badge > div[style*="flex-direction"] > div:first-child > span:first-child > span:first-child,
+.gd-info #protondb-badge > div > span[style*="align-self"] > span:first-child { align-self: center; }
+/* the anti-cheat may bring a sentence with it, so it comes last, after the link */
+.gd-info #protondb-badge > div > span[style*="align-self"] { order: 8; align-items: baseline !important; align-self: baseline !important; }
+.gd-info #protondb-badge > div[style*="flex-direction"] > div:first-child > span:first-child > span:last-child { font-size: 15px !important; line-height: 1.3; }
+.gd-info #protondb-badge span[title*="%"] > span:first-child { color: var(--gd-ink) !important; font-size: 15px !important; font-weight: 500 !important; line-height: 1.3; }
+.gd-info #protondb-badge span[title*="%"] > span:last-child { display: none !important; }
+.gd-info #protondb-badge > div a:is([href*="protondb.com/app"], [href="#"]) { order: 7; margin: 0; padding: 0 !important; border-radius: 0 !important; background: none !important; color: var(--gd-ink-faint) !important; font-size: 13px !important; &:hover { background: none !important; color: var(--gd-accent) !important; } }
+.gd-info #protondb-badge > div:nth-child(3) { padding: 0 !important; }
+.gd-info #protondb-badge > div > div:last-child[style*="border-left"] { flex: 0 1 auto; margin: 0; padding: 0 !important; background: none !important; }
 .gd-info .glance_tags_ctn { order: 6; margin: 0 !important; padding: 0 !important; }
 .gd-info .glance_tags_ctn .glance_tags_label { display: none !important; }
 /* a DLC: the game it needs, its small picture first */

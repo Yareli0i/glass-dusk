@@ -5,7 +5,8 @@
    From the top: a bar with your pages; a scene with the game most active this week and the four
    after it; who is in a game; the kinds of events and the three views; Steam's own status form;
    the feed. Steam's page stays in the document, folded away (css/webkit.css, html.gd-feed), and
-   its own blocks come up in a sheet (.gd-ac-sheet) for comments, screenshots and reviews. */
+   its own blocks come up in a sheet (.gd-ac-sheet) for comments, screenshots and reviews. So do
+   all the games of a row that has room for a few of them. */
 
 .gd-ac {
   --gd-ac-glass: rgba(26, 29, 43, .86);
@@ -322,7 +323,7 @@
 .gd-many { display: flex; flex-direction: column; justify-content: space-between; gap: 14px; padding: 16px; }
 .gd-ac-covers { display: flex; align-items: center; gap: 8px; }
 .gd-ac-covers .gd-ac-cover { flex: 1 1 0; min-width: 0; max-width: 92px; }
-.gd-ac-covers u { padding: 0 6px; font-size: 19px; color: var(--gd-ink-soft); }
+.gd-ac .gd-ac-covers > .gd-ac-over { flex: 1 1 0; min-width: min-content; max-width: 92px; border-radius: 9px; font-size: 17px; }
 .gd-pal { display: grid; align-content: center; gap: 10px; min-height: 118px; padding: 15px 16px; }
 .gd-pal > div { display: flex; align-items: center; gap: 11px; color: var(--gd-ink-soft); }
 .gd-pal > div > span:last-child { min-width: 0; overflow-wrap: anywhere; }
@@ -362,11 +363,13 @@
 .gd-ac-who h3 { max-width: 100%; font-size: 21px; font-weight: 500; line-height: 1.3; overflow-wrap: anywhere; }
 .gd-ac-who p { color: var(--gd-ink-soft); line-height: 1.5; }
 .gd-ac-games { display: grid; grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); gap: 14px 12px; }
-.gd-ac-games > div:not(.gd-ac-over) { display: grid; align-content: start; gap: 7px; }
+.gd-ac-games > div { display: grid; align-content: start; gap: 7px; }
 .gd-ac-games .gd-ac-cover { border-radius: 12px; }
 .gd-ac-games small { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 12.5px; line-height: 1.2; }
 .gd-ac-games small svg { width: 15px; height: 15px; }
-.gd-ac-over { display: grid; place-content: center; aspect-ratio: 2 / 3; align-self: start; border-radius: 12px; background: rgba(255, 255, 255, .05); font-size: 19px; color: var(--gd-ink-soft); }
+/* the games a row has no room for: a cover that says how many, and opens them all */
+.gd-ac .gd-ac-over { display: grid; place-content: center; aspect-ratio: 2 / 3; align-self: start; border-radius: 12px; background: rgba(255, 255, 255, .08); font-size: 19px; color: var(--gd-ink-soft); transition: background .16s ease, color .16s ease; }
+.gd-ac button.gd-ac-over:hover { background: rgba(255, 255, 255, .16); color: var(--gd-ink); }
 .gd-ac-best { display: grid; gap: 12px; width: 270px; padding: 16px; }
 .gd-ac-best > div { display: flex; align-items: center; gap: 15px; }
 .gd-ac-best span { display: grid; gap: 2px; min-width: 0; }
@@ -376,7 +379,7 @@
 .gd-ac .gd-ac-older.gd-silent { visibility: hidden; }
 .gd-ac .gd-ac-older:disabled { background: none; cursor: default; }
 
-/* ═══════════════ Steam's own block, in a sheet ═══════════════ */
+/* ═══════════════ the sheet: a block of Steam's, or a row's games ═══════════════ */
 
 .gd-ac-sheet {
   position: fixed;
@@ -392,6 +395,10 @@
 .gd-ac-sheet > div { position: relative; width: min(780px, 100%); margin: auto; padding: 24px; border-radius: 20px; background: #161926; box-shadow: 0 30px 90px rgba(0, 0, 0, .6), inset 0 0 0 1px rgba(255, 255, 255, .07); outline: 0; }
 .gd-ac .gd-ac-shut { position: absolute; z-index: 2; top: 16px; right: 16px; display: grid; place-items: center; width: 34px; height: 34px; border-radius: var(--gd-r-pill, 999px); background: rgba(255, 255, 255, .1); color: var(--gd-ink-soft); }
 .gd-ac .gd-ac-shut:hover { background: rgba(255, 255, 255, .2); color: var(--gd-ink); }
+.gd-ac-sheet .gd-ac-by { min-height: 34px; margin: -8px 44px 18px 0; font-size: 16px; }
+.gd-ac-sheet .gd-ac-games { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 18px 12px; }
+.gd-ac-sheet .gd-ac-games > div > a:last-child { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: 13px; line-height: 1.3; overflow-wrap: anywhere; }
+.gd-ac-sheet .gd-ac-games > div:hover > a:last-child { text-decoration: underline; text-underline-offset: 3px; }
 .gd-ac-sheet .blotter_block { margin: 0; padding: 0; background: none; border: 0; box-shadow: none; color: var(--gd-ink); }
 .gd-ac-sheet .blotter_block > div { background: none; border: 0; box-shadow: none; }
 .gd-ac-sheet :is(.blotter_author_block, .blotter_comment_thread, .blotter_screenshot_image) { background: none; border: 0; }

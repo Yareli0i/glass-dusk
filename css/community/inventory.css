@@ -13,6 +13,21 @@ html.DesktopUI:has(body.inventory_page) { --gd-on-inventory: 1; }
 .inventory_links { position: absolute; top: -72px; right: 0; z-index: 3; margin: 0; padding: 0; }
 .inventory_rightnav { display: flex; align-items: center; gap: 8px; float: none; margin: 0; }
 
+/* "Your new items", which Steam shows once after something has come: a pane like the others in
+   place of a green bar over a grey box. The row scrolls by Steam's own script, which measures the
+   items and counts 10 px between them. */
+#newitems { min-width: 0; margin: 0 0 22px; }
+.alertbox { margin: 0; padding: 16px 24px 20px; border-radius: 22px; background: var(--gd-com-glass); box-shadow: var(--gd-com-line); }
+.alertbox_header { height: auto; margin: 0 0 12px; padding: 0 40px 0 0; background: none; color: var(--gd-ink); font: 500 16px/28px "Motiva Sans", Arial, sans-serif; > :is(.leftcap, .rightcap) { display: none; } }
+.alertbox_header .welcome_dismiss { top: 0; inset-inline-end: -6px; width: 28px; height: 28px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .08); cursor: pointer; transition: background .16s ease; &::before, &::after { content: ""; position: absolute; top: 13.25px; left: 8px; width: 12px; height: 1.5px; border-radius: 1px; background: var(--gd-ink-soft); transform: rotate(45deg); } &::after { transform: rotate(-45deg); } &:hover { background: rgba(255, 255, 255, .18); } &:hover::before, &:hover::after { background: var(--gd-ink); } }
+.alertbox_content { height: 64px; border: 0; border-radius: 16px; background: none; box-shadow: none; }
+.alertbox_scroll_ctn { height: 64px; padding: 0; scrollbar-width: none; &::-webkit-scrollbar { display: none; } }
+a.newitem, a.newitem:hover { box-sizing: border-box; height: 64px; padding: 7px 18px 7px 10px; border: 0; border-radius: 16px; background: rgba(255, 255, 255, .055); color: var(--gd-ink-soft); font-size: 14px; font-weight: 400; line-height: 50px; transition: background .16s ease, color .16s ease; }
+a.newitem:hover { background: rgba(255, 255, 255, .12); color: var(--gd-ink); }
+.newitem img { height: 50px; margin-inline-end: 6px; border-radius: 9px; }
+.alertbox_scrollcontrol { height: 64px; width: 40px; border: 0; background: none; color: var(--gd-ink); &.right { padding: 0; } &.left { padding: 0; } }
+.alertbox_scrollcontrol .scrollcontrol_button { width: 40px; height: 64px; border: 0; border-radius: 16px; background: var(--gd-com-pop); box-shadow: var(--gd-com-line); font-size: 12px; line-height: 64px; transition: background .16s ease; &:hover { background: color-mix(in srgb, var(--gd-com-pop), #fff 14%); } }
+
 /* ═══════════════ the games ═══════════════ */
 
 .tabitems_ctn { position: sticky; top: 20px; box-sizing: border-box; max-height: calc(100vh - 40px); margin: 0; padding: 10px; overflow-y: auto; border-radius: 20px; background: var(--gd-com-glass); box-shadow: var(--gd-com-line); scrollbar-width: none; }

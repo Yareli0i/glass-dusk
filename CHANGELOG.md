@@ -2,6 +2,25 @@
 
 Versions follow [semantic versioning](https://semver.org). The repository starts at 1.2.0. The two earlier versions were built before it existed, and they are described from the development notes.
 
+## 2.2.8 — 2026-12-31
+
+**Store**
+- The prices are back in the list of a game's DLC and on the pages of curators (from Discord). They stand beside the picture there, and the theme cut them off with its corners.
+- *How long to beat* on a game's page is hidden while HLTB for Steam has no time to show, and comes back with the first one. Since about 10 December HowLongToBeat can turn the plugin away, and then every game stands there with a row of dashes.
+
+**Community**
+- Activity: the *+6* after a friend's row of games opens all of them, each with its name. By day it stands in the row as a cover of its own, and in *By friend* it does the same.
+- Inventory: *Your new items*, which Steam shows after something has come, is a pane of the theme in place of a green bar over a grey box.
+- Activity: a friend's new games are all there. Steam puts a picture to three of them and names the others in a line below, which the page did not read.
+
+**Library**
+- A game without controller support: the line through the controller crosses it again. The block had been given room at its edges, and the line had stayed where it was.
+
+**Plugins**
+- ProtonDB (unicxrn's plugin) has the theme's look. In the library its panel is one line over the play bar: the rating, the score, what it rests on, the anti-cheat. On a game's page in the store it joins the facts beside the cover, where it used to stand far below the price. In the store's lists each rated game has a small dot in its rating's colour.
+- ProtonDB Library Badges has it as well: the dots before the names in the game list and in the library's filters, and its tile in the play bar.
+- The panel with a plugin's settings: Steam's older switches, white fields and links in its own blue are in the theme's look, and a wide field or button stays inside its card.
+
 ## 2.2.7 — 2026-12-29
 
 **Store**

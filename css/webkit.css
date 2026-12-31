@@ -341,6 +341,10 @@ header#global_header { display: none !important; }
   overflow: hidden;
   transition: transform .16s ease, box-shadow .16s ease;
 }
+/* in a list of a game's DLC, of a curator or a publisher the price stands beside the capsule, outside
+   its box, and was cut off with the corners; the picture has the corners by itself there */
+.recommendation .store_capsule { overflow: visible; }
+.recommendation .store_capsule > .capsule { border-radius: 12px; overflow: hidden; }
 .store_capsule:hover,
 .special:hover,
 .sale_capsule:hover,
@@ -1610,12 +1614,94 @@ a.linkbar:hover { background: rgba(255, 255, 255, .1) !important; }
   border-color: rgba(255, 255, 255, .08) !important;
   border-radius: var(--gd-r-md) !important;
 }
+#hltb-store-data[data-gd-none] { display: none !important; }   /* nothing but dashes in it (js/dusk.js) */
 #hltb-store-data .hltb-store-title { color: var(--gd-ink-soft) !important; }
 #hltb-store-data .hltb-store-row,
 #hltb-store-data .hltb-store-loading { color: var(--gd-ink-soft) !important; }
 #hltb-store-data .hltb-store-row span { color: var(--gd-ink) !important; }
 #hltb-store-data .hltb-store-link { color: var(--gd-accent) !important; }
 #hltb-store-data .hltb-store-link:hover { color: var(--gd-ink) !important; }
+
+/* ProtonDB (unicxrn): how a game runs on Linux. The same line as in the library (css/plugins.css,
+   where the pieces are explained; that sheet is off on web pages): the tier, its score, what it
+   rests on, the anti-cheat, the way to the site. It styles every piece inline, hence !important. */
+#protondb-badge { margin: 0 !important; padding: 0 !important; border: 0 !important; font-family: inherit !important; }
+#protondb-badge > div:first-child { display: none !important; }
+#protondb-badge > div:nth-child(2) {
+  display: flex !important;
+  flex-flow: row wrap !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 6px 20px !important;
+  padding: 10px 12px 10px 20px !important;
+  border: 0 !important;
+  border-radius: var(--gd-r-md, 12px) !important;
+  background: rgba(255, 255, 255, .045) !important;
+  color: var(--gd-ink-soft, #a7aec0);
+  font-size: 13px;
+}
+#protondb-badge > div[style*="flex-direction"] > div:first-child { display: contents !important; }
+/* the tier: a dot and its name */
+#protondb-badge > div[style*="flex-direction"] > div:first-child > span:first-child { gap: 9px !important; }
+#protondb-badge > div[style*="flex-direction"] > div:first-child > span:first-child > span:first-child { width: 8px !important; height: 8px !important; border-radius: 50% !important; font-size: 0 !important; }
+#protondb-badge > div[style*="flex-direction"] > div:first-child > span:first-child > span:last-child { color: var(--gd-ink, #eef1f8) !important; font-size: 14px !important; font-weight: 500 !important; letter-spacing: 0 !important; }
+/* its score */
+#protondb-badge span[title*="%"] { flex: none !important; min-width: 0 !important; gap: 10px !important; }
+#protondb-badge span[title*="%"] > span:first-child { color: var(--gd-ink-soft, #a7aec0) !important; font-weight: 400 !important; }
+#protondb-badge span[title*="%"] > span:last-child { flex: none !important; width: 84px; height: 3px !important; background: rgba(255, 255, 255, .13) !important; }
+#protondb-badge span[title*="native"] { padding: 0 !important; border: 0 !important; background: none !important; color: var(--gd-ink-soft, #a7aec0) !important; font-size: 13px !important; font-weight: 400 !important; }
+/* what the rating rests on */
+#protondb-badge > div[style*="flex-direction"] > div:nth-child(2) { gap: 4px 16px !important; color: var(--gd-ink-faint, rgba(238, 241, 248, .44)) !important; font-size: 13px !important; }
+#protondb-badge > div[style*="flex-direction"] > div:nth-child(2) b { color: var(--gd-ink-soft, #a7aec0) !important; font-family: inherit; font-weight: 400 !important; }
+/* the anti-cheat: its state in the dot */
+#protondb-badge > div > span[style*="align-self"] { align-self: center !important; gap: 0 !important; padding: 0 !important; background: none !important; color: var(--gd-ink-soft, #a7aec0) !important; font-size: 13px !important; }
+#protondb-badge > div > span[style*="align-self"] > span:first-child { width: 6px !important; height: 6px !important; margin-inline-end: 8px; }
+#protondb-badge > div > span[style*="align-self"] > b { font-family: inherit; font-weight: 400 !important; }
+/* the way out, and Retry */
+#protondb-badge > div a[href*="protondb.com/app"], #protondb-badge a[href="#"] {
+  order: 8;
+  margin-inline-start: auto;
+  padding: 5px 14px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
+  background: rgba(255, 255, 255, .07) !important;
+  color: var(--gd-ink-soft, #a7aec0) !important;
+  font-size: 12.5px !important;
+  font-weight: 400 !important;
+  line-height: 18px;
+  transition: background .16s ease, color .16s ease;
+}
+#protondb-badge > div a[href*="protondb.com/app"]:hover, #protondb-badge a[href="#"]:hover { background: rgba(255, 255, 255, .15) !important; color: var(--gd-ink, #eef1f8) !important; }
+/* no answer from the site, or no reports yet: the words alone, and Retry or the way to report */
+#protondb-badge > div:not(:first-child, [style*="flex-direction"]) div { color: var(--gd-ink-soft, #a7aec0) !important; font-size: 13px !important; }
+#protondb-badge > div:not(:first-child, [style*="flex-direction"]) div > div + div { color: var(--gd-ink-faint, rgba(238, 241, 248, .44)) !important; font-size: 12px !important; }
+#protondb-badge img { display: none !important; }
+#protondb-badge > div:nth-child(3) { padding: 8px 20px 0 !important; }
+/* a good rating over a multiplayer that will not start: the one thing here that is said aloud */
+#protondb-badge > div > div:last-child[style*="border-left"] {
+  order: 9;
+  flex: 1 0 100%;
+  box-sizing: border-box;
+  margin: 2px 0 2px -8px;
+  padding: 7px 12px !important;
+  border: 0 !important;
+  border-radius: 10px;
+  background: rgba(230, 84, 84, .13) !important;
+  color: #ffb3b3 !important;
+  font-size: 13px !important;
+  font-weight: 400 !important;
+}
+/* loading: the line alone, without the grey blocks */
+#protondb-badge > div:nth-child(2):not([style*="flex-direction"]):has(> div:nth-child(3)) > div { visibility: hidden; }
+/* Its mark on the games in the store's lists: the tier's name after a dot. Over a picture the dot
+   alone, on dark glass; the name comes with the pointer. */
+.protondb-list-badge:where(:not(:empty)) { gap: 6px !important; margin-inline-start: 10px !important; padding: 0 !important; border: 0 !important; background: none !important; color: var(--gd-ink-soft) !important; font: 400 12px/1.4 "Motiva Sans", Arial, sans-serif !important; letter-spacing: 0 !important; }
+.protondb-list-badge[style*="absolute"]:where(:not(:empty)) { top: 8px !important; right: 8px !important; gap: 0 !important; margin: 0 !important; padding: 6px !important; border-radius: var(--gd-r-pill, 999px) !important; background: rgba(10, 12, 20, .72) !important; color: var(--gd-ink) !important; font-size: 0 !important; line-height: 1 !important; }
+:hover > .protondb-list-badge[style*="absolute"]:where(:not(:empty)) { gap: 6px !important; padding: 5px 10px !important; font-size: 12px !important; }
+/* its other mode, a bare dot: the element is the dot itself, so it keeps its own ground */
+.protondb-list-badge:empty { width: 6px !important; height: 6px !important; margin-inline-start: 10px !important; padding: 0 !important; }
+:is(.protondb-list-badge[style*="absolute"], .gd-fr-open > .protondb-list-badge):empty { top: 14px !important; right: 14px !important; margin: 0 !important; box-shadow: 0 0 0 6px rgba(10, 12, 20, .72); }
+/* Platinum: its own pale grey is Silver's twin in a dot this small */
+:is(.protondb-list-badge, .protondb-list-badge > span, #protondb-badge span)[style*="background: rgb(180, 199, 220)"] { background: #4fd1ff !important; }
 
 /* Browser extensions installed through Extendium. Their blocks in the right column are ordinary
    .block cards and are covered above; these are the pieces with a look of their own. */

@@ -468,11 +468,14 @@
       const who = folk(head).slice(0, 1), apps = appsIn(head), q = sel => block.querySelector(sel);
       const own = q('.blotter_gamepurchase'), file = q('.blotter_workshopitempublished'), shot = q('.blotter_screenshot'), review = q('.blotter_recommendation'), status = q('.blotter_userstatus');
       if (own) {
-        const inside = q('.blotter_gamepurchase_content'), all = uniq([...apps, ...(inside ? appsIn(inside) : [])]);
+        const inside = q('.blotter_gamepurchase_content'), told = +(/\d+/.exec(wordsOf(head)) || [0])[0];
+        let all = uniq([...apps, ...(inside ? appsIn(inside) : [])]);
+        // three of many have a picture; the line under them names every one
+        if (told > all.length) all = uniq([...all, ...[...block.querySelectorAll('.blotter_gamepurchase_details')].flatMap(appsIn)]);
         // a pack of games has a name and a page, and no game of its own
         const pack = !all.length && [...head.querySelectorAll('a')].find(a => /steampowered\.com/.test(a.href));
         if (pack) { const id = 'pack:' + pack.href, pic = inside && inside.querySelector('img'); games.set(id, bare(id, clean(pack.textContent), pack.href, pic ? pic.src : '')); all.push(id); }
-        return all.length ? [{ k: 'own', who, apps: all, n: Math.max(all.length, +(/\d+/.exec(wordsOf(head)) || [0])[0]), block }] : [{ k: 'other', who, apps, said: head, block }];
+        return all.length ? [{ k: 'own', who, apps: all, n: Math.max(all.length, told), block }] : [{ k: 'other', who, apps, said: head, block }];
       }
       if (file) {
         const fav = !apps.length, name = q('.blotter_workshopitem_title') || q('.dynamiclink_name'), pic = q('.blotter_workshopitem_preview img') || q('.dynamiclink_preview');
@@ -663,6 +666,16 @@
     const when = ts => (ago(ts) < 2 && ago(ts) >= 0 ? relative(ago(ts)) : day(ts, { day: 'numeric', month: 'short' }));
     const by = (p, text, tail) => `<div class="gd-ac-by">${face(p, 30)}<span>${nameOf(p)} ${text}</span>${tail || ''}</div>`;
 
+    // The games a row has no room for are a press away (`spread`). The button names them in its
+    // title, and `rows` keeps the row whole: whose it is, what is said of it, its games, and how
+    // many more there are that Steam counts and does not name.
+    const rows = new Map();
+    const others = (key, p, text, list, from, left) => {
+      const names = list.slice(from).map(x => G(x.id).name).join(', ');
+      rows.set(key, { p, text, list, lost: left - (list.length - from) });
+      return `<button class="gd-ac-over" data-games="${esc(key)}" aria-haspopup="dialog" title="${esc(names)}" aria-label="${esc(`+${left}: ${names}`)}">+${left}</button>`;
+    };
+
     // ── the tiles ──
     const ORDER = ['wish', 'own', 'play', 'ach'];
     const SAYS = { own: 'dOwn', play: 'dPlay', wish: 'dWish' };
@@ -697,8 +710,11 @@
     const veil = e => (e.veil ? `<span class="gd-ac-veil">${esc(T[e.veil])}</span>` : '');
     const DRAW = {
       many: t => {
-        const own = t.e.k === 'own', n = Math.max(t.e.n || 0, t.e.apps.length), shown = t.e.apps.slice(0, own ? 5 : 6), left = n - shown.length;
-        return `<article class="gd-ac-tile gd-many"><div class="gd-ac-covers">${shown.map(id => cover(G(id))).join('')}${left > 0 ? `<u>+${left}</u>` : ''}</div>${by(t.p, esc(count(own ? 'ownMany' : 'wishMany', n)), own ? acts(t.e) : '')}</article>`;
+        const own = t.e.k === 'own', all = t.e.apps, n = Math.max(t.e.n || 0, all.length), says = esc(count(own ? 'ownMany' : 'wishMany', n));
+        // a single game more takes the place its "+1" would
+        const most = own ? 5 : 6, shown = all.slice(0, n === most + 1 ? n : most), left = n - shown.length;
+        const more = left < 1 ? '' : all.length > shown.length ? others('e' + t.e.i, t.p, says, all.map(id => ({ id })), shown.length, left) : `<u class="gd-ac-over">+${left}</u>`;
+        return `<article class="gd-ac-tile gd-many"><div class="gd-ac-covers">${shown.map(id => cover(G(id))).join('')}${more}</div>${by(t.p, says, own ? acts(t.e) : '')}</article>`;
       },
       pal: t => `<article class="gd-ac-tile gd-pal"><h5>${esc(T.pal)}</h5>${t.rows.map(r => `<div>${faces(r, 30, 4)}<span>${and(r.map(nameOf))}</span></div>`).join('')}</article>`,
       game: t => {
@@ -809,9 +825,10 @@
       return men.map(m => {
         const have = new Set(), ach = m.l.flatMap(x => x.ach).filter(a => !have.has(a.pic) && have.add(a.pic)), best = ach.length ? rarest(ach)[0] : null, n = k => uniq(m.l.filter(x => x.k === k).map(x => x.g.id)).length;
         const sum = [n('own') && count('nOwn', n('own')), ach.length && count('nAch', ach.length), n('wish') && count('nWish', n('wish'))].filter(Boolean);
-        const order = m.games.map(l => ({ g: l[0].g, ks: uniq(l.map(x => x.k)).sort((a, b) => rank[a] - rank[b]), ach: new Set(l.flatMap(x => x.ach).map(a => a.pic)).size })).sort((a, b) => rank[a.ks[0]] - rank[b.ks[0]]);
+        const order = m.games.map(l => ({ g: l[0].g, ks: uniq(l.map(x => x.k)).sort((a, b) => rank[a] - rank[b]), ach: new Set(l.flatMap(x => x.ach).map(a => a.pic)).size })).sort((a, b) => rank[a.ks[0]] - rank[b.ks[0]])
+          .map(r => ({ id: r.g.id, mark: r.ks.filter(k => ICONS[k]).map(k => icon(k) + (k === 'ach' ? `<span>${r.ach}</span>` : '')).join('') + (r.ks.length < 2 && !r.ach ? esc(T[sign[r.ks[0]]] || '') : '') }));
         const most = order.length > 17 ? 16 : 17;
-        return `<section class="gd-ac-man"><div class="gd-ac-who">${face(m.p, 72)}<h3>${nameOf(m.p)}</h3><p>${sum.map(esc).join('<br>')}</p></div><div class="gd-ac-games">${order.slice(0, most).map(r => `<div>${cover(r.g)}<small>${r.ks.filter(k => ICONS[k]).map(k => icon(k) + (k === 'ach' ? `<span>${r.ach}</span>` : '')).join('')}${r.ks.length < 2 && !r.ach ? esc(T[sign[r.ks[0]]] || '') : ''}</small></div>`).join('')}${order.length > most ? `<div class="gd-ac-over">+${order.length - most}</div>` : ''}</div>` +
+        return `<section class="gd-ac-man"><div class="gd-ac-who">${face(m.p, 72)}<h3>${nameOf(m.p)}</h3><p>${sum.map(esc).join('<br>')}</p></div><div class="gd-ac-games">${order.slice(0, most).map(r => `<div>${cover(G(r.id))}<small>${r.mark}</small></div>`).join('')}${order.length > most ? others('p' + m.p.key, m.p, sum.map(esc).join(' · '), order, most, order.length - most) : ''}</div>` +
           (best ? `<div class="gd-ac-best"><small>${esc(best.p != null && best.p < 20 ? T.rarest : T.some)}</small>${best.p != null && best.p < 20 ? `<div>${awards([best], 1, 56)}<span><b>${esc(best.name)}</b><small>${esc(fill(T.of, { p: pct(best.p) }))}</small></span></div>` : awards(ach, 4, 48)}</div>` : '') + '</section>';
       }).join('');
     };
@@ -974,40 +991,53 @@
       row.hidden = !row.children.length;
     };
 
-    // ── a block of Steam's, over the page ──
+    // ── a sheet over the page: a block of Steam's, or all the games of a row ──
+    // `back` finds who takes the focus again if `from` has been drawn anew; `leave` is run first.
     let sheet = null;
     const shut = () => {
       if (!sheet) return;
-      const { over, seat, e, from } = sheet;
+      const { over, from, back, leave } = sheet;
       sheet = null;
-      seat.replaceWith(e.block);
+      if (leave) leave();
       over.remove();
-      recount(box.querySelectorAll(`.gd-ac-acts[data-ev="${e.i}"]`));
-      const back = from && from.isConnected ? from : box.querySelector(`.gd-ac-acts[data-ev="${e.i}"] [data-do="${from ? from.dataset.do : ''}"]`);
-      if (back) back.focus({ preventScroll: true });
+      const to = from && from.isConnected ? from : box.querySelector(back);
+      if (to) to.focus({ preventScroll: true });
       again();
+    };
+    const lay = (name, from, back, leave) => {
+      const over = document.createElement('div');
+      over.className = 'gd-ac-sheet';
+      over.innerHTML = `<div role="dialog" aria-modal="true" aria-label="${esc(name)}" tabindex="-1"><button class="gd-ac-shut" aria-label="${esc(T.close)}" title="${esc(T.close)}">${icon('shut')}</button></div>`;
+      box.append(over);
+      sheet = { over, from, back, leave };
+      over.addEventListener('click', ev => { if (ev.target === over || ev.target.closest('.gd-ac-shut')) shut(); });
+      over.addEventListener('keydown', ev => {
+        if (ev.key !== 'Tab') return;
+        const all = [...over.querySelectorAll('a[href], button, textarea, input, [tabindex="0"]')].filter(x => x.offsetParent && x.tabIndex >= 0), a = document.activeElement;
+        const last = all[all.length - 1];
+        if (ev.shiftKey && (a === all[0] || a === over.firstElementChild)) { ev.preventDefault(); last.focus(); } else if (!ev.shiftKey && a === last) { ev.preventDefault(); all[0].focus(); }
+      });
+      return over.firstElementChild;
     };
     const open = (e, from, talk) => {
       if (!e || !e.block || sheet) return;
       wake(e.block);
-      const over = document.createElement('div'), seat = document.createComment('gd');
-      over.className = 'gd-ac-sheet';
-      over.innerHTML = `<div role="dialog" aria-modal="true" aria-label="${esc((e.who[0] || {}).name || T.open)}" tabindex="-1"><button class="gd-ac-shut" aria-label="${esc(T.close)}" title="${esc(T.close)}">${icon('shut')}</button></div>`;
+      const seat = document.createComment('gd'), its = `.gd-ac-acts[data-ev="${e.i}"]`;
       e.block.replaceWith(seat);
-      over.firstElementChild.append(e.block);
-      box.append(over);
-      sheet = { over, seat, e, from };
-      over.addEventListener('click', ev => { if (ev.target === over || ev.target.closest('.gd-ac-shut')) shut(); });
-      over.addEventListener('keydown', ev => {
-        if (ev.key !== 'Tab') return;
-        const all = [...over.querySelectorAll('a[href], button, textarea, input, [tabindex="0"]')].filter(x => x.offsetParent), a = document.activeElement;
-        const last = all[all.length - 1];
-        if (ev.shiftKey && (a === all[0] || a === over.firstElementChild)) { ev.preventDefault(); last.focus(); } else if (!ev.shiftKey && a === last) { ev.preventDefault(); all[0].focus(); }
-      });
+      const card = lay((e.who[0] || {}).name || T.open, from, `${its} [data-do="${from ? from.dataset.do : ''}"]`, () => { seat.replaceWith(e.block); recount(box.querySelectorAll(its)); });
+      card.append(e.block);
       // a strip of screenshots measures itself; it was folded away until now
       try { window.$J(e.block).find('.highlight_strip_scroll').each(function () { const s = window.$J(this).data('slider'); if (s) s.UpdateRanges(); }); } catch (x) { /* it stays as it was */ }
       const field = talk && e.block.querySelector('textarea.commentthread_textarea');
-      (field || over.firstElementChild).focus({ preventScroll: true });
+      (field || card).focus({ preventScroll: true });
+    };
+    const spread = (key, from) => {
+      const r = rows.get(key);
+      if (!r || sheet) return;
+      const one = x => { const g = G(x.id); return `<div>${cover(g)}${x.mark ? `<small>${x.mark}</small>` : ''}<a href="${link(g)}" tabindex="-1" aria-hidden="true">${esc(g.name)}</a></div>`; };
+      const card = lay(r.p.name, from, `[data-games="${CSS.escape(key)}"]`);
+      card.insertAdjacentHTML('beforeend', by(r.p, r.text) + `<div class="gd-ac-games">${r.list.map(one).join('')}${r.lost > 0 ? `<u class="gd-ac-over">+${r.lost}</u>` : ''}</div>`);
+      card.focus({ preventScroll: true });
     };
 
     // Steam's list changes by itself: a status was posted or taken back, a rating or a comment has
@@ -1069,6 +1099,7 @@
           const steams = e.block.querySelector('[id^="vote_up_"], [id^="RecommendationVoteUpBtn"]');
           if (steams && b.getAttribute('aria-pressed') !== 'true') { wake(e.block); pause(0).then(() => steams.click()); }
         } else if (b.dataset.do) open(e, b, b.dataset.do === 'talk');
+        else if (b.dataset.games) spread(b.dataset.games, b);
         else if (b.dataset.app) { const r = scenes.find(x => x.g.id === b.dataset.app); if (r && r.g.id !== shown) show(r); }
         else if (b.dataset.kind != null) { only = b.dataset.kind; dry = 0; draw(); near(); const k = q(`.gd-ac-kinds [data-kind="${only}"]`); if (k) k.focus({ preventScroll: true }); }
         else if (b.dataset.view) { view = b.dataset.view; dry = 0; try { localStorage.setItem('gd-activity-view', view); } catch (x) { /* not kept */ } draw(); near(); }
@@ -3209,13 +3240,6 @@
           else facts.prepend(f);
           if (!facts.isConnected) poster.querySelector('.gd-info').append(facts);
         };
-        // HLTB for Steam knows no times for most DLC and shows a row of dashes there; a game's
-        // dashes stay, its times may still be on their way
-        const hideDashes = () => {
-          if (!root.classList.contains('gd-app-needs')) return;
-          const times = poster.querySelector('#hltb-store-data'), n = times ? [...times.querySelectorAll('.hltb-store-row span')] : [];
-          if (n.length) times.toggleAttribute('data-gd-none', n.every(e => !/\d/.test(e.textContent)));
-        };
         // The gallery under the poster, as one wide frame (css/store/app.css). Steam draws it under
         // hashed class names that change with its updates, so its pieces are found by what they are
         // and marked: the slides' stage (relative, clipping, its slides laid over it), the row of
@@ -3304,7 +3328,7 @@
               waiting.observe(root, { attributes: true, attributeFilter: ['class'] });
             }
           }
-          if (poster) { addRating(); markGallery(); hideDashes(); }
+          if (poster) { addRating(); markGallery(); }
           if (bar && !(held && held.isConnected && held === buyBox())) dropBar();
           if (!bar) buildBar();
         };
@@ -4024,6 +4048,22 @@
         else { gamePage.stop(); gameParts.stop(); }
         fitFooter();
       };
+      // HLTB for Steam writes "Loading..." first and its three times with the answer: dashes where
+      // it has none, as for most DLC, and for every game while the site turns the plugin away. A
+      // row of nothing but dashes goes, and comes back with the first time in it. Looked at on
+      // every change, not with the rest, so the dashes are never painted.
+      const hideDashes = () => {
+        const times = document.getElementById('hltb-store-data');
+        const cells = times ? [...times.querySelectorAll('.hltb-store-row span')] : [];
+        if (times) times.toggleAttribute('data-gd-none', !!cells.length && !cells.some(e => /\d/.test(e.textContent)));
+      };
+      // ProtonDB's panel comes over the purchase boxes, which on a page with a poster is far below
+      // the price. There it joins the facts, after HLTB for Steam's times (css/store/app.css). The
+      // plugin finds its panel by its id wherever it stands, and a new one is moved the same way.
+      const takeProton = () => {
+        const info = document.querySelector('.gd-info'), panel = info && document.getElementById('protondb-badge');
+        if (panel && panel.parentElement !== info) info.append(panel);
+      };
       // at most four times a second while the page keeps changing, and once more after it settles
       const soon = () => {
         if (queued) return;
@@ -4033,7 +4073,7 @@
       // Until the store menu strip is there, it is looked for on every change, at once, and not
       // with the rest a quarter of a second later: its look waits for its mark, and in between
       // Steam's blue band and buttons showed (#36).
-      new MutationObserver(() => { if (!stripSeen) takeStrips(); soon(); }).observe(root, { childList: true, subtree: true });
+      new MutationObserver(() => { if (!stripSeen) takeStrips(); hideDashes(); takeProton(); soon(); }).observe(root, { childList: true, subtree: true });
       addEventListener('popstate', soon);
       addEventListener('load', soon);   // webkit.css may be listed only now, and with it the folder
     }

@@ -295,6 +295,14 @@
 .gd-fr-row { display: flex; align-items: center; gap: 12px; height: 54px; box-sizing: border-box; padding: 0 10px 0 6px; border-radius: 10px; transition: background .16s ease; }
 .gd-fr-row:nth-of-type(odd) { background: rgba(255, 255, 255, .035); }
 .gd-fr-row:hover { background: rgba(255, 255, 255, .1); }
+/* ProtonDB's mark (css/webkit.css): in a list the dot alone, before the number, so the prices keep
+   their edge; on the wide card in its corner, as on the covers; on the scene next to the button */
+.gd-fr-row { position: relative; }
+.gd-fr-open > .protondb-list-badge:empty { position: absolute; }
+.gd-fr-row > .protondb-list-badge { position: absolute; top: 24px; left: 5px; gap: 0 !important; margin: 0 !important; font-size: 0 !important; line-height: 0 !important; }
+.gd-fr-open > .protondb-list-badge:not(:empty) { position: absolute; top: 8px; right: 8px; gap: 0 !important; margin: 0 !important; padding: 6px !important; border-radius: 50% !important; background: rgba(10, 12, 20, .72) !important; font-size: 0 !important; line-height: 1 !important; }
+a.gd-fr-go:has(> .protondb-list-badge) { position: relative; overflow: visible; }
+.gd-fr-go > .protondb-list-badge { position: absolute; top: 50%; left: calc(100% + 18px); margin: 0 !important; color: var(--gd-ink-soft) !important; font-size: 13px !important; text-shadow: 0 1px 10px rgba(6, 8, 14, .85); transform: translateY(-50%); }
 .gd-fr-row > u { flex: none; width: 20px; text-align: right; text-decoration: none; font-size: 17px; font-weight: 300; color: var(--gd-ink-faint); }
 .gd-fr-row > img { flex: none; width: 88px; height: 33px; object-fit: cover; border-radius: 6px; background: rgba(255, 255, 255, .05); }
 .gd-fr-name { flex: 1; min-width: 0; }

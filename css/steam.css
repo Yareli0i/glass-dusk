@@ -1371,6 +1371,9 @@ body.DesktopUI,
    The room comes back, and the ribbon fits inside the slab. */
 .AppDetailsMain .Highlight.AllAchieved { padding-left: 64px !important; }
 .AppDetailsMain .ControllerSectionBody { padding: 10px; }
+/* A game without controller support has its controller struck out. The stroke is no part of the
+   block: it stands before it and is set off from the block's edge, so it moves by the same 10 px. */
+.AppDetailsMain .Stroke { top: 32px; inset-inline-start: 17px; }
 .AppDetailsMain .Highlight.AllAchieved .Ribbon {
   left: 4px !important;
   top: 50% !important;
@@ -2005,6 +2008,21 @@ html.gd-still #friends-panel-host.fp-fdock {
 }
 .MillenniumDesktopSidebar_Title { background: none !important; box-shadow: none !important; }
 .MillenniumDesktopSidebar_EditorHeader { box-shadow: none !important; }
+/* a plugin's settings made of Steam's own rows: its older switch, two buttons in blue and slate, and fields */
+.MillenniumDesktopSidebar[data-focused-item-type="PLUGIN"] {
+  .Field, .DialogToggleField { box-sizing: border-box; margin: 0 0 8px !important; background: var(--gd-soft) !important; border-radius: var(--gd-r-md, 12px) !important; }
+  .DialogToggleField { padding: 9px 10px 9px 20px !important; }
+  .DialogToggleField_Control { padding: 3px; background: rgba(255, 255, 255, .06) !important; border-radius: var(--gd-r-pill, 999px) !important; }
+  .DialogToggleField_Option { background: none !important; border-radius: var(--gd-r-pill, 999px) !important; color: var(--gd-ink-faint) !important; }
+  .DialogToggleField_Option.Active { background: rgba(255, 255, 255, .16) !important; color: var(--gd-ink) !important; }
+  .DialogToggleField_Option.On.Active { background: var(--gd-accent, var(--gd-house)) !important; color: var(--gd-accent-ink, #fff) !important; }
+  /* bare fields (HLTB for Steam) come in the browser's white */
+  :is(input[type="number"], input[type="text"], select):not([class]) { border: 1px solid rgba(255, 255, 255, .1); border-radius: 8px; background: #1b1f2b; color: var(--gd-ink); font: inherit; font-size: 13px; }
+  a[href] { color: var(--gd-accent, var(--gd-house)); }
+  /* a button or a field wider than the room its row leaves it stuck out of the card */
+  .DialogInput_Wrapper > input { min-width: 0; width: 100%; box-sizing: border-box; }
+  .Field button.DialogButton[style*="min-width: 0"] { width: auto !important; }
+}
 .MillenniumDesktopSidebar[data-focused-item-type="THEME"] {
   --sidebar-width: 28px;   /* how far it slides as it comes and goes */
   inset: 34px 0 0;
