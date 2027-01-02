@@ -2,6 +2,11 @@
 
 Versions follow [semantic versioning](https://semver.org). The repository starts at 1.2.0. The two earlier versions were built before it existed, and they are described from the development notes.
 
+## 2.3.1 — 2027-01-02
+
+**Plugins**
+- HLTB for Steam: in the library and in Big Picture its strip over a game's art is hidden while there is nothing but dashes in it, as its row on store pages already was. That is the case for games HowLongToBeat does not know, and for every game while the site turns the plugin away. The strip comes back with the first time in it.
+
 ## 2.3.0 — 2027-01-02
 
 **Library**

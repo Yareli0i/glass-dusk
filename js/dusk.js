@@ -35,6 +35,18 @@
     try { return window.opener && window.opener.appStore ? window.opener : null; } catch (e) { return null; }
   };
 
+  // HLTB for Steam puts its three times up before it has them, and leaves dashes where the site
+  // has none: most DLC, many small games, and every game while the site turns the plugin away. A
+  // block of nothing but dashes is hidden, and comes back with the first time in it. Looked at on
+  // every change, not with the rest, so the dashes are never painted.
+  const hideDashes = (id, cell) => {
+    const times = document.getElementById(id);
+    if (!times) return;
+    const cells = [...times.querySelectorAll(cell)];
+    times.toggleAttribute('data-gd-none', !!cells.length && !cells.some(e => /\d/.test(e.textContent)));
+  };
+  const hideStrip = () => hideDashes('hltb-for-millennium', '.hltb-gametime');   // over a game's art; css/plugins.css
+
   /* ═════════════ picking a colour out of the art ═════════════ */
 
   const rgb2hsv = (r, g, b) => {
@@ -4055,15 +4067,6 @@
         else { gamePage.stop(); gameParts.stop(); }
         fitFooter();
       };
-      // HLTB for Steam writes "Loading..." first and its three times with the answer: dashes where
-      // it has none, as for most DLC, and for every game while the site turns the plugin away. A
-      // row of nothing but dashes goes, and comes back with the first time in it. Looked at on
-      // every change, not with the rest, so the dashes are never painted.
-      const hideDashes = () => {
-        const times = document.getElementById('hltb-store-data');
-        const cells = times ? [...times.querySelectorAll('.hltb-store-row span')] : [];
-        if (times) times.toggleAttribute('data-gd-none', !!cells.length && !cells.some(e => /\d/.test(e.textContent)));
-      };
       // ProtonDB's panel comes over the purchase boxes, which on a page with a poster is far below
       // the price. There it joins the facts, after HLTB for Steam's times (css/store/app.css). The
       // plugin finds its panel by its id wherever it stands, and a new one is moved the same way.
@@ -4080,7 +4083,7 @@
       // Until the store menu strip is there, it is looked for on every change, at once, and not
       // with the rest a quarter of a second later: its look waits for its mark, and in between
       // Steam's blue band and buttons showed (#36).
-      new MutationObserver(() => { if (!stripSeen) takeStrips(); hideDashes(); takeProton(); soon(); }).observe(root, { childList: true, subtree: true });
+      new MutationObserver(() => { if (!stripSeen) takeStrips(); hideDashes('hltb-store-data', '.hltb-store-row span'); takeProton(); soon(); }).observe(root, { childList: true, subtree: true });
       addEventListener('popstate', soon);
       addEventListener('load', soon);   // webkit.css may be listed only now, and with it the folder
     }
@@ -5602,6 +5605,7 @@
       const minuteNow = Math.floor(Date.now() / 60000);
       if (shownApp && minuteNow !== minute) { minute = minuteNow; renderMarquee(shared(), shownApp); }
     };
+    new MutationObserver(hideStrip).observe(root, { childList: true, subtree: true });
     setInterval(() => { try { step(); } catch (e) { /* Big Picture extras are a bonus, never break it */ } }, 250);
     return;
   }
@@ -6757,6 +6761,7 @@
   };
 
   const tick = () => {
+    hideStrip();
     mountLayer();
     fixReclassAnimation();
     if (signIn()) return;
@@ -6788,7 +6793,7 @@
   // on the whole body). Should Steam ever build that panel anew, the observer moves to the new
   // one: left on a block no longer in the page it would hear nothing, and the theme would be a
   // second behind everything.
-  const observer = new MutationObserver(soon);
+  const observer = new MutationObserver(() => { hideStrip(); soon(); });
   let watched = null;
   const watch = () => {
     if (watched && watched.isConnected && watched !== document.body) return;
