@@ -22,7 +22,8 @@ A [Millennium](https://steambrew.app) theme for the Steam desktop client. Smoked
 
 ![Four games, four pairs of colours: Haste, Cyberpunk 2077, Euro Truck Simulator 2, Resident Evil 4](images/palettes.jpg)
 ![The still: Steam left alone becomes the art of the game in view](images/still.jpg)
-![Game page](images/game.jpg)
+![Game page: layout → Bar, the default, on Dead Cells](images/game.jpg)
+![Game page: layout → Title, Dock and Horizon, on Deep Rock Galactic](images/layouts.jpg)
 ![Plugins on a game page: HLTB for Steam, Player Count](images/plugins.jpg)
 ![The store's front page](images/store.jpg)
 ![A game's page in the store](images/store-game.jpg)
