@@ -2,7 +2,7 @@
   "name": "Glass Dusk",
   "description": "Smoked glass over the art of the game you have open: the client takes its accent colour from that art. Styles the library, store, menus, Big Picture and the in-game overlay.",
   "author": "Yareli",
-  "version": "2.2.10",
+  "version": "2.3.0",
   "tags": [
     "Dark",
     "Glass",
@@ -684,6 +684,81 @@
               "^Steam$"
             ],
             "src": "css/options/friends-left.css"
+          }
+        }
+      }
+    },
+    "Game page: layout": {
+      "description": "How a game's page begins. Bar: the play bar on a card under the art. Title: the logo, Play and the numbers in the middle of the art. Dock: a glass bar on the art's edge with Play in its middle. Horizon: Play on the art's edge, the art mirrored below it, and your achievements as the line between the two.",
+      "tab": "Library",
+      "section": "Game page",
+      "default": "Bar",
+      "values": {
+        "Bar": {},
+        "Title": {
+          "TargetCss": {
+            "affects": [
+              "^Steam$"
+            ],
+            "src": "css/options/page-title.css"
+          }
+        },
+        "Dock": {
+          "TargetCss": {
+            "affects": [
+              "^Steam$"
+            ],
+            "src": "css/options/page-dock.css"
+          }
+        },
+        "Horizon": {
+          "TargetCss": {
+            "affects": [
+              "^Steam$"
+            ],
+            "src": "css/options/page-horizon.css"
+          }
+        }
+      }
+    },
+    "Horizon: finished line": {
+      "description": "With \"Game page: layout\" on Horizon: what runs along the line once you have every achievement. Accent: the theme's two accent colours. Art colours: the brightest ones in the game's art. My colour: \"Finished line\" from the Colors tab.",
+      "tab": "Library",
+      "section": "Game page",
+      "default": "Accent",
+      "values": {
+        "Accent": {},
+        "Art colours": {
+          "TargetCss": {
+            "affects": [
+              "^Steam$"
+            ],
+            "src": "css/options/line-art.css"
+          }
+        },
+        "My colour": {
+          "TargetCss": {
+            "affects": [
+              "^Steam$"
+            ],
+            "src": "css/options/line-own.css"
+          }
+        }
+      }
+    },
+    "Horizon: player count": {
+      "description": "With \"Game page: layout\" on Horizon: the number the Player Count plugin adds, if you have it. The other layouts show it either way.",
+      "tab": "Library",
+      "section": "Game page",
+      "default": "yes",
+      "values": {
+        "yes": {},
+        "no": {
+          "TargetCss": {
+            "affects": [
+              "^Steam$"
+            ],
+            "src": "css/options/horizon-players-off.css"
           }
         }
       }

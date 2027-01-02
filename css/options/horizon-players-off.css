@@ -1,0 +1,5 @@
+/* Horizon: player count → no. The tile of the Player Count plugin stays out of Horizon; the other
+   layouts keep it. --gd-page is set by css/options/page-horizon.css alone. */
+@container style(--gd-page: horizon) {
+  html .AppDetailsOverviewPanel .Container.InPage #playercount-badge { display: none !important; }
+}

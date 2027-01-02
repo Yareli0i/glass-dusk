@@ -6631,6 +6631,131 @@
     if (btn.title !== say) { btn.title = say; btn.setAttribute('aria-label', say); }
   };
 
+  // ── «Game page: layout → Horizon» (css/options/page-horizon.css) ──
+  // Two things there are beyond CSS. The mirror under the art: the picture and the logo are painted
+  // upside down on a small canvas, once for each picture. Drawn out to the page's width it is soft
+  // by itself, so there is no filter to be worked out anew as the page scrolls. And the line: how far
+  // along it the achievements are, for a label cannot be placed by a neighbour's share in per cent.
+  const MIRROR_W = 400;
+  const rootSays = name => getComputedStyle(root).getPropertyValue(name).trim();
+  // The art's hues for a finished line («Horizon: finished line → Art colours»): up to three beside
+  // the accent, the strongest ones, 40° or more apart, in the order of the wheel.
+  const huesOf = (hero, logo) => {
+    const c = document.createElement('canvas');
+    c.width = 160; c.height = 80;
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    let data;
+    try {
+      ctx.drawImage(hero, 0, 0, 160, 52);
+      if (logo) ctx.drawImage(logo, 0, 52, 50, 28);
+      data = ctx.getImageData(0, 0, 160, 80).data;
+    } catch (e) { return null; }
+    const wheel = new Array(36).fill(0);
+    for (let i = 0; i < data.length; i += 4) {
+      if (data[i + 3] < 128) continue;
+      const [h, s, v] = rgb2hsv(data[i], data[i + 1], data[i + 2]);
+      if (s >= .45 && v >= .35) wheel[Math.floor(h * 36) % 36] += s * s * v * v;
+    }
+    const best = Math.max(...wheel);
+    if (!best) return null;
+    const apart = (a, z) => Math.abs(((a - z + 540) % 360) - 180);
+    const ranked = wheel.map((w, i) => [w, i * 10 + 5]).sort((a, z) => z[0] - a[0]);
+    const first = ranked[0][1], rest = [];
+    for (const [w, h] of ranked) {
+      if (w > best * .006 && rest.length < 3 && apart(h, first) >= 40 && rest.every(r => apart(h, r) >= 40)) rest.push(h);
+    }
+    if (!rest.length) return null;   // a picture of one colour: the accent's two do it better
+    const one = ['var(--gd-accent, var(--gd-house))', ...rest.map(h => (h - first + 360) % 360).sort((a, z) => a - z).map(h => `hsl(${(h + first) % 360} 82% 62%)`)];
+    return `linear-gradient(90deg, ${[...one, ...one, ...one, ...one, one[0]].join(', ')})`;
+  };
+  const paintMirror = (cap, hero, logo) => {
+    const at = cap.getBoundingClientRect();
+    if (!at.width || !at.height) return null;
+    const k = MIRROR_W / at.width, c = document.createElement('canvas');
+    c.width = MIRROR_W; c.height = Math.round(at.height * k);
+    const ctx = c.getContext('2d');
+    ctx.filter = 'blur(1.1px) brightness(.82) saturate(1.2)';
+    ctx.translate(0, c.height);
+    ctx.scale(1, -1);
+    const h = hero.getBoundingClientRect();
+    ctx.drawImage(hero, (h.left - at.left) * k, (h.top - at.top) * k, h.width * k, h.height * k);
+    if (logo) {   // it stands at the foot of its box, in the middle, as large as it fits
+      const l = logo.getBoundingClientRect(), f = Math.min(l.width / logo.naturalWidth, l.height / logo.naturalHeight);
+      const w = logo.naturalWidth * f, t = logo.naturalHeight * f;
+      ctx.globalAlpha = .75;
+      ctx.drawImage(logo, (l.left - at.left + (l.width - w) / 2) * k, (l.bottom - at.top - t) * k, w * k, t * k);
+    }
+    return c;
+  };
+  const set = (el, name, value) => { if (el.style.getPropertyValue(name) !== value) el.style.setProperty(name, value); };
+  const mark = (el, cls, on) => { if (el.classList.contains(cls) !== on) el.classList.toggle(cls, on); };
+  // «Game page: layout → Dock» (css/options/page-dock.css). Play stands in the middle of the bar, over
+  // the row of numbers, so what there is no room for on its left and right is taken out here: on the
+  // left Last Played goes first and Achievements last, on the right Space Required first, then the
+  // tiles of plugins from the last one. Counted again only when the row's width or words change.
+  const dockFit = () => {
+    if (rootSays('--gd-page') !== 'dock') return;
+    const bar = document.querySelector('.AppDetailsMain .AppDetailsOverviewPanel .Container.InPage');
+    const row = bar && bar.querySelector('.GameStatsSection'), play = bar && bar.querySelector('.PlayButtonContainer');
+    if (!row || !play) return;
+    const key = [row.clientWidth, play.offsetWidth, row.textContent].join('|');
+    if (row.gdFit === key) return;
+    row.gdFit = key;
+    const all = [...row.children];
+    for (const e of all) mark(e, 'gd-out', false);
+    const seen = all.filter(e => e.offsetWidth).map(e => ({ e, w: e.offsetWidth + 8, side: getComputedStyle(e).order }));
+    const r = row.getBoundingClientRect(), p = play.getBoundingClientRect();
+    const fit = (tiles, room) => {
+      let wide = tiles.reduce((n, x) => n + x.w, 0);
+      for (const x of tiles) { if (wide <= room) break; mark(x.e, 'gd-out', true); wide -= x.w; }
+    };
+    fit(seen.filter(x => x.side === '0'), p.left - r.left - 8);
+    fit([...seen.filter(x => x.side === '7'), ...seen.filter(x => x.side === '6').reverse()], r.right - p.right - 8);
+  };
+  const horizon = () => {
+    let glass = document.getElementById('gd-mirror');
+    const cap = rootSays('--gd-page') === 'horizon' && document.querySelector('.AppDetailsMain .Header .TopCapsule');
+    if (!cap) { if (glass) glass.remove(); return; }
+
+    const tile = document.querySelector('.AppDetailsMain .AppDetailsOverviewPanel .Container.InPage .MiniAchievements');
+    const bar = tile && tile.querySelector('[role=progressbar]');
+    const far = bar ? Math.min(1, Math.max(0, Number(bar.getAttribute('aria-valuenow')) / 100 || 0)) : 0;
+    const done = far === 1, past = far >= .5 && !done;
+    if (tile) {
+      set(tile, '--gd-far', String(done ? 0 : far));
+      set(tile, '--gd-past', past ? '1' : '0');
+      set(tile, '--gd-lean', String(done ? 0 : past ? (far - .5) * 2 : far * 2));   // the label stays on its own side of Play
+      mark(tile, 'gd-done', done);
+    }
+
+    const hero = cap.querySelector('.HeaderBackgroundImage .ImgContainer .ImgSrc');
+    const logo = [...cap.querySelectorAll('.TitleLogo')].find(i => i.naturalWidth && i.offsetWidth && i.offsetHeight) || null;
+    if (!hero || !hero.naturalWidth) { if (glass) glass.remove(); return; }   // no art, or not here yet: the next tick looks again
+    // the logo may have its picture before it has its size, so the size is in the key too
+    const key = [hero.src, logo ? [logo.src, logo.offsetWidth, logo.offsetHeight] : '', Math.round(cap.clientWidth / 40)].join('|');
+    if (!glass || glass.gdKey !== key || glass.parentElement !== cap.parentElement) {
+      const c = paintMirror(cap, hero, logo);
+      if (!c) return;
+      if (glass) glass.remove();
+      glass = document.createElement('div');
+      glass.id = 'gd-mirror';
+      glass.gdKey = key;
+      const light = document.createElement('b');
+      light.appendChild(document.createElement('i'));
+      glass.append(c, light);
+      cap.parentElement.appendChild(glass);
+    }
+    mark(glass, 'gd-done', done);
+    const wantHues = done && rootSays('--gd-line') === 'art';
+    if (wantHues && glass.gdHues === undefined) glass.gdHues = huesOf(hero, logo);
+    for (const el of [tile, glass]) {
+      if (!el) continue;
+      const on = wantHues && !!glass.gdHues;
+      if (on) set(el, '--gd-run-art', glass.gdHues);
+      mark(el, 'gd-hues', on);
+    }
+  };
+
   const tick = () => {
     mountLayer();
     fixReclassAnimation();
@@ -6639,6 +6764,8 @@
     try { friendsPanel(); } catch (e) { /* the plugin keeps its own place */ }
     try { listTuck(); } catch (e) { /* the list stays where it is */ }
     try { pinButton(); } catch (e) { /* the pin is a bonus */ }
+    try { dockFit(); } catch (e) { /* the row as it came */ }
+    try { horizon(); } catch (e) { /* the page keeps its line, without the mirror */ }
     try { desk(); } catch (e) { /* store pages keep the plain logo */ }
     try { rememberGamesForSignIn(); } catch (e) { /* the sign-in screen falls back to dusk */ }
     rememberHeroesForSignIn().catch(() => { /* the sign-in screen falls back to dusk */ });

@@ -2,6 +2,19 @@
 
 Versions follow [semantic versioning](https://semver.org). The repository starts at 1.2.0. The two earlier versions were built before it existed, and they are described from the development notes.
 
+## 2.3.0 — 2027-01-02
+
+**Library**
+- A game's page has three more layouts (from Discord), under *Game page: layout* in the Library tab. *Title* puts the logo, *Play* and the numbers in the middle of the art. *Dock* is a glass bar on the art's edge with *Play* in its middle. *Horizon* sets *Play* on the art's edge and mirrors the art below it, and the line between the two is your achievements. *Bar*, the page as it was, stays the default.
+- *Horizon*: with every achievement unlocked, colours run along the whole line and light up the mirror. *Horizon: finished line* picks them: the theme's accent, the brightest colours of the game's art, or one of your own (*Finished line* in the Colors tab). *Transitions: Instant* keeps them still.
+- *Horizon: player count* hides the number the Player Count plugin adds, for a cleaner page.
+- Numbers that plugins put in the play bar stand in the same row in the new layouts. In *Dock* they go to the right of *Play*, and what a narrow window has no room for is left out. The rating of ProtonDB is a pill in the corner of the art.
+- The words on *Store Page*, *DLC*, *Community Hub* and the other links of a game's page are readable again. Since Steam's client of 16 December they were a third of white.
+
+**Speed**
+- Three animations that Steam runs without end took a new frame at every refresh of the screen: the light in the progress bar, the blank tiles of Community Content, and the dots after *Syncing library*. They take far fewer frames now, which is less work for the computer while a game downloads.
+- The store's front page: Steam's own page, folded away under the theme's, no longer runs its loading animations out of sight.
+
 ## 2.2.10 — 2026-12-31
 
 **Speed**

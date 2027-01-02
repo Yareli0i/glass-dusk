@@ -366,6 +366,10 @@ header#global_header { display: none !important; }
   overflow: hidden !important;
   visibility: hidden !important;
 }
+/* folded away, it still ran its three loading bars, out of sight and at every refresh of the screen */
+&:is(.gd-front, .gd-front-wait):not(.gd-front-all) .home_page_body_ctn *,
+&:is(.gd-front, .gd-front-wait):not(.gd-front-all) .home_page_body_ctn *::before,
+&:is(.gd-front, .gd-front-wait):not(.gd-front-all) .home_page_body_ctn *::after { animation-play-state: paused !important; }
 &:is(.gd-front, .gd-front-wait) .menu_takeover_background { display: none !important; }
 /* and the search as a catalogue (css/store/search.css): not seen until it is one */
 &.gd-cat-wait :is(.page_header_ctn.search, #advsearchform) { visibility: hidden !important; }

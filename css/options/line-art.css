@@ -1,0 +1,5 @@
+/* Horizon: finished line → Art colours. The run of colours on a line with every achievement done is
+   taken from the game's art by js/dusk.js (--gd-run-art); until it is there, the accent's. */
+:root { --gd-line: art; }
+html .AppDetailsOverviewPanel .Container.InPage .MiniAchievements.gd-hues,
+#gd-mirror.gd-hues { --gd-run: var(--gd-run-art); }

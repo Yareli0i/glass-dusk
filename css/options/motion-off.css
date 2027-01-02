@@ -3,3 +3,6 @@
 :root { --gd-motion: off; }
 html.gd-still .gd-still-stage,
 html.gd-still .gd-still-words { animation: none !important; }
+/* and the colours of a finished line stand where they are (css/options/page-horizon.css) */
+html:root .AppDetailsOverviewPanel .Container.InPage .MiniAchievements.gd-done .DetailsProgressBar,
+html #gd-mirror b i { animation: none; }

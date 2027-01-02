@@ -1,0 +1,173 @@
+/* Game page: layout → Horizon. Play sits on the art's lower edge like a sun on the horizon, and the
+   art is mirrored below it. The horizon is the achievements' own progress bar, drawn across the
+   page. js/dusk.js paints the mirror (#gd-mirror) and sets how far along the line you are
+   (--gd-far, --gd-past, --gd-lean on the tile). */
+:root { --gd-page: horizon; --gd-sun: 330px; --gd-lift: 33px; --gd-logo-w: 34%; --gd-logo-h: 250px; --gd-logo-foot: 58px; --gd-corner: 22px; }
+
+/* ─── the same in Title, Dock and Horizon ─── */
+/* The play bar leaves its card and goes up onto the art. Its boxes let the pointer through, or
+   they would lie over what HLTB for Steam puts in the art's corner. */
+html .AppDetailsOverviewPanel .Container.InPage {
+  position: relative;
+  z-index: 2;
+  margin-top: calc(-1 * var(--gd-lift)) !important;
+  padding: 0 !important;
+  container: gd-bar / inline-size;
+  pointer-events: none;
+}
+html .AppDetailsOverviewPanel .Container.InPage .PlayBar > .Panel { padding: 0 !important; }
+html .AppDetailsOverviewPanel .Container.InPage .PlayBar { margin-bottom: 0 !important; }
+html .AppDetailsOverviewPanel .Container.InPage .Row { position: relative; margin: 0 auto !important; border-radius: 0; background: none !important; }
+html .AppDetailsOverviewPanel .Container.InPage .Row > * { pointer-events: auto; }
+html .AppDetailsOverviewPanel .Container.InPage .ActionSection { z-index: 2; height: auto !important; margin: 0 !important; }
+/* the game's name and icon, for the bar that sticks to the top: here they lay unseen over the numbers */
+html .AppDetailsOverviewPanel .Container.InPage .PlayBarIconAndGame { display: none !important; }
+html .AppDetailsOverviewPanel .Container.InPage .PlayBarCloudStatusContainer { display: none !important; }
+html .AppDetailsOverviewPanel .Container.InPage .StatusAndStats { container-type: normal; }
+/* a download, an update, a release date: Steam puts it before the numbers, and here it takes their place */
+html .AppDetailsOverviewPanel .Container.InPage .StatusAndStats > * + .StatusNameContainer { display: none; }
+html .AppDetailsOverviewPanel .Container.InPage .PlayBarLabel { color: rgba(238, 241, 248, .72) !important; text-shadow: 0 1px 6px rgba(0, 0, 0, .7); }
+html .AppDetailsOverviewPanel .Container.InPage #playercount-badge > div:last-child > :first-child,
+html .AppDetailsOverviewPanel .Container.InPage [data-size-on-disk] > div:last-child > :first-child { color: rgba(238, 241, 248, .72) !important; }
+html .AppDetailsOverviewPanel .Container.InPage .PlayBarDetailLabel { text-shadow: 0 1px 10px rgba(0, 0, 0, .55); }
+html .AppDetailsOverviewPanel .Container.InPage .PlayButtonContainer .PlayButton { flex: 1; justify-content: center; letter-spacing: .07em; }
+html .AppDetailsOverviewPanel .Container.InPage .PlayButtonContainer .StreamingSelector { width: 40px; display: flex; align-items: center; justify-content: center; }
+/* "From your Steam library": the second row of a game more than one of the family owns */
+html .AppDetailsOverviewPanel .Container.InPage .Row.SharedLibrary { width: auto !important; height: auto !important; padding: 10px 0 0 !important; justify-content: center; border: 0; box-shadow: none; }
+/* the logo stands in the middle, wherever it was put with Adjust Logo Position; while it is being
+   placed, it goes where the pointer takes it */
+html .Header .TopCapsule:not(:has(.ExitEditModeButton)) .BoxSizer { inset: 0 !important; width: var(--gd-logo-w) !important; height: 100% !important; margin: auto; }
+html .Header .TopCapsule:not(:has(.ExitEditModeButton)) .BoxSizerContainer { inset: 40px 26px var(--gd-logo-foot) !important; }
+html .Header .TopCapsule:not(:has(.ExitEditModeButton)) .TitleLogo {
+  top: auto !important;
+  bottom: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-height: var(--gd-logo-h);
+  object-fit: contain;
+  object-position: 50% 100% !important;
+}
+/* HLTB for Steam in the art's right corner, ProtonDB in the left one: a pill in place of a line
+   over the bar. `bottom: 100%` of the panel under the art is the art's own foot. */
+html .Header .TopCapsule > #hltb-for-millennium { bottom: var(--gd-corner) !important; right: 20px !important; }
+html #protondb-badge-library-host { position: absolute; left: 20px; bottom: calc(100% + var(--gd-corner)); z-index: 3; padding: 0; }
+html .AppDetailsOverviewPanel { position: relative; }
+html #protondb-badge-library-host #protondb-badge > div[style*="flex-direction"] {
+  box-sizing: border-box;
+  min-height: 32px !important;
+  max-width: 340px;
+  gap: 0 12px !important;
+  padding: 0 14px !important;
+  border: 1px solid rgba(255, 255, 255, .14) !important;
+  border-radius: min(16px, var(--gd-r-pill, 999px)) !important;
+  background: rgba(10, 12, 20, .52) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(1.2);
+  backdrop-filter: blur(12px) saturate(1.2);
+}
+html #protondb-badge-library-host #protondb-badge > div[style*="flex-direction"] > div:nth-child(2),
+html #protondb-badge-library-host #protondb-badge a[href*="protondb.com/app"],
+html #protondb-badge-library-host #protondb-badge span[title*="%"] > span:last-child { display: none !important; }
+/* the anti-cheat's note is cut where the pill ends; its warning, when there is one, stands under the line */
+html #protondb-badge-library-host #protondb-badge > div > span[style*="align-self"] { display: block !important; flex: 0 1 auto !important; max-width: 176px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html #protondb-badge-library-host #protondb-badge > div > span[style*="align-self"] > span:first-child { display: inline-block !important; vertical-align: 1px; }
+html #protondb-badge-library-host #protondb-badge > div > div:last-child[style*="border-left"] { margin: 0 -8px 8px; }
+/* The page's links, in the middle too. Steam's script gives each its place from the left, by their
+   widths and 24px between, and makes those that do not fit transparent: these stay out of the row. */
+html .LinksSection .Links.Panel { left: 12px; justify-content: center; align-items: flex-start; flex-wrap: nowrap; gap: 0; }
+html .LinksSection .LinkInner { position: static !important; flex: none; margin: 0 24px 0 0 !important; }
+html .LinksSection .LinkInner[style*="opacity: 0"] { position: absolute !important; }
+
+/* ─── Horizon alone ─── */
+html .Header .TopCapsule .HeaderBackgroundImage { -webkit-mask-image: none; mask-image: none; }
+/* Steam fades the picture at its sides and lays a blurred copy under it; on a horizon both show */
+html .Header .TopCapsule .HeaderBackgroundImage .ImgContainer .ImgSrc { -webkit-mask-image: none !important; mask-image: none !important; }
+html .Header .TopCapsule .HeaderBackgroundImage > .ImgBlur { display: none !important; }
+html .Header .TopCapsule .HeaderBackgroundImage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(760px 330px at 50% 100%, color-mix(in srgb, var(--gd-accent, var(--gd-house)) 58%, transparent), transparent 72%), linear-gradient(180deg, transparent 62%, rgba(6, 10, 16, .45));
+}
+#gd-mirror {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 300px;
+  z-index: -1000;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 30%, transparent);
+  mask-image: linear-gradient(180deg, #000 30%, transparent);
+}
+#gd-mirror canvas { position: absolute; left: 0; top: 0; width: 100%; height: auto; }
+#gd-mirror::after { content: ""; position: absolute; inset: 0; background: var(--gd-grain), linear-gradient(180deg, rgba(6, 9, 15, .2), rgba(6, 9, 15, .52)); }
+html .AppDetailsOverviewPanel .Container.InPage .Row:not(.SharedLibrary) { flex-direction: column; justify-content: flex-start; width: 100% !important; height: 168px !important; padding: 0 !important; gap: 28px; }
+html .AppDetailsOverviewPanel .Container.InPage .Row:not(.SharedLibrary)::before { content: ""; position: absolute; left: 0; right: 0; top: 32px; height: 2px; background: rgba(255, 255, 255, .2); }
+html .AppDetailsOverviewPanel .Container.InPage .ActionSection { position: relative; }
+html .AppDetailsOverviewPanel .Container.InPage .PlayButtonContainer {
+  width: var(--gd-sun);
+  box-shadow: 0 0 46px 4px color-mix(in srgb, var(--gd-accent, var(--gd-house)) 70%, transparent), 0 0 150px 30px color-mix(in srgb, var(--gd-accent-2, var(--gd-accent, var(--gd-house))) 42%, transparent);
+}
+html .AppDetailsOverviewPanel .Container.InPage .PlayButtonContainer:has(.SVGIcon_X_Line) { background: color-mix(in srgb, var(--gd-accent, var(--gd-house)) 30%, #1b1f2a) !important; box-shadow: none; }
+html .AppDetailsOverviewPanel .Container.InPage .PlayButtonContainer,
+html .AppDetailsOverviewPanel .Container.InPage .PlayButtonContainer .PlayButton,
+html .AppDetailsOverviewPanel .Container.InPage .PlayButtonContainer .StreamingSelector { height: 66px !important; }
+html .AppDetailsOverviewPanel .Container.InPage .PlayButtonContainer .PlayButton { font-size: 21px; }
+html .AppDetailsOverviewPanel .Container.InPage .RightControls { position: absolute; right: 22px; top: 102px; height: 32px; margin: 0; }
+/* the numbers, large, under the line */
+html .AppDetailsOverviewPanel .Container.InPage .StatusAndStats { position: static; flex: none; width: 100%; height: 56px; overflow: visible; justify-content: center; }
+html .AppDetailsOverviewPanel .Container.InPage .StatusNameContainer { position: static; width: 100%; height: 56px; }
+html .AppDetailsOverviewPanel .Container.InPage .GameStatsSection { display: flex; flex-wrap: wrap; align-items: flex-start; align-content: flex-start; justify-content: center; gap: 0 74px; height: 56px; overflow: hidden; }
+html .AppDetailsOverviewPanel .Container.InPage .GameStatsSection > * { flex: none; margin: 0 !important; padding: 0 !important; }
+html .AppDetailsOverviewPanel .Container.InPage .GameStat { height: auto; min-height: 0; margin: 0 !important; padding: 0 !important; align-items: flex-start; }
+html .AppDetailsOverviewPanel .Container.InPage :is(.GameStatIcon, .GameStatIconForced) { display: none !important; }
+html .AppDetailsOverviewPanel .Container.InPage .GameStatRight { display: flex; flex-direction: column-reverse; align-items: center; height: auto; padding: 0 !important; text-align: center; }
+html .AppDetailsOverviewPanel .Container.InPage .GameStatRight > .PlayBarDetailLabel { font-size: 26px !important; font-weight: 300 !important; line-height: 1.2 !important; letter-spacing: 0; text-shadow: 0 2px 12px rgba(0, 0, 0, .6); }
+html .AppDetailsOverviewPanel .Container.InPage .GameStatRight > .PlayBarLabel { font-size: 11.5px !important; line-height: 1.35 !important; letter-spacing: .08em; }
+/* what Steam says in place of the numbers (a download, an update to come): they step aside, the line stays */
+html .AppDetailsOverviewPanel .Container.InPage .StatusAndStats > :not(.StatusNameContainer) { align-items: center; text-align: center; }
+html .AppDetailsOverviewPanel .Container.InPage .StatusAndStats > * + .StatusNameContainer { display: flex; flex: none; width: 0; height: 0; }
+html .AppDetailsOverviewPanel .Container.InPage .StatusAndStats > * + .StatusNameContainer .GameStatsSection > :not(.MiniAchievements) { display: none; }
+/* The line. Half of the achievements lie left of Play and half right of it, so that the dot is never
+   behind the button; --gd-past is 1 on the far side. */
+html .AppDetailsOverviewPanel .Container.InPage .MiniAchievements { --gd-at: calc((100% - var(--gd-sun)) * var(--gd-far, 0) + var(--gd-sun) * var(--gd-past, 0)); position: absolute; left: 0; right: 0; top: 33px; display: block; width: auto; max-width: none; height: 0; }
+html .AppDetailsOverviewPanel .Container.InPage .MiniAchievements .GameStatRight { position: absolute; inset: 0; display: block; }
+html .AppDetailsOverviewPanel .Container.InPage .MiniAchievements .AchievementProgressRow { position: static; display: block; }
+html .AppDetailsOverviewPanel .Container.InPage .MiniAchievements .DetailsProgressContainer { position: absolute; left: 0; right: 0; top: -1px; width: auto; max-width: none; height: 2px; margin: 0; border-radius: 0 !important; overflow: visible; background: none !important; }
+html .AppDetailsOverviewPanel .Container.InPage .MiniAchievements .DetailsProgressBar { position: relative; top: -.5px; width: var(--gd-at) !important; height: 3px; border-radius: 0; background: linear-gradient(90deg, var(--gd-accent-2, var(--gd-accent, var(--gd-house))), var(--gd-accent, var(--gd-house))) !important; box-shadow: 0 0 14px var(--gd-accent, var(--gd-house)); transition: none; }
+html .AppDetailsOverviewPanel .Container.InPage .MiniAchievements .DetailsProgressBar::after { content: ""; position: absolute; right: -6px; top: -5px; width: 13px; height: 13px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 4px color-mix(in srgb, var(--gd-accent, var(--gd-house)) 50%, transparent), 0 0 22px var(--gd-accent, var(--gd-house)); }
+html .AppDetailsOverviewPanel .Container.InPage .MiniAchievements :is(.PlayBarLabel, .AchievementCountLabel) { position: absolute; left: clamp(26px, var(--gd-at), calc(100% - 26px)); margin: 0; transform: translateX(calc(-100% * var(--gd-lean, 0))); white-space: nowrap; }
+html .AppDetailsOverviewPanel .Container.InPage .MiniAchievements .AchievementCountLabel { top: 14px; font-size: 16px !important; font-weight: 500; line-height: 1.3; }
+html .AppDetailsOverviewPanel .Container.InPage .MiniAchievements .PlayBarLabel { top: 36px; font-size: 11.5px !important; letter-spacing: .08em; }
+/* Every achievement done: the colours run along the whole line and light up the mirror. The strip is
+   twice the page wide and holds the same colours twice, so it can go round without a seam; fifteen
+   steps a second are enough for a run this slow. */
+html .AppDetailsOverviewPanel .Container.InPage .MiniAchievements,
+#gd-mirror {
+  --gd-run-a: var(--gd-accent, var(--gd-house));
+  --gd-run-b: var(--gd-accent-2, color-mix(in srgb, var(--gd-accent, var(--gd-house)) 55%, #fff));
+  --gd-run: linear-gradient(90deg, var(--gd-run-a), var(--gd-run-b) 12.5%, color-mix(in srgb, var(--gd-run-b) 30%, #fff) 25%, var(--gd-run-b) 37.5%, var(--gd-run-a) 50%, var(--gd-run-b) 62.5%, color-mix(in srgb, var(--gd-run-b) 30%, #fff) 75%, var(--gd-run-b) 87.5%, var(--gd-run-a));
+}
+html .AppDetailsOverviewPanel .Container.InPage .MiniAchievements.gd-done .DetailsProgressContainer { height: 3px; overflow: hidden; }
+html .AppDetailsOverviewPanel .Container.InPage .MiniAchievements.gd-done .DetailsProgressBar { position: absolute; left: 0; top: 0; width: 200% !important; background: var(--gd-run) !important; box-shadow: none; animation: gd-run 14s steps(210) infinite; }
+html .AppDetailsOverviewPanel .Container.InPage .MiniAchievements.gd-done .DetailsProgressBar::after { content: none; }
+#gd-mirror b { display: none; position: absolute; left: 0; right: 0; top: 0; height: 130px; overflow: hidden; opacity: .42; -webkit-mask-image: linear-gradient(180deg, #000, rgba(0, 0, 0, .35) 40%, transparent); mask-image: linear-gradient(180deg, #000, rgba(0, 0, 0, .35) 40%, transparent); }
+#gd-mirror.gd-done b { display: block; }
+#gd-mirror b i { position: absolute; left: 0; top: 0; width: 200%; height: 100%; background: var(--gd-run); animation: gd-run 14s steps(210) infinite; }
+@keyframes gd-run { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+@media (prefers-reduced-motion: reduce) {
+  html .AppDetailsOverviewPanel .Container.InPage .MiniAchievements.gd-done .DetailsProgressBar, #gd-mirror b i { animation: none; }
+}
+/* the links lie on the mirror here: a darker ground, or they are lost in it */
+html .LinksSection .LinkInner { background: rgba(10, 14, 22, .5) !important; color: #c3c9d8 !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08) !important; }
+html .LinksSection .LinkInner:hover { background: rgba(40, 46, 60, .72) !important; color: var(--gd-ink) !important; }
+@container gd-bar (max-width: 1180px) {
+  html .AppDetailsOverviewPanel .Container.InPage .GameStatsSection { column-gap: 40px; }
+  html .AppDetailsOverviewPanel .Container.InPage .GameStatRight > .PlayBarDetailLabel { font-size: 21px !important; }
+}
+@container gd-bar (max-width: 900px) {
+  html .AppDetailsOverviewPanel .Container.InPage .StatusAndStats { padding-right: 150px; box-sizing: border-box; }
+  html .AppDetailsOverviewPanel .Container.InPage .GameStatsSection { column-gap: 24px; }
+  html .AppDetailsOverviewPanel .Container.InPage .GameStatRight > .PlayBarDetailLabel { font-size: 18px !important; }
+}

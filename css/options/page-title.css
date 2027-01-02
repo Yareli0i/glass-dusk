@@ -1,0 +1,98 @@
+/* Game page: layout → Title. The game's logo, the Play button and the numbers stand in the middle
+   of the art, one under the other, as on a title screen. The bar's card is gone. */
+:root { --gd-lift: 172px; --gd-logo-w: 44%; --gd-logo-h: 300px; --gd-logo-foot: 186px; --gd-corner: 84px; }
+
+/* ─── the same in Title, Dock and Horizon ─── */
+/* The play bar leaves its card and goes up onto the art. Its boxes let the pointer through, or
+   they would lie over what HLTB for Steam puts in the art's corner. */
+html .AppDetailsOverviewPanel .Container.InPage {
+  position: relative;
+  z-index: 2;
+  margin-top: calc(-1 * var(--gd-lift)) !important;
+  padding: 0 !important;
+  container: gd-bar / inline-size;
+  pointer-events: none;
+}
+html .AppDetailsOverviewPanel .Container.InPage .PlayBar > .Panel { padding: 0 !important; }
+html .AppDetailsOverviewPanel .Container.InPage .PlayBar { margin-bottom: 0 !important; }
+html .AppDetailsOverviewPanel .Container.InPage .Row { position: relative; margin: 0 auto !important; border-radius: 0; background: none !important; }
+html .AppDetailsOverviewPanel .Container.InPage .Row > * { pointer-events: auto; }
+html .AppDetailsOverviewPanel .Container.InPage .ActionSection { z-index: 2; height: auto !important; margin: 0 !important; }
+/* the game's name and icon, for the bar that sticks to the top: here they lay unseen over the numbers */
+html .AppDetailsOverviewPanel .Container.InPage .PlayBarIconAndGame { display: none !important; }
+html .AppDetailsOverviewPanel .Container.InPage .PlayBarCloudStatusContainer { display: none !important; }
+html .AppDetailsOverviewPanel .Container.InPage .StatusAndStats { container-type: normal; }
+/* a download, an update, a release date: Steam puts it before the numbers, and here it takes their place */
+html .AppDetailsOverviewPanel .Container.InPage .StatusAndStats > * + .StatusNameContainer { display: none; }
+html .AppDetailsOverviewPanel .Container.InPage .PlayBarLabel { color: rgba(238, 241, 248, .72) !important; text-shadow: 0 1px 6px rgba(0, 0, 0, .7); }
+html .AppDetailsOverviewPanel .Container.InPage #playercount-badge > div:last-child > :first-child,
+html .AppDetailsOverviewPanel .Container.InPage [data-size-on-disk] > div:last-child > :first-child { color: rgba(238, 241, 248, .72) !important; }
+html .AppDetailsOverviewPanel .Container.InPage .PlayBarDetailLabel { text-shadow: 0 1px 10px rgba(0, 0, 0, .55); }
+html .AppDetailsOverviewPanel .Container.InPage .PlayButtonContainer .PlayButton { flex: 1; justify-content: center; letter-spacing: .07em; }
+html .AppDetailsOverviewPanel .Container.InPage .PlayButtonContainer .StreamingSelector { width: 40px; display: flex; align-items: center; justify-content: center; }
+/* "From your Steam library": the second row of a game more than one of the family owns */
+html .AppDetailsOverviewPanel .Container.InPage .Row.SharedLibrary { width: auto !important; height: auto !important; padding: 10px 0 0 !important; justify-content: center; border: 0; box-shadow: none; }
+/* the logo stands in the middle, wherever it was put with Adjust Logo Position; while it is being
+   placed, it goes where the pointer takes it */
+html .Header .TopCapsule:not(:has(.ExitEditModeButton)) .BoxSizer { inset: 0 !important; width: var(--gd-logo-w) !important; height: 100% !important; margin: auto; }
+html .Header .TopCapsule:not(:has(.ExitEditModeButton)) .BoxSizerContainer { inset: 40px 26px var(--gd-logo-foot) !important; }
+html .Header .TopCapsule:not(:has(.ExitEditModeButton)) .TitleLogo {
+  top: auto !important;
+  bottom: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-height: var(--gd-logo-h);
+  object-fit: contain;
+  object-position: 50% 100% !important;
+}
+/* HLTB for Steam in the art's right corner, ProtonDB in the left one: a pill in place of a line
+   over the bar. `bottom: 100%` of the panel under the art is the art's own foot. */
+html .Header .TopCapsule > #hltb-for-millennium { bottom: var(--gd-corner) !important; right: 20px !important; }
+html #protondb-badge-library-host { position: absolute; left: 20px; bottom: calc(100% + var(--gd-corner)); z-index: 3; padding: 0; }
+html .AppDetailsOverviewPanel { position: relative; }
+html #protondb-badge-library-host #protondb-badge > div[style*="flex-direction"] {
+  box-sizing: border-box;
+  min-height: 32px !important;
+  max-width: 340px;
+  gap: 0 12px !important;
+  padding: 0 14px !important;
+  border: 1px solid rgba(255, 255, 255, .14) !important;
+  border-radius: min(16px, var(--gd-r-pill, 999px)) !important;
+  background: rgba(10, 12, 20, .52) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(1.2);
+  backdrop-filter: blur(12px) saturate(1.2);
+}
+html #protondb-badge-library-host #protondb-badge > div[style*="flex-direction"] > div:nth-child(2),
+html #protondb-badge-library-host #protondb-badge a[href*="protondb.com/app"],
+html #protondb-badge-library-host #protondb-badge span[title*="%"] > span:last-child { display: none !important; }
+/* the anti-cheat's note is cut where the pill ends; its warning, when there is one, stands under the line */
+html #protondb-badge-library-host #protondb-badge > div > span[style*="align-self"] { display: block !important; flex: 0 1 auto !important; max-width: 176px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html #protondb-badge-library-host #protondb-badge > div > span[style*="align-self"] > span:first-child { display: inline-block !important; vertical-align: 1px; }
+html #protondb-badge-library-host #protondb-badge > div > div:last-child[style*="border-left"] { margin: 0 -8px 8px; }
+/* The page's links, in the middle too. Steam's script gives each its place from the left, by their
+   widths and 24px between, and makes those that do not fit transparent: these stay out of the row. */
+html .LinksSection .Links.Panel { left: 12px; justify-content: center; align-items: flex-start; flex-wrap: nowrap; gap: 0; }
+html .LinksSection .LinkInner { position: static !important; flex: none; margin: 0 24px 0 0 !important; }
+html .LinksSection .LinkInner[style*="opacity: 0"] { position: absolute !important; }
+
+/* ─── Title alone ─── */
+html .AppDetailsOverviewPanel .Container.InPage .Row:not(.SharedLibrary) { flex-direction: column; justify-content: flex-start; height: 156px !important; padding: 0 !important; gap: 20px; }
+html .AppDetailsOverviewPanel .Container.InPage .PlayButtonContainer { min-width: 320px; box-shadow: 0 14px 44px rgba(0, 0, 0, .42); }
+html .AppDetailsOverviewPanel .Container.InPage .PlayButtonContainer,
+html .AppDetailsOverviewPanel .Container.InPage .PlayButtonContainer .PlayButton,
+html .AppDetailsOverviewPanel .Container.InPage .PlayButtonContainer .StreamingSelector { height: 62px !important; }
+html .AppDetailsOverviewPanel .Container.InPage .PlayButtonContainer .PlayButton { font-size: 21px; }
+html .AppDetailsOverviewPanel .Container.InPage .StatusAndStats { flex: none; width: 100%; justify-content: center; }
+html .AppDetailsOverviewPanel .Container.InPage .StatusAndStats > :not(.StatusNameContainer) { align-items: center; text-align: center; }
+html .AppDetailsOverviewPanel .Container.InPage .GameStatsSection { justify-content: center; column-gap: 22px; }
+html .AppDetailsOverviewPanel .Container.InPage :is(.GameStatIcon, .GameStatIconForced) { display: none !important; }
+html .AppDetailsOverviewPanel .Container.InPage .GameStatRight { align-items: center; text-align: center; }
+html .AppDetailsOverviewPanel .Container.InPage .RightControls { position: absolute; right: 22px; bottom: 30px; height: 32px; margin: 0; }
+/* a narrow window: the buttons stand level with Play, and ProtonDB over the numbers */
+@container gd-bar (max-width: 1180px) {
+  html .AppDetailsOverviewPanel .Container.InPage .RightControls { bottom: 109px; }
+}
+@container gd-bar (max-width: 900px) {
+  html .AppDetailsOverviewPanel .Container.InPage .GameStatsSection { column-gap: 2px; }
+}
+@media (max-width: 1480px) { html #protondb-badge-library-host { bottom: calc(100% + 126px); } }

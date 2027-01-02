@@ -29,4 +29,9 @@
    * @description Behind store and community pages that have no game art of their own.
    */
   --gd-night: #0C1234;
+  /*
+   * @name Finished line
+   * @description The line of a game with every achievement, if "Game page: layout" is Horizon and "Horizon: finished line" is My colour.
+   */
+  --gd-finish: #F2C14E;
 }

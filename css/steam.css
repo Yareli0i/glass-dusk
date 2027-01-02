@@ -982,6 +982,8 @@ svg#arrowBase { background: var(--gd-field) !important; border-radius: var(--gd-
 .LinksSection .LinkInner:hover { background: var(--gd-hover) !important; color: var(--gd-ink) !important; }
 /* inside each pill Steam still lit a square box of its own on hover and focus (#24) */
 .LinksSection .LinkInner :is(.Anchor, .Link) { background: none !important; box-shadow: none !important; }
+/* the words in it have a colour of their own since Steam's client of 16 December, a third of white */
+.LinksSection .LinkInner .Link > * { color: inherit !important; }
 .LinksSection a,
 .LinksSection .AppDetailsButton,
 .LinksSection .DialogButton {
@@ -2049,6 +2051,15 @@ html.gd-still #friends-panel-host.fp-fdock {
 /* The headers inside a tab ("section" in skin.json) stand over their cards, in line with the names. */
 .MillenniumDesktopSidebar[data-focused-item-type="THEME"] .SettingsDialogSubHeader { margin: 30px 0 12px; padding: 0 20px; height: auto; font-size: 18px; font-weight: 600; line-height: 24px; color: var(--gd-ink) !important; }
 .MillenniumDesktopSidebar[data-focused-item-type="THEME"] .SettingsDialogSubHeader:first-child { margin-top: 10px; }
+
+/* ── motion at the price of a few frames ──────────────────────────────────────
+   Steam lets these three run without end, and an animation is drawn as often as the screen refreshes:
+   165 times a second for a light that crosses a bar three pixels high. Same motion, fewer frames;
+   the dots after "Syncing library" brighten in place of being counted out. */
+.HIX9b7ATPfU-.EWofGQ-jYRU-::after { animation-timing-function: steps(60, end) !important; }   /* the light in the progress bar */
+.rY0fjC1fzYs-.m8oK6Tc73RM- { animation-timing-function: steps(20, end) !important; }          /* a game's page: the blank tiles of Community Content */
+.gy9j6sJ39P4-::after { content: '...'; animation: gd-dots 1.5s steps(3, end) infinite !important; }   /* "Syncing library" */
+@keyframes gd-dots { from { opacity: .25; } to { opacity: 1; } }
 
 /* ═══════════════ the still ═══════════════
    Switch «When idle» (css/options/still-*.css). Steam left alone on the library becomes the

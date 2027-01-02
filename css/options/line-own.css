@@ -1,0 +1,4 @@
+/* Horizon: finished line → My colour. «Finished line» from the Colors tab (css/root.css), with a
+   lighter shade of itself running through it. */
+html:root .AppDetailsOverviewPanel .Container.InPage .MiniAchievements,
+html #gd-mirror { --gd-run-a: var(--gd-finish, #f2c14e); --gd-run-b: color-mix(in srgb, var(--gd-finish, #f2c14e) 62%, #fff); }
